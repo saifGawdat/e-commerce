@@ -5,10 +5,36 @@ import Link from "next/link";
 import Image from "next/image";
 import prisma from "@/lib/prisma";
 import { ArrowRight } from "lucide-react";
+import { siteConfig } from "@/lib/seo.config";
 
 export const metadata: Metadata = {
-  title: "Collections",
-  description: "Explore our curated jewelry collections. Each collection tells a unique story of elegance and craftsmanship.",
+  title: "Jewelry Collections",
+  description: "Explore our curated luxury jewelry collections. From bridal elegance to everyday sophistication, each collection tells a unique story of artistry and craftsmanship.",
+  keywords: [
+    "jewelry collections",
+    "luxury collections",
+    "bridal jewelry",
+    "signature jewelry",
+    "curated jewelry",
+    "Femlura collections",
+  ],
+  alternates: {
+    canonical: `${siteConfig.url}/collections`,
+  },
+  openGraph: {
+    type: "website",
+    title: "Jewelry Collections | Femlura",
+    description: "Explore our curated jewelry collections. Each collection tells a unique story of elegance and craftsmanship.",
+    url: `${siteConfig.url}/collections`,
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Jewelry Collections | Femlura",
+    description: "Explore our curated jewelry collections.",
+    site: siteConfig.twitterHandle,
+  },
 };
 
 async function getCollections() {

@@ -3,10 +3,37 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Gem, Heart, Award, Shield } from "lucide-react";
+import { siteConfig } from "@/lib/seo.config";
 
 export const metadata: Metadata = {
-  title: "About Us",
-  description: "Discover the story behind Femlura. Learn about our passion for craftsmanship and commitment to creating timeless jewelry.",
+  title: "About Us - Our Story & Craftsmanship",
+  description: "Discover the story behind Femlura. Learn about our passion for craftsmanship, ethical sourcing, and our commitment to creating timeless luxury jewelry in Egypt.",
+  keywords: [
+    "about Femlura",
+    "jewelry craftsmanship",
+    "handcrafted jewelry",
+    "ethical jewelry",
+    "luxury jewelry Egypt",
+    "jewelry artisans",
+    "Femlura story",
+  ],
+  alternates: {
+    canonical: `${siteConfig.url}/about`,
+  },
+  openGraph: {
+    type: "website",
+    title: "About Femlura - Our Story & Craftsmanship",
+    description: "Discover the story behind Femlura. Learn about our passion for craftsmanship and commitment to creating timeless jewelry.",
+    url: `${siteConfig.url}/about`,
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Femlura - Our Story",
+    description: "Discover the story behind Femlura and our passion for craftsmanship.",
+    site: siteConfig.twitterHandle,
+  },
 };
 
 const values = [

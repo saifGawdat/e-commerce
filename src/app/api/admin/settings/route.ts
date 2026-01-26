@@ -12,6 +12,13 @@ export async function PUT(request: Request) {
         siteName: data.siteName,
         tagline: data.tagline,
         logoUrl: data.logoUrl,
+        // SEO Settings
+        siteDescription: data.siteDescription,
+        siteKeywords: data.siteKeywords,
+        ogImage: data.ogImage,
+        twitterHandle: data.twitterHandle,
+        googleVerification: data.googleVerification,
+        // Payment Settings
         whatsappEnabled: data.whatsappEnabled,
         whatsappNumber: data.whatsappNumber,
         paymobEnabled: data.paymobEnabled,
@@ -27,6 +34,7 @@ export async function PUT(request: Request) {
         instagramUrl: data.instagramUrl,
         facebookUrl: data.facebookUrl,
         tiktokUrl: data.tiktokUrl,
+        pinterestUrl: data.pinterestUrl,
         contactEmail: data.contactEmail,
         contactPhone: data.contactPhone,
         address: data.address,

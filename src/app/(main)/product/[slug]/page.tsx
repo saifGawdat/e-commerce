@@ -2,6 +2,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { ProductDetail } from "./product-detail";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  siteConfig,
+  generateProductSchema,
+  generateBreadcrumbSchema,
+} from "@/lib/seo.config";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -57,16 +63,47 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) {
     return {
       title: "Product Not Found",
+      description: "The product you're looking for could not be found.",
     };
   }
 
+  const productUrl = `${siteConfig.url}/product/${product.slug}`;
+  const images = product.images.map((img) => ({
+    url: img.url,
+    width: 1200,
+    height: 1200,
+    alt: product.name,
+  }));
+
   return {
     title: product.name,
-    description: product.description,
+    description: product.description || `Discover ${product.name} from Femlura's ${product.category?.name || "luxury"} collection. Handcrafted with precision and elegance.`,
+    keywords: [
+      product.name,
+      product.category?.name || "jewelry",
+      "luxury jewelry",
+      "Femlura",
+      "handcrafted",
+      "Egyptian jewelry",
+    ],
+    alternates: {
+      canonical: productUrl,
+    },
     openGraph: {
-      title: product.name,
-      description: product.description,
-      images: product.images[0]?.url ? [product.images[0].url] : [],
+      type: "website",
+      title: `${product.name} | Femlura`,
+      description: product.description || `Discover ${product.name} from Femlura's luxury collection.`,
+      url: productUrl,
+      siteName: siteConfig.name,
+      images: images.length > 0 ? images : undefined,
+      locale: siteConfig.locale,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | Femlura`,
+      description: product.description || `Discover ${product.name} from Femlura's luxury collection.`,
+      images: images.length > 0 ? images[0].url : undefined,
+      site: siteConfig.twitterHandle,
     },
   };
 }
@@ -81,18 +118,43 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const relatedProducts = await getRelatedProducts(product.categoryId, product.id);
 
+  // Generate structured data
+  const productSchema = generateProductSchema({
+    name: product.name,
+    description: product.description || `${product.name} from Femlura`,
+    price: Number(product.price),
+    images: product.images.map((img) => img.url),
+    slug: product.slug,
+    category: product.category?.name,
+    inStock: product.inStock,
+    sku: product.sku || undefined,
+  });
+
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Shop", url: "/shop" },
+    ...(product.category
+      ? [{ name: product.category.name, url: `/shop?category=${product.category.slug}` }]
+      : []),
+    { name: product.name, url: `/product/${product.slug}` },
+  ]);
+
   return (
-    <ProductDetail
-      product={{
-        ...product,
-        price: Number(product.price),
-        comparePrice: product.comparePrice ? Number(product.comparePrice) : null,
-      }}
-      relatedProducts={relatedProducts.map((p) => ({
-        ...p,
-        price: Number(p.price),
-        comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-      }))}
-    />
+    <>
+      <JsonLd data={productSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      <ProductDetail
+        product={{
+          ...product,
+          price: Number(product.price),
+          comparePrice: product.comparePrice ? Number(product.comparePrice) : null,
+        }}
+        relatedProducts={relatedProducts.map((p) => ({
+          ...p,
+          price: Number(p.price),
+          comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
+        }))}
+      />
+    </>
   );
 }

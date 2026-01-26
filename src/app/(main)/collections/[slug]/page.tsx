@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import prisma from "@/lib/prisma";
 import { ProductGrid } from "@/components/shop/product-grid";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  siteConfig,
+  generateCollectionSchema,
+  generateBreadcrumbSchema,
+} from "@/lib/seo.config";
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
@@ -38,12 +44,54 @@ export async function generateMetadata({
   const collection = await getCollection(slug);
 
   if (!collection) {
-    return { title: "Collection Not Found" };
+    return {
+      title: "Collection Not Found",
+      description: "The collection you're looking for could not be found.",
+    };
   }
 
+  const collectionUrl = `${siteConfig.url}/collections/${collection.slug}`;
+  const description = collection.description || `Explore our exquisite ${collection.name} collection. Discover handcrafted luxury jewelry pieces at Femlura.`;
+
   return {
-    title: collection.name,
-    description: collection.description || `Explore our ${collection.name} collection at Femlura.`,
+    title: `${collection.name} Collection`,
+    description,
+    keywords: [
+      collection.name,
+      "jewelry collection",
+      "luxury jewelry",
+      "Femlura",
+      "handcrafted jewelry",
+      "Egyptian jewelry",
+    ],
+    alternates: {
+      canonical: collectionUrl,
+    },
+    openGraph: {
+      type: "website",
+      title: `${collection.name} Collection | Femlura`,
+      description,
+      url: collectionUrl,
+      siteName: siteConfig.name,
+      images: collection.image
+        ? [
+            {
+              url: collection.image,
+              width: 1200,
+              height: 630,
+              alt: `${collection.name} Collection`,
+            },
+          ]
+        : undefined,
+      locale: siteConfig.locale,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${collection.name} Collection | Femlura`,
+      description,
+      images: collection.image ? [collection.image] : undefined,
+      site: siteConfig.twitterHandle,
+    },
   };
 }
 
@@ -69,8 +117,26 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     inStock: item.product.inStock,
   }));
 
+  // Generate structured data
+  const collectionSchema = generateCollectionSchema({
+    name: collection.name,
+    description: collection.description || `${collection.name} collection from Femlura`,
+    image: collection.image || undefined,
+    slug: collection.slug,
+    productCount: products.length,
+  });
+
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Collections", url: "/collections" },
+    { name: collection.name, url: `/collections/${collection.slug}` },
+  ]);
+
   return (
-    <div className="pt-24">
+    <>
+      <JsonLd data={collectionSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      <div className="pt-24">
       {/* Hero */}
       <section className="relative h-[50vh] min-h-[400px] flex items-center justify-center">
         {collection.image ? (
@@ -130,6 +196,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           )}
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

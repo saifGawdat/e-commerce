@@ -3,10 +3,20 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { CheckoutForm } from "./checkout-form";
+import { siteConfig } from "@/lib/seo.config";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Complete your order at Femlura.",
+  description: "Complete your luxury jewelry order at Femlura. Secure checkout with multiple payment options.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  openGraph: {
+    title: "Checkout | Femlura",
+    description: "Complete your order at Femlura.",
+    url: `${siteConfig.url}/checkout`,
+  },
 };
 
 async function getSettings() {

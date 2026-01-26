@@ -14,6 +14,13 @@ model Settings {
   tagline               String   @default("The Art of Elegance")
   logoUrl               String?
 
+  // SEO Settings
+  siteDescription       String?  @db.Text
+  siteKeywords          String?  @db.Text
+  ogImage               String?
+  twitterHandle         String?
+  googleVerification    String?
+
   // Payment Settings
   whatsappEnabled       Boolean  @default(true)
   whatsappNumber        String?
@@ -34,6 +41,7 @@ model Settings {
   instagramUrl          String?
   facebookUrl           String?
   tiktokUrl             String?
+  pinterestUrl          String?
 
   // Contact Info
   contactEmail          String?

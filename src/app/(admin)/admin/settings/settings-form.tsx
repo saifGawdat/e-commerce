@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Save, MessageCircle, CreditCard, Truck, Store } from "lucide-react";
+import { Save, MessageCircle, CreditCard, Truck, Store, Search, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoxedInput } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -14,6 +14,13 @@ const settingsSchema = z.object({
   siteName: z.string().min(1, "Site name is required"),
   tagline: z.string().optional(),
   logoUrl: z.string().optional(),
+
+  // SEO Settings
+  siteDescription: z.string().optional(),
+  siteKeywords: z.string().optional(),
+  ogImage: z.string().optional(),
+  twitterHandle: z.string().optional(),
+  googleVerification: z.string().optional(),
 
   // Payment Settings
   whatsappEnabled: z.boolean(),
@@ -37,6 +44,7 @@ const settingsSchema = z.object({
   instagramUrl: z.string().optional(),
   facebookUrl: z.string().optional(),
   tiktokUrl: z.string().optional(),
+  pinterestUrl: z.string().optional(),
 
   // Contact
   contactEmail: z.string().email().optional().or(z.literal("")),
@@ -116,6 +124,64 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({
             label="Logo URL"
             placeholder="https://..."
             {...register("logoUrl")}
+          />
+        </div>
+      </section>
+
+      {/* SEO Settings */}
+      <section className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <Search className="w-5 h-5 text-gold" />
+          <div>
+            <h2 className="text-lg font-medium">SEO Settings</h2>
+            <p className="text-sm text-gray-500">Optimize your site for search engines</p>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Site Description
+            </label>
+            <textarea
+              className="w-full border border-gray-200 px-4 py-3 text-sm focus:border-gold focus:outline-none"
+              rows={3}
+              placeholder="Discover exquisite luxury jewelry at Femlura..."
+              {...register("siteDescription")}
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Appears in search results. Keep it between 150-160 characters.
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Keywords
+            </label>
+            <textarea
+              className="w-full border border-gray-200 px-4 py-3 text-sm focus:border-gold focus:outline-none"
+              rows={2}
+              placeholder="luxury jewelry, gold jewelry, diamond rings, Egyptian jewelry..."
+              {...register("siteKeywords")}
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Comma-separated keywords for search engines.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <BoxedInput
+              label="OG Image URL"
+              placeholder="/og-image.jpg or https://..."
+              {...register("ogImage")}
+            />
+            <BoxedInput
+              label="Twitter Handle"
+              placeholder="@femlura"
+              {...register("twitterHandle")}
+            />
+          </div>
+          <BoxedInput
+            label="Google Site Verification"
+            placeholder="Google verification code"
+            {...register("googleVerification")}
           />
         </div>
       </section>
@@ -256,7 +322,10 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({
 
       {/* Social Links */}
       <section className="bg-white rounded-lg border border-gray-200 p-6">
-        <h2 className="text-lg font-medium mb-6">Social Links</h2>
+        <div className="flex items-center gap-3 mb-6">
+          <Share2 className="w-5 h-5 text-gold" />
+          <h2 className="text-lg font-medium">Social Links</h2>
+        </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <BoxedInput
             label="Instagram URL"
@@ -272,6 +341,11 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({
             label="TikTok URL"
             placeholder="https://tiktok.com/..."
             {...register("tiktokUrl")}
+          />
+          <BoxedInput
+            label="Pinterest URL"
+            placeholder="https://pinterest.com/..."
+            {...register("pinterestUrl")}
           />
         </div>
       </section>

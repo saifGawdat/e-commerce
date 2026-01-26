@@ -26,6 +26,13 @@ async function getSettings() {
     siteName: settings.siteName,
     tagline: settings.tagline || undefined,
     logoUrl: settings.logoUrl || undefined,
+    // SEO Settings
+    siteDescription: settings.siteDescription || undefined,
+    siteKeywords: settings.siteKeywords || undefined,
+    ogImage: settings.ogImage || undefined,
+    twitterHandle: settings.twitterHandle || undefined,
+    googleVerification: settings.googleVerification || undefined,
+    // Payment Settings
     whatsappEnabled: settings.whatsappEnabled,
     whatsappNumber: settings.whatsappNumber || undefined,
     paymobEnabled: settings.paymobEnabled,
@@ -43,6 +50,7 @@ async function getSettings() {
     instagramUrl: settings.instagramUrl || undefined,
     facebookUrl: settings.facebookUrl || undefined,
     tiktokUrl: settings.tiktokUrl || undefined,
+    pinterestUrl: settings.pinterestUrl || undefined,
     contactEmail: settings.contactEmail || undefined,
     contactPhone: settings.contactPhone || undefined,
     address: settings.address || undefined,

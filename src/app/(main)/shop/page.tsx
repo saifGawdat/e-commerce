@@ -3,10 +3,39 @@ import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { ShopContent } from "./shop-content";
 import { ProductGridSkeleton } from "@/components/ui/skeleton";
+import { siteConfig } from "@/lib/seo.config";
 
 export const metadata: Metadata = {
-  title: "Shop",
-  description: "Explore our exquisite collection of handcrafted jewelry. Necklaces, rings, earrings, and bracelets crafted with passion.",
+  title: "Shop Luxury Jewelry",
+  description: "Explore our exquisite collection of handcrafted luxury jewelry. Discover stunning necklaces, elegant rings, beautiful earrings, and sophisticated bracelets crafted with passion and precision.",
+  keywords: [
+    "shop jewelry",
+    "buy jewelry online",
+    "luxury jewelry Egypt",
+    "gold necklaces",
+    "diamond rings",
+    "gold earrings",
+    "bracelets",
+    "Femlura jewelry",
+    "handcrafted jewelry",
+  ],
+  alternates: {
+    canonical: `${siteConfig.url}/shop`,
+  },
+  openGraph: {
+    type: "website",
+    title: "Shop Luxury Jewelry | Femlura",
+    description: "Explore our exquisite collection of handcrafted luxury jewelry. Necklaces, rings, earrings, and bracelets.",
+    url: `${siteConfig.url}/shop`,
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shop Luxury Jewelry | Femlura",
+    description: "Explore our exquisite collection of handcrafted luxury jewelry.",
+    site: siteConfig.twitterHandle,
+  },
 };
 
 interface ShopPageProps {
