@@ -10,6 +10,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface OrderStatusUpdateProps {
   orderId: string;
@@ -18,19 +20,19 @@ interface OrderStatusUpdateProps {
 }
 
 const orderStatuses = [
-  { value: "PENDING", label: "Pending" },
-  { value: "CONFIRMED", label: "Confirmed" },
-  { value: "PROCESSING", label: "Processing" },
-  { value: "SHIPPED", label: "Shipped" },
-  { value: "DELIVERED", label: "Delivered" },
-  { value: "CANCELLED", label: "Cancelled" },
+  { value: "PENDING", label: "Pending", color: "bg-yellow-500" },
+  { value: "CONFIRMED", label: "Confirmed", color: "bg-blue-500" },
+  { value: "PROCESSING", label: "Processing", color: "bg-purple-500" },
+  { value: "SHIPPED", label: "Shipped", color: "bg-indigo-500" },
+  { value: "DELIVERED", label: "Delivered", color: "bg-green-500" },
+  { value: "CANCELLED", label: "Cancelled", color: "bg-red-500" },
 ];
 
 const paymentStatuses = [
-  { value: "PENDING", label: "Pending" },
-  { value: "PAID", label: "Paid" },
-  { value: "FAILED", label: "Failed" },
-  { value: "REFUNDED", label: "Refunded" },
+  { value: "PENDING", label: "Pending", color: "bg-yellow-500" },
+  { value: "PAID", label: "Paid", color: "bg-green-500" },
+  { value: "FAILED", label: "Failed", color: "bg-red-500" },
+  { value: "REFUNDED", label: "Refunded", color: "bg-blue-500" },
 ];
 
 export const OrderStatusUpdate: React.FC<OrderStatusUpdateProps> = ({
@@ -76,37 +78,64 @@ export const OrderStatusUpdate: React.FC<OrderStatusUpdateProps> = ({
     }
   };
 
+  const currentOrderStatus = orderStatuses.find(s => s.value === status);
+  const currentPaymentStatusConfig = paymentStatuses.find(s => s.value === paymentStatus);
+
   return (
-    <div className="flex items-center gap-4">
-      <div>
-        <label className="block text-xs text-gray-500 mb-1">Order Status</label>
+    <div className="flex flex-wrap items-center gap-4">
+      {isUpdating && (
+        <div className="flex items-center gap-2 text-sm text-gray-500">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          Updating...
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1">
+        <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+          Order Status
+        </label>
         <Select value={status} onValueChange={handleStatusChange} disabled={isUpdating}>
-          <SelectTrigger className="w-[140px]">
-            <SelectValue />
+          <SelectTrigger className="w-[160px] bg-white border-gray-200 focus:ring-gold focus:border-gold">
+            <div className="flex items-center gap-2">
+              <span className={cn("w-2 h-2 rounded-full", currentOrderStatus?.color)} />
+              <SelectValue />
+            </div>
           </SelectTrigger>
           <SelectContent>
             {orderStatuses.map((s) => (
               <SelectItem key={s.value} value={s.value}>
-                {s.label}
+                <div className="flex items-center gap-2">
+                  <span className={cn("w-2 h-2 rounded-full", s.color)} />
+                  {s.label}
+                </div>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
-      <div>
-        <label className="block text-xs text-gray-500 mb-1">Payment</label>
+
+      <div className="flex flex-col gap-1">
+        <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+          Payment
+        </label>
         <Select
           value={paymentStatus}
           onValueChange={handlePaymentStatusChange}
           disabled={isUpdating}
         >
-          <SelectTrigger className="w-[120px]">
-            <SelectValue />
+          <SelectTrigger className="w-[140px] bg-white border-gray-200 focus:ring-gold focus:border-gold">
+            <div className="flex items-center gap-2">
+              <span className={cn("w-2 h-2 rounded-full", currentPaymentStatusConfig?.color)} />
+              <SelectValue />
+            </div>
           </SelectTrigger>
           <SelectContent>
             {paymentStatuses.map((s) => (
               <SelectItem key={s.value} value={s.value}>
-                {s.label}
+                <div className="flex items-center gap-2">
+                  <span className={cn("w-2 h-2 rounded-full", s.color)} />
+                  {s.label}
+                </div>
               </SelectItem>
             ))}
           </SelectContent>
