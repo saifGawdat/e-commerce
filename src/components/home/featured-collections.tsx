@@ -9,24 +9,24 @@ import { ArrowRight } from "lucide-react";
 const collections = [
   {
     id: 1,
-    name: "Eternal Gold",
-    description: "Timeless pieces in pure gold",
-    image: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=1000",
-    href: "/collections/eternal-gold",
+    name: "Signature Collection",
+    description: "Our iconic pieces that define luxury",
+    image: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=1000",
+    href: "/collections/signature",
   },
   {
     id: 2,
-    name: "Midnight Diamonds",
-    description: "Brilliant diamonds for the bold",
-    image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1000",
-    href: "/collections/midnight-diamonds",
+    name: "Bridal Collection",
+    description: "Exquisite pieces for your special day",
+    image: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=1000",
+    href: "/collections/bridal",
   },
   {
     id: 3,
-    name: "Pearl Essence",
-    description: "Classic elegance redefined",
-    image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=1000",
-    href: "/collections/pearl-essence",
+    name: "Everyday Elegance",
+    description: "Refined pieces for daily luxury",
+    image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=1000",
+    href: "/collections/everyday-elegance",
   },
 ];
 

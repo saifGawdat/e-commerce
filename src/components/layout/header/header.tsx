@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Heart, ShoppingBag, Menu, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Search, Heart, ShoppingBag, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/ui-store";
 import { useCartStore } from "@/store/cart-store";
@@ -24,14 +24,20 @@ export const Header: React.FC = () => {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [isVisible, setIsVisible] = React.useState(true);
+  const [mounted, setMounted] = React.useState(false);
   const lastScrollY = React.useRef(0);
 
-  const { setCartOpen, setMobileMenuOpen, setSearchOpen, isMobileMenuOpen } = useUIStore();
+  const { setCartOpen, setMobileMenuOpen, setSearchOpen } = useUIStore();
   const cartItemCount = useCartStore((state) => state.getItemCount());
   const wishlistCount = useWishlistStore((state) => state.items.length);
 
   // Check if we're on the home page
   const isHomePage = pathname === "/";
+
+  // Set mounted to true after hydration
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Handle scroll behavior
   React.useEffect(() => {
@@ -72,93 +78,101 @@ export const Header: React.FC = () => {
         )}
       >
         <div className="container-luxury">
-          <div className="flex items-center justify-between h-20 lg:h-24">
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2"
-              aria-label="Open menu"
-            >
-              <Menu className="w-6 h-6" />
-            </button>
-
-            {/* Navigation - Desktop */}
-            <nav className="hidden lg:flex items-center gap-8">
-              {navigation.slice(0, 2).map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    "text-sm uppercase tracking-widest luxury-underline",
-                    pathname === item.href && "font-medium"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </nav>
-
-            {/* Logo */}
-            <Link href="/" className="absolute left-1/2 -translate-x-1/2">
-              <h1 className="font-heading text-2xl lg:text-3xl tracking-wider">
-                FEMLURA
-              </h1>
-            </Link>
-
-            {/* Navigation - Desktop (Right) */}
-            <nav className="hidden lg:flex items-center gap-8">
-              {navigation.slice(2).map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    "text-sm uppercase tracking-widest luxury-underline",
-                    pathname === item.href && "font-medium"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </nav>
-
-            {/* Actions */}
-            <div className="flex items-center gap-1 lg:gap-4">
-              {/* Search */}
+          <div className="flex items-center h-20 lg:h-24">
+            {/* Left Section - Mobile Menu + Desktop Nav */}
+            <div className="flex-1 flex items-center">
+              {/* Mobile Menu Button */}
               <button
-                onClick={() => setSearchOpen(true)}
-                className="p-2 transition-opacity hover:opacity-60"
-                aria-label="Search"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden p-2 -ml-2"
+                aria-label="Open menu"
               >
-                <Search className="w-5 h-5" />
+                <Menu className="w-6 h-6" />
               </button>
 
-              {/* Wishlist */}
-              <Link
-                href="/wishlist"
-                className="hidden sm:flex p-2 relative transition-opacity hover:opacity-60"
-                aria-label="Wishlist"
-              >
-                <Heart className="w-5 h-5" />
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
-                    {wishlistCount}
-                  </span>
-                )}
+              {/* Navigation - Desktop Left */}
+              <nav className="hidden lg:flex items-center gap-8">
+                {navigation.slice(0, 2).map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={cn(
+                      "text-sm uppercase tracking-widest luxury-underline",
+                      pathname === item.href && "font-medium"
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+
+            {/* Center - Logo */}
+            <div className="flex-shrink-0">
+              <Link href="/" className="block">
+                <h1 className="font-heading text-2xl lg:text-3xl tracking-wider">
+                  FEMLURA
+                </h1>
               </Link>
+            </div>
 
-              {/* Cart */}
-              <button
-                onClick={() => setCartOpen(true)}
-                className="p-2 relative transition-opacity hover:opacity-60"
-                aria-label="Cart"
-              >
-                <ShoppingBag className="w-5 h-5" />
-                {cartItemCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
-                    {cartItemCount}
-                  </span>
-                )}
-              </button>
+            {/* Right Section - Desktop Nav + Actions */}
+            <div className="flex-1 flex items-center justify-end gap-4 lg:gap-8">
+              {/* Navigation - Desktop Right */}
+              <nav className="hidden lg:flex items-center gap-8">
+                {navigation.slice(2).map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={cn(
+                      "text-sm uppercase tracking-widest luxury-underline",
+                      pathname === item.href && "font-medium"
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                ))}
+              </nav>
+
+              {/* Actions */}
+              <div className="flex items-center gap-1 lg:gap-2">
+                {/* Search */}
+                <button
+                  onClick={() => setSearchOpen(true)}
+                  className="p-2 transition-opacity hover:opacity-60"
+                  aria-label="Search"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+
+                {/* Wishlist */}
+                <Link
+                  href="/wishlist"
+                  className="hidden sm:flex p-2 relative transition-opacity hover:opacity-60"
+                  aria-label="Wishlist"
+                >
+                  <Heart className="w-5 h-5" />
+                  {mounted && wishlistCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </Link>
+
+                {/* Cart */}
+                <button
+                  onClick={() => setCartOpen(true)}
+                  className="p-2 relative transition-opacity hover:opacity-60"
+                  aria-label="Cart"
+                >
+                  <ShoppingBag className="w-5 h-5" />
+                  {mounted && cartItemCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
+                      {cartItemCount}
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
