@@ -1,0 +1,377 @@
+{
+  "common": {
+    "shop": "Shop",
+    "collections": "Collections",
+    "about": "About",
+    "contact": "Contact",
+    "home": "Home",
+    "search": "Search",
+    "cart": "Cart",
+    "wishlist": "Wishlist",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "account": "Account",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "viewAll": "View All",
+    "learnMore": "Learn More",
+    "continueShopping": "Continue Shopping",
+    "close": "Close",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "header": {
+    "shoppingBag": "Shopping Bag",
+    "searchPlaceholder": "Search for jewelry...",
+    "products": "Products",
+    "popularSearches": "Popular Searches",
+    "viewAllResults": "View all results",
+    "noResults": "No results found for \"{query}\"",
+    "toOpen": "to open",
+    "toClose": "to close"
+  },
+  "userMenu": {
+    "user": "User",
+    "myProfile": "My Profile",
+    "myOrders": "My Orders",
+    "myAddresses": "My Addresses",
+    "adminDashboard": "Admin Dashboard"
+  },
+  "cart": {
+    "title": "Shopping Bag ({count})",
+    "pageTitle": "Shopping Bag",
+    "itemsCount": "{count} {count, plural, one {item} other {items}} in your bag",
+    "emptyTitle": "Your bag is empty",
+    "emptyDescription": "Discover our exquisite collection and find your perfect piece.",
+    "continueShopping": "Continue Shopping",
+    "yourItems": "Your Items",
+    "clearAll": "Clear All",
+    "size": "Size: {size}",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "free": "Free",
+    "freeShippingOver": "Free shipping on orders over E£{amount}",
+    "orderSummary": "Order Summary",
+    "total": "Total",
+    "shippingNote": "Shipping and taxes calculated at checkout.",
+    "proceedToCheckout": "Proceed to Checkout",
+    "viewBag": "View Bag",
+    "increaseQuantity": "Increase quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "removeItem": "Remove item"
+  },
+  "home": {
+    "hero": {
+      "tagline": "The Art of Elegance",
+      "headline1": "Timeless Beauty,",
+      "headline2": "Crafted for You",
+      "description": "Discover our exquisite collection of handcrafted jewelry, designed to celebrate the elegance within you.",
+      "exploreCollection": "Explore Collection",
+      "viewLookbook": "View Lookbook",
+      "discover": "Discover"
+    },
+    "featuredProducts": {
+      "tagline": "Featured Pieces",
+      "title": "Bestsellers",
+      "addToBag": "Add to Bag",
+      "addedToBag": "Added to bag",
+      "addedToWishlist": "Added to wishlist",
+      "removedFromWishlist": "Removed from wishlist",
+      "new": "New"
+    },
+    "brandStory": {
+      "tagline": "Our Story",
+      "title": "Where Passion Meets Precision",
+      "paragraph1": "Founded on the belief that every woman deserves to feel extraordinary, Femlura was born from a deep passion for artistry and an unwavering commitment to excellence.",
+      "paragraph2": "Each piece in our collection is meticulously crafted by master artisans, combining traditional techniques with contemporary design to create jewelry that transcends time.",
+      "quote": "\"True luxury lies in the details, in the moments of joy that our creations bring to those who wear them.\"",
+      "quoteAuthor": "— Founder of Femlura",
+      "cta": "Discover Our Journey"
+    },
+    "craftsmanship": {
+      "tagline": "Our Promise",
+      "title": "Crafted to Perfection",
+      "description": "We believe that true luxury lies in the details. Every piece we create embodies our unwavering commitment to excellence.",
+      "values": {
+        "premiumMaterials": {
+          "title": "Premium Materials",
+          "description": "Only the finest gold, diamonds, and precious gems make it into our pieces."
+        },
+        "lifetimeWarranty": {
+          "title": "Lifetime Warranty",
+          "description": "Every piece is backed by our commitment to lasting quality."
+        },
+        "handcrafted": {
+          "title": "Handcrafted with Love",
+          "description": "Each creation is meticulously crafted by master artisans."
+        },
+        "certified": {
+          "title": "Certified Authenticity",
+          "description": "All materials are certified and ethically sourced."
+        }
+      }
+    },
+    "instagram": {
+      "tagline": "Follow Us",
+      "title": "Share Your Style",
+      "description": "Tag us @femlura to be featured"
+    },
+    "featuredCollections": {
+      "tagline": "Collections",
+      "title": "Curated for You",
+      "shopNow": "Shop Now"
+    }
+  },
+  "shop": {
+    "title": "Shop All",
+    "defaultDescription": "Discover our complete collection of exquisite jewelry, crafted with passion and designed to celebrate your unique beauty.",
+    "filters": {
+      "title": "Filters",
+      "category": "Category",
+      "all": "All",
+      "price": "Price",
+      "priceRange": "Price Range",
+      "material": "Material",
+      "inStock": "In Stock Only",
+      "sort": "Sort By",
+      "sortOptions": {
+        "newest": "Newest",
+        "priceAsc": "Price: Low to High",
+        "priceDesc": "Price: High to Low"
+      },
+      "clear": "Clear All",
+      "apply": "Apply Filters",
+      "showFilters": "Show Filters",
+      "hideFilters": "Hide Filters"
+    },
+    "products": "{count} products",
+    "noProducts": "No products found",
+    "noProductsDescription": "Try adjusting your filters or browse our full collection."
+  },
+  "product": {
+    "addToBag": "Add to Bag",
+    "addedToBag": "Added to bag",
+    "addToWishlist": "Add to Wishlist",
+    "removeFromWishlist": "Remove from Wishlist",
+    "addedToWishlist": "Added to wishlist",
+    "removedFromWishlist": "Removed from wishlist",
+    "selectSize": "Select Size",
+    "sizeGuide": "Size Guide",
+    "description": "Description",
+    "details": "Details",
+    "productDetails": "Product Details",
+    "material": "Material",
+    "weight": "Weight",
+    "dimensions": "Dimensions",
+    "inStock": "In Stock",
+    "outOfStock": "Out of Stock",
+    "soldOut": "Sold Out",
+    "onlyLeft": "Only {count} left",
+    "quantity": "Quantity",
+    "increaseQuantity": "Increase quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "youMayAlsoLike": "You May Also Like",
+    "reviews": "Reviews",
+    "writeReview": "Write a Review",
+    "noReviews": "No reviews yet",
+    "new": "New",
+    "sale": "Sale",
+    "freeShipping": "Free Shipping",
+    "authentic": "Authentic",
+    "easyReturns": "Easy Returns",
+    "shippingReturns": "Shipping & Returns",
+    "shippingInfo1": "Free shipping on orders over E£5,000.",
+    "shippingInfo2": "Standard delivery: 3-5 business days.",
+    "shippingInfo3": "Express delivery available at checkout.",
+    "shippingInfo4": "30-day returns for unworn items with tags.",
+    "careInstructions": "Care Instructions",
+    "careInfo1": "Store in the provided jewelry box.",
+    "careInfo2": "Avoid contact with perfumes and chemicals.",
+    "careInfo3": "Clean gently with a soft cloth.",
+    "careInfo4": "Remove before swimming or bathing.",
+    "previousImage": "Previous image",
+    "nextImage": "Next image",
+    "closeLightbox": "Close lightbox",
+    "viewImage": "View image {number}"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contactInfo": "Contact Information",
+    "email": "Email",
+    "phone": "Phone",
+    "shippingAddress": "Shipping Address",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "address": "Address",
+    "apartment": "Apartment, suite, etc. (optional)",
+    "city": "City",
+    "state": "State / Governorate",
+    "postalCode": "Postal Code",
+    "country": "Country",
+    "shippingMethod": "Shipping Method",
+    "payment": "Payment",
+    "paymentMethod": "Payment Method",
+    "orderSummary": "Order Summary",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "tax": "Tax",
+    "total": "Total",
+    "placeOrder": "Place Order",
+    "processing": "Processing...",
+    "coupon": {
+      "title": "Coupon Code",
+      "placeholder": "Enter coupon code",
+      "apply": "Apply",
+      "applied": "Coupon applied!",
+      "invalid": "Invalid coupon code",
+      "discount": "Discount"
+    },
+    "notes": "Order Notes (optional)",
+    "notesPlaceholder": "Any special instructions for your order"
+  },
+  "account": {
+    "title": "My Account",
+    "welcome": "Welcome, {name}",
+    "orders": {
+      "title": "My Orders",
+      "noOrders": "You haven't placed any orders yet.",
+      "orderNumber": "Order #{number}",
+      "date": "Date",
+      "status": "Status",
+      "total": "Total",
+      "viewDetails": "View Details",
+      "trackOrder": "Track Order"
+    },
+    "addresses": {
+      "title": "My Addresses",
+      "noAddresses": "You haven't saved any addresses yet.",
+      "addNew": "Add New Address",
+      "edit": "Edit",
+      "delete": "Delete",
+      "setDefault": "Set as Default",
+      "default": "Default"
+    },
+    "profile": {
+      "title": "Profile Settings",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "changePassword": "Change Password",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm Password",
+      "save": "Save Changes"
+    }
+  },
+  "footer": {
+    "newsletter": {
+      "title": "Join the World of Femlura",
+      "description": "Subscribe to receive exclusive offers, new arrivals, and styling inspiration.",
+      "placeholder": "Enter your email",
+      "subscribe": "Subscribe",
+      "success": "Thank you for subscribing!",
+      "error": "Something went wrong. Please try again."
+    },
+    "brand": {
+      "tagline": "The Art of Elegance. Crafting timeless jewelry pieces that celebrate the beauty of every woman."
+    },
+    "sections": {
+      "shop": "Shop",
+      "company": "Company",
+      "help": "Help",
+      "contact": "Contact"
+    },
+    "links": {
+      "allJewelry": "All Jewelry",
+      "necklaces": "Necklaces",
+      "rings": "Rings",
+      "earrings": "Earrings",
+      "bracelets": "Bracelets",
+      "aboutUs": "About Us",
+      "collections": "Collections",
+      "contact": "Contact",
+      "shippingReturns": "Shipping & Returns",
+      "sizeGuide": "Size Guide",
+      "careInstructions": "Care Instructions",
+      "faq": "FAQ",
+      "whatsapp": "WhatsApp",
+      "location": "Cairo, Egypt",
+      "privacyPolicy": "Privacy Policy",
+      "termsOfService": "Terms of Service"
+    },
+    "copyright": "Femlura. All rights reserved."
+  },
+  "mobileMenu": {
+    "categories": "Categories",
+    "contactQuestion": "Questions? Contact us at"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign In",
+      "welcomeBack": "Welcome Back",
+      "signInToAccount": "Sign in to your account",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign In",
+      "forgotPassword": "Forgot Password?",
+      "noAccount": "Don't have an account?",
+      "register": "Create Account"
+    },
+    "register": {
+      "title": "Create Account",
+      "joinBenefits": "Join Femlura for exclusive benefits",
+      "name": "Full Name",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "submit": "Create Account",
+      "hasAccount": "Already have an account?",
+      "login": "Sign In"
+    },
+    "recover": {
+      "title": "Reset Password",
+      "description": "Enter your email and we'll send you a link to reset your password.",
+      "email": "Email",
+      "submit": "Send Reset Link",
+      "backToLogin": "Back to Sign In",
+      "success": "Check your email for a reset link.",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm Password",
+      "resetSubmit": "Reset Password"
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "notFound": "Page not found",
+    "notFoundDescription": "The page you're looking for doesn't exist.",
+    "backHome": "Back to Home",
+    "required": "This field is required",
+    "invalidEmail": "Please enter a valid email",
+    "passwordMin": "Password must be at least 8 characters",
+    "passwordMatch": "Passwords must match"
+  },
+  "wishlist": {
+    "title": "Your Wishlist",
+    "itemsSaved": "{count} {count, plural, one {item} other {items}} saved",
+    "empty": "Your wishlist is empty",
+    "emptyDescription": "Start adding items you love to your wishlist.",
+    "explore": "Explore Collection",
+    "browse": "Browse Collection",
+    "addToBag": "Add to Bag",
+    "moveToBag": "Move to Bag",
+    "movedToBag": "Moved to bag",
+    "remove": "Remove",
+    "removeFromWishlist": "Remove from wishlist",
+    "removedFromWishlist": "Removed from wishlist",
+    "clearAll": "Clear All"
+  },
+  "orderStatus": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "processing": "Processing",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  }
+}

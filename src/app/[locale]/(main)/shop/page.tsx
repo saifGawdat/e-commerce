@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import prisma from "@/lib/prisma";
 import { ShopContent } from "./shop-content";
 import { ProductGridSkeleton } from "@/components/ui/skeleton";
@@ -7,6 +8,7 @@ import { siteConfig } from "@/lib/seo.config";
 import { getPageSeo } from "@/lib/get-page-seo";
 
 interface ShopPageProps {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     category?: string;
     minPrice?: string;
@@ -161,7 +163,11 @@ async function getProducts(searchParams: Awaited<ShopPageProps["searchParams"]>)
   };
 }
 
-export default async function ShopPage({ searchParams }: ShopPageProps) {
+export default async function ShopPage({ params, searchParams }: ShopPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations("shop");
   const resolvedSearchParams = await searchParams;
   const [categories, { products, pagination }] = await Promise.all([
     getCategories(),
@@ -179,11 +185,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       <div className="bg-champagne-light py-16 md:py-24 text-center">
         <div className="container-luxury">
           <h1 className="font-heading text-h1 mb-4">
-            {selectedCategory ? selectedCategory.name : "Shop All"}
+            {selectedCategory ? selectedCategory.name : t("title")}
           </h1>
           <p className="text-gray-600 max-w-xl mx-auto">
-            {selectedCategory?.description ||
-              "Discover our complete collection of exquisite jewelry, crafted with passion and designed to celebrate your unique beauty."}
+            {selectedCategory?.description || t("defaultDescription")}
           </p>
         </div>
       </div>

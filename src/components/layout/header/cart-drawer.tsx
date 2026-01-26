@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
 import { useCartStore } from "@/store/cart-store";
 import { formatPrice } from "@/lib/utils";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 
 export const CartDrawer: React.FC = () => {
+  const t = useTranslations("cart");
   const { isCartOpen, setCartOpen } = useUIStore();
   const { items, removeItem, updateQuantity, getTotal } = useCartStore();
 
@@ -21,7 +23,7 @@ export const CartDrawer: React.FC = () => {
     <Drawer
       isOpen={isCartOpen}
       onClose={() => setCartOpen(false)}
-      title={`Shopping Bag (${items.length})`}
+      title={t("title", { count: items.length })}
       side="right"
     >
       <div className="flex flex-col h-full">
@@ -30,12 +32,14 @@ export const CartDrawer: React.FC = () => {
             <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-6">
               <ShoppingBag className="w-8 h-8 text-gray-400" />
             </div>
-            <h3 className="font-heading text-xl mb-2">Your bag is empty</h3>
+            <h3 className="font-heading text-xl mb-2">{t("emptyTitle")}</h3>
             <p className="text-gray-500 text-center mb-8">
-              Discover our exquisite collection and find your perfect piece.
+              {t("emptyDescription")}
             </p>
             <Button variant="secondary" asChild>
-              <Link href="/shop" onClick={() => setCartOpen(false)}>Continue Shopping</Link>
+              <Link href="/shop" onClick={() => setCartOpen(false)}>
+                {t("continueShopping")}
+              </Link>
             </Button>
           </div>
         ) : (
@@ -79,7 +83,7 @@ export const CartDrawer: React.FC = () => {
                       </Link>
                       {item.size && (
                         <p className="text-xs text-gray-500 mt-1">
-                          Size: {item.size}
+                          {t("size", { size: item.size })}
                         </p>
                       )}
                       <p className="text-sm font-medium mt-2">
@@ -91,7 +95,7 @@ export const CartDrawer: React.FC = () => {
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
                           className="w-7 h-7 border border-gray-200 flex items-center justify-center hover:border-black transition-colors"
-                          aria-label="Decrease quantity"
+                          aria-label={t("decreaseQuantity")}
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -99,14 +103,14 @@ export const CartDrawer: React.FC = () => {
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           className="w-7 h-7 border border-gray-200 flex items-center justify-center hover:border-black transition-colors"
-                          aria-label="Increase quantity"
+                          aria-label={t("increaseQuantity")}
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                         <button
                           onClick={() => removeItem(item.id)}
-                          className="ml-auto p-1 text-gray-400 hover:text-red-500 transition-colors"
-                          aria-label="Remove item"
+                          className="ms-auto p-1 text-gray-400 hover:text-red-500 transition-colors"
+                          aria-label={t("removeItem")}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -120,21 +124,21 @@ export const CartDrawer: React.FC = () => {
             {/* Footer */}
             <div className="border-t border-gray-100 px-6 py-6 space-y-4 bg-white">
               <div className="flex items-center justify-between text-lg">
-                <span>Subtotal</span>
+                <span>{t("subtotal")}</span>
                 <span className="font-medium">{formatPrice(total)}</span>
               </div>
               <p className="text-xs text-gray-500">
-                Shipping and taxes calculated at checkout.
+                {t("shippingNote")}
               </p>
               <div className="space-y-3">
                 <Button fullWidth asChild>
                   <Link href="/checkout" onClick={() => setCartOpen(false)}>
-                    Proceed to Checkout
+                    {t("proceedToCheckout")}
                   </Link>
                 </Button>
                 <Button variant="outline" fullWidth asChild>
                   <Link href="/cart" onClick={() => setCartOpen(false)}>
-                    View Bag
+                    {t("viewBag")}
                   </Link>
                 </Button>
               </div>

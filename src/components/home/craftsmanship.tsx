@@ -1,33 +1,36 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Gem, Shield, Heart, Award } from "lucide-react";
 
-const values = [
-  {
-    icon: Gem,
-    title: "Premium Materials",
-    description: "Only the finest gold, diamonds, and precious gems make it into our pieces.",
-  },
-  {
-    icon: Shield,
-    title: "Lifetime Warranty",
-    description: "Every piece is backed by our commitment to lasting quality.",
-  },
-  {
-    icon: Heart,
-    title: "Handcrafted with Love",
-    description: "Each creation is meticulously crafted by master artisans.",
-  },
-  {
-    icon: Award,
-    title: "Certified Authenticity",
-    description: "All materials are certified and ethically sourced.",
-  },
-];
-
 export const Craftsmanship: React.FC = () => {
+  const t = useTranslations("home.craftsmanship");
+
+  const values = [
+    {
+      icon: Gem,
+      titleKey: "values.premiumMaterials.title",
+      descriptionKey: "values.premiumMaterials.description",
+    },
+    {
+      icon: Shield,
+      titleKey: "values.lifetimeWarranty.title",
+      descriptionKey: "values.lifetimeWarranty.description",
+    },
+    {
+      icon: Heart,
+      titleKey: "values.handcrafted.title",
+      descriptionKey: "values.handcrafted.description",
+    },
+    {
+      icon: Award,
+      titleKey: "values.certified.title",
+      descriptionKey: "values.certified.description",
+    },
+  ];
+
   return (
     <section className="relative section-padding overflow-hidden">
       {/* Background Image with Overlay */}
@@ -49,14 +52,13 @@ export const Craftsmanship: React.FC = () => {
           className="text-center text-white mb-16"
         >
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
-            Our Promise
+            {t("tagline")}
           </p>
           <h2 className="font-heading text-h2 mb-4">
-            Crafted to Perfection
+            {t("title")}
           </h2>
           <p className="text-gray-400 max-w-xl mx-auto">
-            We believe that true luxury lies in the details. Every piece we create
-            embodies our unwavering commitment to excellence.
+            {t("description")}
           </p>
         </motion.div>
 
@@ -64,7 +66,7 @@ export const Craftsmanship: React.FC = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {values.map((value, index) => (
             <motion.div
-              key={value.title}
+              key={value.titleKey}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -74,8 +76,8 @@ export const Craftsmanship: React.FC = () => {
               <div className="w-16 h-16 border border-gold flex items-center justify-center mx-auto mb-6">
                 <value.icon className="w-7 h-7 text-gold" />
               </div>
-              <h3 className="font-heading text-lg mb-3">{value.title}</h3>
-              <p className="text-sm text-gray-400">{value.description}</p>
+              <h3 className="font-heading text-lg mb-3">{t(value.titleKey)}</h3>
+              <p className="text-sm text-gray-400">{t(value.descriptionKey)}</p>
             </motion.div>
           ))}
         </div>

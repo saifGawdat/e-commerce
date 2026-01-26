@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Hero: React.FC = () => {
+  const t = useTranslations("home.hero");
+
   const scrollToContent = () => {
     window.scrollTo({
       top: window.innerHeight,
@@ -44,7 +47,7 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="text-xs uppercase tracking-[0.3em] text-gold mb-6"
           >
-            The Art of Elegance
+            {t("tagline")}
           </motion.p>
 
           {/* Main Headline */}
@@ -55,7 +58,7 @@ export const Hero: React.FC = () => {
               transition={{ duration: 0.6, delay: 0.6 }}
               className="block"
             >
-              Timeless Beauty,
+              {t("headline1")}
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: 20 }}
@@ -63,7 +66,7 @@ export const Hero: React.FC = () => {
               transition={{ duration: 0.6, delay: 0.8 }}
               className="block text-gold-gradient"
             >
-              Crafted for You
+              {t("headline2")}
             </motion.span>
           </h1>
 
@@ -74,8 +77,7 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.6, delay: 1 }}
             className="text-lg md:text-xl text-gray-300 mb-10 max-w-xl mx-auto"
           >
-            Discover our exquisite collection of handcrafted jewelry, designed to
-            celebrate the elegance within you.
+            {t("description")}
           </motion.p>
 
           {/* CTA Buttons */}
@@ -90,7 +92,7 @@ export const Hero: React.FC = () => {
               className="min-w-[200px]"
               asChild
             >
-              <Link href="/shop">Explore Collection</Link>
+              <Link href="/shop">{t("exploreCollection")}</Link>
             </Button>
             <Button
               variant="outlineWhite"
@@ -98,7 +100,7 @@ export const Hero: React.FC = () => {
               className="min-w-[200px]"
               asChild
             >
-              <Link href="/collections">View Lookbook</Link>
+              <Link href="/collections">{t("viewLookbook")}</Link>
             </Button>
           </motion.div>
         </motion.div>
@@ -112,7 +114,7 @@ export const Hero: React.FC = () => {
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/60 hover:text-white transition-colors"
           aria-label="Scroll down"
         >
-          <span className="text-xs uppercase tracking-widest">Discover</span>
+          <span className="text-xs uppercase tracking-widest">{t("discover")}</span>
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}

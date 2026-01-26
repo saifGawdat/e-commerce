@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Heart, ArrowRight, ShoppingBag } from "lucide-react";
@@ -62,9 +63,10 @@ const sampleProducts = [
 interface ProductCardProps {
   product: typeof sampleProducts[0];
   index: number;
+  t: ReturnType<typeof useTranslations<"home.featuredProducts">>;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
   const [isHovered, setIsHovered] = React.useState(false);
   const addToCart = useCartStore((state) => state.addItem);
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore();
@@ -81,14 +83,14 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
       quantity: 1,
       slug: product.slug,
     });
-    toast.success("Added to bag");
+    toast.success(t("addedToBag"));
   };
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     if (inWishlist) {
       removeFromWishlist(product.id);
-      toast.success("Removed from wishlist");
+      toast.success(t("removedFromWishlist"));
     } else {
       addToWishlist({
         productId: product.id,
@@ -97,7 +99,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
         image: product.image,
         slug: product.slug,
       });
-      toast.success("Added to wishlist");
+      toast.success(t("addedToWishlist"));
     }
   };
 
@@ -135,17 +137,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
 
           {/* Badges */}
           {product.isNew && (
-            <div className="absolute top-4 left-4">
-              <Badge variant="new">New</Badge>
+            <div className="absolute top-4 start-4">
+              <Badge variant="new">{t("new")}</Badge>
             </div>
           )}
 
           {/* Actions */}
-          <div className="absolute top-4 right-4 flex flex-col gap-2">
+          <div className="absolute top-4 end-4 flex flex-col gap-2">
             <button
               onClick={handleWishlistToggle}
               className={`w-10 h-10 bg-white flex items-center justify-center shadow-md transition-all duration-300 ${
-                isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"
+                isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4 rtl:-translate-x-4"
               } hover:bg-black hover:text-white`}
               aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
             >
@@ -166,7 +168,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
               className="w-full bg-black text-white py-3 text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gold hover:text-black transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
-              Add to Bag
+              {t("addToBag")}
             </button>
           </div>
         </div>
@@ -187,6 +189,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
 };
 
 export const FeaturedProducts: React.FC = () => {
+  const t = useTranslations("home.featuredProducts");
+  const tCommon = useTranslations("common");
+
   return (
     <section className="section-padding bg-white">
       <div className="container-luxury">
@@ -200,25 +205,25 @@ export const FeaturedProducts: React.FC = () => {
         >
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
-              Featured Pieces
+              {t("tagline")}
             </p>
             <h2 className="font-heading text-h2">
-              Bestsellers
+              {t("title")}
             </h2>
           </div>
           <Link
             href="/shop"
             className="flex items-center gap-2 text-sm uppercase tracking-wider mt-4 md:mt-0 hover:text-gold transition-colors"
           >
-            View All
-            <ArrowRight className="w-4 h-4" />
+            {tCommon("viewAll")}
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </Link>
         </motion.div>
 
         {/* Products Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
           {sampleProducts.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} />
+            <ProductCard key={product.id} product={product} index={index} t={t} />
           ))}
         </div>
       </div>

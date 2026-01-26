@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,6 +15,8 @@ import {
   Shield,
   RotateCcw,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { cn, formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useWishlistStore } from "@/store/wishlist-store";
@@ -69,6 +70,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
   product,
   relatedProducts,
 }) => {
+  const t = useTranslations("product");
+  const tCommon = useTranslations("common");
+
   const [selectedImage, setSelectedImage] = React.useState(0);
   const [quantity, setQuantity] = React.useState(1);
   const [isLightboxOpen, setIsLightboxOpen] = React.useState(false);
@@ -85,7 +89,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
 
   const handleAddToCart = () => {
     if (!product.inStock) {
-      toast.error("This item is out of stock");
+      toast.error(t("outOfStock"));
       return;
     }
 
@@ -101,13 +105,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
     // Track add to cart click
     trackClick(product.id, "add_to_cart");
 
-    toast.success("Added to bag");
+    toast.success(t("addedToBag"));
   };
 
   const handleWishlistToggle = () => {
     if (inWishlist) {
       removeFromWishlist(product.id);
-      toast.success("Removed from wishlist");
+      toast.success(t("removedFromWishlist"));
     } else {
       addToWishlist({
         productId: product.id,
@@ -120,7 +124,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       // Track add to wishlist click
       trackClick(product.id, "add_to_wishlist");
 
-      toast.success("Added to wishlist");
+      toast.success(t("addedToWishlist"));
     }
   };
 
@@ -140,11 +144,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       <div className="container-luxury py-4">
         <nav className="flex items-center gap-2 text-sm text-gray-500">
           <Link href="/" className="hover:text-black transition-colors">
-            Home
+            {tCommon("home")}
           </Link>
           <span>/</span>
           <Link href="/shop" className="hover:text-black transition-colors">
-            Shop
+            {tCommon("shop")}
           </Link>
           <span>/</span>
           <Link
@@ -188,10 +192,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
               </AnimatePresence>
 
               {/* Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-2">
-                {product.isNew && <Badge variant="new">New</Badge>}
-                {isOnSale && <Badge variant="sale">Sale</Badge>}
-                {!product.inStock && <Badge variant="soldOut">Sold Out</Badge>}
+              <div className="absolute top-4 start-4 flex flex-col gap-2">
+                {product.isNew && <Badge variant="new">{t("new")}</Badge>}
+                {isOnSale && <Badge variant="sale">{t("sale")}</Badge>}
+                {!product.inStock && <Badge variant="soldOut">{t("soldOut")}</Badge>}
               </div>
 
               {/* Navigation Arrows */}
@@ -202,20 +206,20 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                       e.stopPropagation();
                       prevImage();
                     }}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
-                    aria-label="Previous image"
+                    className="absolute start-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
+                    aria-label={t("previousImage")}
                   >
-                    <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
                   </button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       nextImage();
                     }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
-                    aria-label="Next image"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
+                    aria-label={t("nextImage")}
                   >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="w-5 h-5 rtl:rotate-180" />
                   </button>
                 </>
               )}
@@ -284,13 +288,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
 
             {/* Quantity */}
             <div className="mb-6">
-              <label className="text-sm font-medium mb-2 block">Quantity</label>
+              <label className="text-sm font-medium mb-2 block">{t("quantity")}</label>
               <div className="flex items-center gap-4">
                 <div className="flex items-center border border-gray-200">
                   <button
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 transition-colors"
-                    aria-label="Decrease quantity"
+                    aria-label={t("decreaseQuantity")}
                   >
                     <Minus className="w-4 h-4" />
                   </button>
@@ -302,14 +306,14 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                       )
                     }
                     className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 transition-colors"
-                    aria-label="Increase quantity"
+                    aria-label={t("increaseQuantity")}
                   >
                     <Plus className="w-4 h-4" />
                   </button>
                 </div>
                 {product.inStock && product.stockQuantity <= 5 && (
                   <span className="text-sm text-orange-600">
-                    Only {product.stockQuantity} left
+                    {t("onlyLeft", { count: product.stockQuantity })}
                   </span>
                 )}
               </div>
@@ -323,8 +327,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                 disabled={!product.inStock}
                 className="flex-1"
               >
-                <ShoppingBag className="w-5 h-5 mr-2" />
-                {product.inStock ? "Add to Bag" : "Sold Out"}
+                <ShoppingBag className="w-5 h-5 me-2" />
+                {product.inStock ? t("addToBag") : t("soldOut")}
               </Button>
               <Button
                 size="lg"
@@ -345,41 +349,39 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             <div className="grid grid-cols-3 gap-4 mb-8 py-6 border-y border-gray-100">
               <div className="text-center">
                 <Truck className="w-5 h-5 mx-auto mb-2 text-gold" />
-                <p className="text-xs">Free Shipping</p>
+                <p className="text-xs">{t("freeShipping")}</p>
               </div>
               <div className="text-center">
                 <Shield className="w-5 h-5 mx-auto mb-2 text-gold" />
-                <p className="text-xs">Authentic</p>
+                <p className="text-xs">{t("authentic")}</p>
               </div>
               <div className="text-center">
                 <RotateCcw className="w-5 h-5 mx-auto mb-2 text-gold" />
-                <p className="text-xs">Easy Returns</p>
+                <p className="text-xs">{t("easyReturns")}</p>
               </div>
             </div>
 
             {/* Details Accordion */}
             <Accordion type="single" collapsible defaultValue="details">
               <AccordionItem value="details">
-                <AccordionTrigger>Product Details</AccordionTrigger>
+                <AccordionTrigger>{t("productDetails")}</AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-2 text-sm text-gray-600">
                     {product.material && (
                       <p>
-                        <span className="font-medium text-black">Material:</span>{" "}
+                        <span className="font-medium text-black">{t("material")}:</span>{" "}
                         {product.material}
                       </p>
                     )}
                     {product.weight && (
                       <p>
-                        <span className="font-medium text-black">Weight:</span>{" "}
+                        <span className="font-medium text-black">{t("weight")}:</span>{" "}
                         {product.weight}
                       </p>
                     )}
                     {product.dimensions && (
                       <p>
-                        <span className="font-medium text-black">
-                          Dimensions:
-                        </span>{" "}
+                        <span className="font-medium text-black">{t("dimensions")}:</span>{" "}
                         {product.dimensions}
                       </p>
                     )}
@@ -387,24 +389,24 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="shipping">
-                <AccordionTrigger>Shipping & Returns</AccordionTrigger>
+                <AccordionTrigger>{t("shippingReturns")}</AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-2 text-sm text-gray-600">
-                    <p>Free shipping on orders over E£5,000.</p>
-                    <p>Standard delivery: 3-5 business days.</p>
-                    <p>Express delivery available at checkout.</p>
-                    <p>30-day returns for unworn items with tags.</p>
+                    <p>{t("shippingInfo1")}</p>
+                    <p>{t("shippingInfo2")}</p>
+                    <p>{t("shippingInfo3")}</p>
+                    <p>{t("shippingInfo4")}</p>
                   </div>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="care">
-                <AccordionTrigger>Care Instructions</AccordionTrigger>
+                <AccordionTrigger>{t("careInstructions")}</AccordionTrigger>
                 <AccordionContent>
                   <div className="space-y-2 text-sm text-gray-600">
-                    <p>Store in the provided jewelry box.</p>
-                    <p>Avoid contact with perfumes and chemicals.</p>
-                    <p>Clean gently with a soft cloth.</p>
-                    <p>Remove before swimming or bathing.</p>
+                    <p>{t("careInfo1")}</p>
+                    <p>{t("careInfo2")}</p>
+                    <p>{t("careInfo3")}</p>
+                    <p>{t("careInfo4")}</p>
                   </div>
                 </AccordionContent>
               </AccordionItem>
@@ -417,7 +419,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       {relatedProducts.length > 0 && (
         <div className="container-luxury section-padding-sm border-t border-gray-100">
           <h2 className="font-heading text-h3 text-center mb-12">
-            You May Also Like
+            {t("youMayAlsoLike")}
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {relatedProducts.map((product) => (
@@ -439,8 +441,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
           >
             <button
               onClick={() => setIsLightboxOpen(false)}
-              className="absolute top-6 right-6 text-white hover:text-gold transition-colors"
-              aria-label="Close lightbox"
+              className="absolute top-6 end-6 text-white hover:text-gold transition-colors"
+              aria-label={t("closeLightbox")}
             >
               <X className="w-8 h-8" />
             </button>
@@ -450,10 +452,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                 e.stopPropagation();
                 prevImage();
               }}
-              className="absolute left-6 top-1/2 -translate-y-1/2 text-white hover:text-gold transition-colors"
-              aria-label="Previous image"
+              className="absolute start-6 top-1/2 -translate-y-1/2 text-white hover:text-gold transition-colors"
+              aria-label={t("previousImage")}
             >
-              <ChevronLeft className="w-10 h-10" />
+              <ChevronLeft className="w-10 h-10 rtl:rotate-180" />
             </button>
 
             <div
@@ -473,10 +475,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                 e.stopPropagation();
                 nextImage();
               }}
-              className="absolute right-6 top-1/2 -translate-y-1/2 text-white hover:text-gold transition-colors"
-              aria-label="Next image"
+              className="absolute end-6 top-1/2 -translate-y-1/2 text-white hover:text-gold transition-colors"
+              aria-label={t("nextImage")}
             >
-              <ChevronRight className="w-10 h-10" />
+              <ChevronRight className="w-10 h-10 rtl:rotate-180" />
             </button>
 
             {/* Thumbnails */}
@@ -492,7 +494,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                     "w-2 h-2 rounded-full transition-colors",
                     selectedImage === index ? "bg-white" : "bg-white/40"
                   )}
-                  aria-label={`View image ${index + 1}`}
+                  aria-label={t("viewImage", { number: index + 1 })}
                 />
               ))}
             </div>

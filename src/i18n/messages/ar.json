@@ -1,0 +1,377 @@
+{
+  "common": {
+    "shop": "المتجر",
+    "collections": "المجموعات",
+    "about": "من نحن",
+    "contact": "تواصل معنا",
+    "home": "الرئيسية",
+    "search": "بحث",
+    "cart": "السلة",
+    "wishlist": "المفضلة",
+    "signIn": "تسجيل الدخول",
+    "signOut": "تسجيل الخروج",
+    "account": "الحساب",
+    "loading": "جاري التحميل...",
+    "error": "حدث خطأ ما",
+    "viewAll": "عرض الكل",
+    "learnMore": "اعرف المزيد",
+    "continueShopping": "متابعة التسوق",
+    "close": "إغلاق",
+    "menu": "القائمة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة"
+  },
+  "header": {
+    "shoppingBag": "حقيبة التسوق",
+    "searchPlaceholder": "ابحث عن المجوهرات...",
+    "products": "المنتجات",
+    "popularSearches": "عمليات البحث الشائعة",
+    "viewAllResults": "عرض جميع النتائج",
+    "noResults": "لم يتم العثور على نتائج لـ \"{query}\"",
+    "toOpen": "للفتح",
+    "toClose": "للإغلاق"
+  },
+  "userMenu": {
+    "user": "المستخدم",
+    "myProfile": "ملفي الشخصي",
+    "myOrders": "طلباتي",
+    "myAddresses": "عناويني",
+    "adminDashboard": "لوحة التحكم"
+  },
+  "cart": {
+    "title": "حقيبة التسوق ({count})",
+    "pageTitle": "حقيبة التسوق",
+    "itemsCount": "{count} {count, plural, one {منتج} other {منتجات}} في حقيبتك",
+    "emptyTitle": "حقيبتك فارغة",
+    "emptyDescription": "اكتشف مجموعتنا الرائعة واعثر على قطعتك المثالية.",
+    "continueShopping": "متابعة التسوق",
+    "yourItems": "منتجاتك",
+    "clearAll": "مسح الكل",
+    "size": "المقاس: {size}",
+    "subtotal": "المجموع الفرعي",
+    "shipping": "الشحن",
+    "free": "مجاني",
+    "freeShippingOver": "شحن مجاني للطلبات فوق {amount} ج.م",
+    "orderSummary": "ملخص الطلب",
+    "total": "الإجمالي",
+    "shippingNote": "يتم حساب الشحن والضرائب عند الدفع.",
+    "proceedToCheckout": "المتابعة للدفع",
+    "viewBag": "عرض الحقيبة",
+    "increaseQuantity": "زيادة الكمية",
+    "decreaseQuantity": "تقليل الكمية",
+    "removeItem": "إزالة المنتج"
+  },
+  "home": {
+    "hero": {
+      "tagline": "فن الأناقة",
+      "headline1": "جمال خالد،",
+      "headline2": "صُنع من أجلك",
+      "description": "اكتشفي مجموعتنا الراقية من المجوهرات المصنوعة يدوياً، المصممة للاحتفاء بأناقتك الداخلية.",
+      "exploreCollection": "استكشف المجموعة",
+      "viewLookbook": "شاهد الكتالوج",
+      "discover": "اكتشف"
+    },
+    "featuredProducts": {
+      "tagline": "قطع مميزة",
+      "title": "الأكثر مبيعاً",
+      "addToBag": "أضف إلى الحقيبة",
+      "addedToBag": "تمت الإضافة إلى الحقيبة",
+      "addedToWishlist": "تمت الإضافة إلى المفضلة",
+      "removedFromWishlist": "تمت الإزالة من المفضلة",
+      "new": "جديد"
+    },
+    "brandStory": {
+      "tagline": "قصتنا",
+      "title": "حيث يلتقي الشغف بالدقة",
+      "paragraph1": "تأسست فيملورا على إيمان بأن كل امرأة تستحق أن تشعر بالتميز، ولدت من شغف عميق بالفن والتزام راسخ بالتميز.",
+      "paragraph2": "كل قطعة في مجموعتنا مصنوعة بدقة متناهية على يد حرفيين ماهرين، تجمع بين التقنيات التقليدية والتصميم المعاصر لإنشاء مجوهرات تتجاوز الزمن.",
+      "quote": "\"الفخامة الحقيقية تكمن في التفاصيل، في لحظات الفرح التي تجلبها إبداعاتنا لمن يرتدونها.\"",
+      "quoteAuthor": "— مؤسسة فيملورا",
+      "cta": "اكتشف رحلتنا"
+    },
+    "craftsmanship": {
+      "tagline": "وعدنا",
+      "title": "صُنع بإتقان",
+      "description": "نؤمن بأن الفخامة الحقيقية تكمن في التفاصيل. كل قطعة نصنعها تجسد التزامنا الراسخ بالتميز.",
+      "values": {
+        "premiumMaterials": {
+          "title": "مواد فاخرة",
+          "description": "فقط أجود أنواع الذهب والماس والأحجار الكريمة تدخل في صناعة قطعنا."
+        },
+        "lifetimeWarranty": {
+          "title": "ضمان مدى الحياة",
+          "description": "كل قطعة مدعومة بالتزامنا بالجودة الدائمة."
+        },
+        "handcrafted": {
+          "title": "مصنوع يدوياً بحب",
+          "description": "كل إبداع مصنوع بدقة متناهية على يد حرفيين ماهرين."
+        },
+        "certified": {
+          "title": "أصالة معتمدة",
+          "description": "جميع المواد معتمدة ومصدرها أخلاقي."
+        }
+      }
+    },
+    "instagram": {
+      "tagline": "تابعونا",
+      "title": "شاركي أسلوبك",
+      "description": "تاغينا @femlura لتظهري معنا"
+    },
+    "featuredCollections": {
+      "tagline": "المجموعات",
+      "title": "مختارة لك",
+      "shopNow": "تسوق الآن"
+    }
+  },
+  "shop": {
+    "title": "تسوق الكل",
+    "defaultDescription": "اكتشف مجموعتنا الكاملة من المجوهرات الراقية، المصنوعة بشغف والمصممة للاحتفاء بجمالك الفريد.",
+    "filters": {
+      "title": "الفلاتر",
+      "category": "الفئة",
+      "all": "الكل",
+      "price": "السعر",
+      "priceRange": "نطاق السعر",
+      "material": "المادة",
+      "inStock": "المتوفر فقط",
+      "sort": "ترتيب حسب",
+      "sortOptions": {
+        "newest": "الأحدث",
+        "priceAsc": "السعر: من الأقل للأعلى",
+        "priceDesc": "السعر: من الأعلى للأقل"
+      },
+      "clear": "مسح الكل",
+      "apply": "تطبيق الفلاتر",
+      "showFilters": "عرض الفلاتر",
+      "hideFilters": "إخفاء الفلاتر"
+    },
+    "products": "{count} منتج",
+    "noProducts": "لم يتم العثور على منتجات",
+    "noProductsDescription": "حاول تعديل الفلاتر أو تصفح مجموعتنا الكاملة."
+  },
+  "product": {
+    "addToBag": "أضف إلى الحقيبة",
+    "addedToBag": "تمت الإضافة للحقيبة",
+    "addToWishlist": "أضف إلى المفضلة",
+    "removeFromWishlist": "إزالة من المفضلة",
+    "addedToWishlist": "تمت الإضافة للمفضلة",
+    "removedFromWishlist": "تمت الإزالة من المفضلة",
+    "selectSize": "اختر المقاس",
+    "sizeGuide": "دليل المقاسات",
+    "description": "الوصف",
+    "details": "التفاصيل",
+    "productDetails": "تفاصيل المنتج",
+    "material": "المادة",
+    "weight": "الوزن",
+    "dimensions": "الأبعاد",
+    "inStock": "متوفر",
+    "outOfStock": "نفذ من المخزون",
+    "soldOut": "نفذت الكمية",
+    "onlyLeft": "متبقي {count} فقط",
+    "quantity": "الكمية",
+    "increaseQuantity": "زيادة الكمية",
+    "decreaseQuantity": "تقليل الكمية",
+    "youMayAlsoLike": "قد يعجبك أيضاً",
+    "reviews": "التقييمات",
+    "writeReview": "اكتب تقييماً",
+    "noReviews": "لا توجد تقييمات بعد",
+    "new": "جديد",
+    "sale": "تخفيض",
+    "freeShipping": "شحن مجاني",
+    "authentic": "أصلي",
+    "easyReturns": "إرجاع سهل",
+    "shippingReturns": "الشحن والإرجاع",
+    "shippingInfo1": "شحن مجاني للطلبات فوق 5,000 ج.م.",
+    "shippingInfo2": "التوصيل العادي: 3-5 أيام عمل.",
+    "shippingInfo3": "التوصيل السريع متاح عند الدفع.",
+    "shippingInfo4": "إرجاع خلال 30 يوم للمنتجات غير المستخدمة مع البطاقات.",
+    "careInstructions": "تعليمات العناية",
+    "careInfo1": "احفظ في علبة المجوهرات المرفقة.",
+    "careInfo2": "تجنب ملامسة العطور والمواد الكيميائية.",
+    "careInfo3": "نظف بلطف بقطعة قماش ناعمة.",
+    "careInfo4": "أزل قبل السباحة أو الاستحمام.",
+    "previousImage": "الصورة السابقة",
+    "nextImage": "الصورة التالية",
+    "closeLightbox": "إغلاق العرض",
+    "viewImage": "عرض الصورة {number}"
+  },
+  "checkout": {
+    "title": "الدفع",
+    "contactInfo": "معلومات التواصل",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف",
+    "shippingAddress": "عنوان الشحن",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "address": "العنوان",
+    "apartment": "شقة، جناح، إلخ (اختياري)",
+    "city": "المدينة",
+    "state": "المحافظة",
+    "postalCode": "الرمز البريدي",
+    "country": "الدولة",
+    "shippingMethod": "طريقة الشحن",
+    "payment": "الدفع",
+    "paymentMethod": "طريقة الدفع",
+    "orderSummary": "ملخص الطلب",
+    "subtotal": "المجموع الفرعي",
+    "shipping": "الشحن",
+    "tax": "الضريبة",
+    "total": "الإجمالي",
+    "placeOrder": "تأكيد الطلب",
+    "processing": "جاري المعالجة...",
+    "coupon": {
+      "title": "كود الخصم",
+      "placeholder": "أدخل كود الخصم",
+      "apply": "تطبيق",
+      "applied": "تم تطبيق الكوبون!",
+      "invalid": "كود خصم غير صالح",
+      "discount": "الخصم"
+    },
+    "notes": "ملاحظات الطلب (اختياري)",
+    "notesPlaceholder": "أي تعليمات خاصة لطلبك"
+  },
+  "account": {
+    "title": "حسابي",
+    "welcome": "مرحباً، {name}",
+    "orders": {
+      "title": "طلباتي",
+      "noOrders": "لم تقم بأي طلبات بعد.",
+      "orderNumber": "طلب #{number}",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "total": "الإجمالي",
+      "viewDetails": "عرض التفاصيل",
+      "trackOrder": "تتبع الطلب"
+    },
+    "addresses": {
+      "title": "عناويني",
+      "noAddresses": "لم تقم بحفظ أي عناوين بعد.",
+      "addNew": "إضافة عنوان جديد",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "setDefault": "تعيين كافتراضي",
+      "default": "افتراضي"
+    },
+    "profile": {
+      "title": "إعدادات الملف الشخصي",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "changePassword": "تغيير كلمة المرور",
+      "currentPassword": "كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "save": "حفظ التغييرات"
+    }
+  },
+  "footer": {
+    "newsletter": {
+      "title": "انضم إلى عالم فيملورا",
+      "description": "اشترك لتلقي العروض الحصرية والوصولات الجديدة وإلهام التنسيق.",
+      "placeholder": "أدخل بريدك الإلكتروني",
+      "subscribe": "اشترك",
+      "success": "شكراً لاشتراكك!",
+      "error": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "brand": {
+      "tagline": "فن الأناقة. صناعة قطع مجوهرات خالدة تحتفي بجمال كل امرأة."
+    },
+    "sections": {
+      "shop": "المتجر",
+      "company": "الشركة",
+      "help": "المساعدة",
+      "contact": "تواصل معنا"
+    },
+    "links": {
+      "allJewelry": "جميع المجوهرات",
+      "necklaces": "القلائد",
+      "rings": "الخواتم",
+      "earrings": "الأقراط",
+      "bracelets": "الأساور",
+      "aboutUs": "من نحن",
+      "collections": "المجموعات",
+      "contact": "تواصل معنا",
+      "shippingReturns": "الشحن والإرجاع",
+      "sizeGuide": "دليل المقاسات",
+      "careInstructions": "تعليمات العناية",
+      "faq": "الأسئلة الشائعة",
+      "whatsapp": "واتساب",
+      "location": "القاهرة، مصر",
+      "privacyPolicy": "سياسة الخصوصية",
+      "termsOfService": "شروط الخدمة"
+    },
+    "copyright": "فيملورا. جميع الحقوق محفوظة."
+  },
+  "mobileMenu": {
+    "categories": "الفئات",
+    "contactQuestion": "أسئلة؟ تواصل معنا على"
+  },
+  "auth": {
+    "login": {
+      "title": "تسجيل الدخول",
+      "welcomeBack": "مرحباً بعودتك",
+      "signInToAccount": "سجل الدخول إلى حسابك",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "submit": "تسجيل الدخول",
+      "forgotPassword": "نسيت كلمة المرور؟",
+      "noAccount": "ليس لديك حساب؟",
+      "register": "إنشاء حساب"
+    },
+    "register": {
+      "title": "إنشاء حساب",
+      "joinBenefits": "انضم إلى فيملورا للحصول على مزايا حصرية",
+      "name": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "submit": "إنشاء حساب",
+      "hasAccount": "لديك حساب بالفعل؟",
+      "login": "تسجيل الدخول"
+    },
+    "recover": {
+      "title": "إعادة تعيين كلمة المرور",
+      "description": "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.",
+      "email": "البريد الإلكتروني",
+      "submit": "إرسال رابط إعادة التعيين",
+      "backToLogin": "العودة لتسجيل الدخول",
+      "success": "تحقق من بريدك الإلكتروني للحصول على رابط إعادة التعيين.",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "resetSubmit": "إعادة تعيين كلمة المرور"
+    }
+  },
+  "errors": {
+    "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "notFound": "الصفحة غير موجودة",
+    "notFoundDescription": "الصفحة التي تبحث عنها غير موجودة.",
+    "backHome": "العودة للرئيسية",
+    "required": "هذا الحقل مطلوب",
+    "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
+    "passwordMin": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+    "passwordMatch": "كلمات المرور غير متطابقة"
+  },
+  "wishlist": {
+    "title": "قائمة أمنياتك",
+    "itemsSaved": "{count} {count, plural, one {منتج} other {منتجات}} محفوظة",
+    "empty": "قائمة أمنياتك فارغة",
+    "emptyDescription": "ابدأ بإضافة المنتجات التي تحبها إلى قائمة أمنياتك.",
+    "explore": "استكشف المجموعة",
+    "browse": "تصفح المجموعة",
+    "addToBag": "أضف إلى الحقيبة",
+    "moveToBag": "نقل إلى الحقيبة",
+    "movedToBag": "تم النقل إلى الحقيبة",
+    "remove": "إزالة",
+    "removeFromWishlist": "إزالة من قائمة الأمنيات",
+    "removedFromWishlist": "تمت الإزالة من قائمة الأمنيات",
+    "clearAll": "مسح الكل"
+  },
+  "orderStatus": {
+    "pending": "قيد الانتظار",
+    "confirmed": "مؤكد",
+    "processing": "قيد المعالجة",
+    "shipped": "تم الشحن",
+    "delivered": "تم التوصيل",
+    "cancelled": "ملغي"
+  }
+}

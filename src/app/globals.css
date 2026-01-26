@@ -116,6 +116,7 @@
   --font-heading: "Playfair Display", serif;
   --font-body: "DM Sans", sans-serif;
   --font-accent: "Cormorant Garamond", serif;
+  --font-arabic: "Cairo", sans-serif;
 
   /* Font Sizes - Luxury Scale */
   --text-display: clamp(3rem, 8vw, 7rem);
@@ -357,7 +358,7 @@
 
 /* RTL Support */
 [dir="rtl"] {
-  font-family: var(--font-body), "Cairo", sans-serif;
+  font-family: var(--font-arabic), var(--font-body), sans-serif;
 }
 
 [dir="rtl"] h1,
@@ -366,7 +367,23 @@
 [dir="rtl"] h4,
 [dir="rtl"] h5,
 [dir="rtl"] h6 {
-  font-family: var(--font-heading), "Cairo", serif;
+  font-family: var(--font-arabic), var(--font-heading), serif;
+}
+
+[dir="rtl"] .luxury-underline::after {
+  left: auto;
+  right: 0;
+}
+
+/* RTL Utility Classes */
+.rtl .text-left { text-align: right; }
+.rtl .text-right { text-align: left; }
+.rtl .ml-auto { margin-left: 0; margin-right: auto; }
+.rtl .mr-auto { margin-right: 0; margin-left: auto; }
+
+/* RTL Flip Icons */
+.rtl .flip-rtl {
+  transform: scaleX(-1);
 }
 
 /* Hide scrollbar but keep functionality */

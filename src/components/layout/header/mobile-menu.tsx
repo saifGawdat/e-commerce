@@ -1,31 +1,35 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Instagram, Facebook } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
-
-const navigation = [
-  { name: "Home", href: "/" },
-  { name: "Shop", href: "/shop" },
-  { name: "Collections", href: "/collections" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
-];
-
-const categories = [
-  { name: "Necklaces", href: "/shop/necklaces" },
-  { name: "Rings", href: "/shop/rings" },
-  { name: "Earrings", href: "/shop/earrings" },
-  { name: "Bracelets", href: "/shop/bracelets" },
-];
+import { LanguageSwitcher } from "./language-switcher";
 
 export const MobileMenu: React.FC = () => {
+  const t = useTranslations("common");
+  const tMenu = useTranslations("mobileMenu");
+  const tFooter = useTranslations("footer");
   const pathname = usePathname();
   const { isMobileMenuOpen, setMobileMenuOpen } = useUIStore();
+
+  const navigation = [
+    { name: t("home"), href: "/" },
+    { name: t("shop"), href: "/shop" },
+    { name: t("collections"), href: "/collections" },
+    { name: t("about"), href: "/about" },
+    { name: t("contact"), href: "/contact" },
+  ];
+
+  const categories = [
+    { name: tFooter("links.necklaces"), href: "/shop?category=necklaces" },
+    { name: tFooter("links.rings"), href: "/shop?category=rings" },
+    { name: tFooter("links.earrings"), href: "/shop?category=earrings" },
+    { name: tFooter("links.bracelets"), href: "/shop?category=bracelets" },
+  ];
 
   // Prevent body scroll
   React.useEffect(() => {
@@ -88,8 +92,8 @@ export const MobileMenu: React.FC = () => {
             </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="p-2 -mr-2"
-              aria-label="Close menu"
+              className="p-2 -mr-2 rtl:-ml-2 rtl:mr-0"
+              aria-label={t("closeMenu")}
             >
               <X className="w-6 h-6" />
             </button>
@@ -126,7 +130,7 @@ export const MobileMenu: React.FC = () => {
               className="border-t border-gray-100 pt-8 mb-10"
             >
               <h3 className="text-xs uppercase tracking-widest text-gray-500 mb-4">
-                Categories
+                {tMenu("categories")}
               </h3>
               <div className="space-y-3">
                 {categories.map((item) => (
@@ -142,11 +146,19 @@ export const MobileMenu: React.FC = () => {
               </div>
             </motion.div>
 
-            {/* Footer */}
+            {/* Language Switcher */}
             <motion.div
               custom={navigation.length + 1}
               variants={linkVariants}
-              className="border-t border-gray-100 pt-8"
+            >
+              <LanguageSwitcher variant="mobile" />
+            </motion.div>
+
+            {/* Footer */}
+            <motion.div
+              custom={navigation.length + 2}
+              variants={linkVariants}
+              className="border-t border-gray-100 pt-8 mt-6"
             >
               {/* Social */}
               <div className="flex items-center gap-4 mb-6">
@@ -172,7 +184,7 @@ export const MobileMenu: React.FC = () => {
 
               {/* Contact */}
               <p className="text-sm text-gray-500">
-                Questions? Contact us at{" "}
+                {tMenu("contactQuestion")}{" "}
                 <a
                   href="mailto:hello@femlura.com"
                   className="text-black hover:text-gold transition-colors"

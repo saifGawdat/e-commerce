@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, DM_Sans, Cormorant_Garamond } from "next/font/google";
+import { Playfair_Display, DM_Sans, Cormorant_Garamond, Cairo } from "next/font/google";
 import { Toaster } from "sonner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SessionProvider } from "@/components/providers/session-provider";
@@ -27,6 +27,12 @@ const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-accent",
+  display: "swap",
+});
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-arabic",
   display: "swap",
 });
 
@@ -63,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: seo.siteUrl,
       languages: {
-        "en-US": seo.siteUrl,
+        "en-US": `${seo.siteUrl}/en`,
         "ar-EG": `${seo.siteUrl}/ar`,
       },
     },
@@ -149,7 +155,7 @@ export default async function RootLayout({
   const localBusinessSchema = generateLocalBusinessSchema(seo);
 
   return (
-    <html lang="en" className={`${playfair.variable} ${dmSans.variable} ${cormorant.variable}`}>
+    <html className={`${playfair.variable} ${dmSans.variable} ${cormorant.variable} ${cairo.variable}`}>
       <head>
         <JsonLd data={organizationSchema} />
         <JsonLd data={websiteSchema} />

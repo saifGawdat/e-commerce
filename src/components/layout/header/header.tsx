@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import { useSession } from "next-auth/react";
 import { Search, Heart, ShoppingBag, Menu, User } from "lucide-react";
@@ -14,15 +14,10 @@ import { CartDrawer } from "./cart-drawer";
 import { MobileMenu } from "./mobile-menu";
 import { SearchModal } from "./search-modal";
 import { UserMenu } from "./user-menu";
-
-const navigation = [
-  { name: "Shop", href: "/shop" },
-  { name: "Collections", href: "/collections" },
-  { name: "About", href: "/about" },
-  { name: "Contact", href: "/contact" },
-];
+import { LanguageSwitcher } from "./language-switcher";
 
 export const Header: React.FC = () => {
+  const t = useTranslations("common");
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [isVisible, setIsVisible] = React.useState(true);
@@ -33,6 +28,13 @@ export const Header: React.FC = () => {
   const { setCartOpen, setMobileMenuOpen, setSearchOpen } = useUIStore();
   const cartItemCount = useCartStore((state) => state.getItemCount());
   const wishlistCount = useWishlistStore((state) => state.items.length);
+
+  const navigation = [
+    { name: t("shop"), href: "/shop" },
+    { name: t("collections"), href: "/collections" },
+    { name: t("about"), href: "/about" },
+    { name: t("contact"), href: "/contact" },
+  ];
 
   // Check if we're on the home page
   const isHomePage = pathname === "/";
@@ -87,8 +89,8 @@ export const Header: React.FC = () => {
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2 -ml-2"
-                aria-label="Open menu"
+                className="lg:hidden p-2 -ml-2 rtl:-mr-2 rtl:ml-0"
+                aria-label={t("openMenu")}
               >
                 <Menu className="w-6 h-6" />
               </button>
@@ -139,11 +141,14 @@ export const Header: React.FC = () => {
 
               {/* Actions */}
               <div className="flex items-center gap-1 lg:gap-2">
+                {/* Language Switcher */}
+                <LanguageSwitcher />
+
                 {/* Search */}
                 <button
                   onClick={() => setSearchOpen(true)}
                   className="p-2 transition-opacity hover:opacity-60"
-                  aria-label="Search"
+                  aria-label={t("search")}
                 >
                   <Search className="w-5 h-5" />
                 </button>
@@ -155,7 +160,7 @@ export const Header: React.FC = () => {
                   <Link
                     href="/login"
                     className="hidden sm:flex p-2 transition-opacity hover:opacity-60"
-                    aria-label="Sign in"
+                    aria-label={t("signIn")}
                   >
                     <User className="w-5 h-5" />
                   </Link>
@@ -165,7 +170,7 @@ export const Header: React.FC = () => {
                 <Link
                   href="/wishlist"
                   className="hidden sm:flex p-2 relative transition-opacity hover:opacity-60"
-                  aria-label="Wishlist"
+                  aria-label={t("wishlist")}
                 >
                   <Heart className="w-5 h-5" />
                   {mounted && wishlistCount > 0 && (
@@ -179,7 +184,7 @@ export const Header: React.FC = () => {
                 <button
                   onClick={() => setCartOpen(true)}
                   className="p-2 relative transition-opacity hover:opacity-60"
-                  aria-label="Cart"
+                  aria-label={t("cart")}
                 >
                   <ShoppingBag className="w-5 h-5" />
                   {mounted && cartItemCount > 0 && (

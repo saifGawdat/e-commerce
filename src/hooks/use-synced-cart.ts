@@ -3,6 +3,7 @@
 import { useEffect, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useCartStore } from "@/store/cart-store";
+import type { CartItem } from "@/types";
 
 export function useSyncedCart() {
   const { data: session, status } = useSession();
@@ -64,7 +65,7 @@ export function useSyncedCart() {
 
   // Sync operations for authenticated users
   const addItem = useCallback(
-    async (item: Parameters<typeof useCartStore.getState>["addItem"] extends (item: infer T) => void ? T : never) => {
+    async (item: Omit<CartItem, "id">) => {
       // Optimistic update
       useCartStore.getState().addItem(item);
 

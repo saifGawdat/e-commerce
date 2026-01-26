@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const BrandStory: React.FC = () => {
+  const t = useTranslations("home.brandStory");
   const containerRef = React.useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -39,7 +41,7 @@ export const BrandStory: React.FC = () => {
               </motion.div>
             </div>
             {/* Decorative Element */}
-            <div className="absolute -bottom-6 -right-6 w-32 h-32 border border-gold" />
+            <div className="absolute -bottom-6 -right-6 rtl:-left-6 rtl:right-auto w-32 h-32 border border-gold" />
           </motion.div>
 
           {/* Content */}
@@ -48,42 +50,33 @@ export const BrandStory: React.FC = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="lg:pl-8"
+            className="lg:ps-8"
           >
             <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
-              Our Story
+              {t("tagline")}
             </p>
             <h2 className="font-heading text-h2 mb-6">
-              Where Passion Meets Precision
+              {t("title")}
             </h2>
             <div className="space-y-4 text-gray-600 mb-8">
-              <p>
-                Founded on the belief that every woman deserves to feel extraordinary,
-                Femlura was born from a deep passion for artistry and an unwavering
-                commitment to excellence.
-              </p>
-              <p>
-                Each piece in our collection is meticulously crafted by master artisans,
-                combining traditional techniques with contemporary design to create
-                jewelry that transcends time.
-              </p>
+              <p>{t("paragraph1")}</p>
+              <p>{t("paragraph2")}</p>
             </div>
 
             {/* Quote */}
-            <blockquote className="border-l-2 border-gold pl-6 my-8">
+            <blockquote className="border-s-2 border-gold ps-6 my-8">
               <p className="font-accent text-2xl italic text-gray-800">
-                "True luxury lies in the details, in the moments of joy that our
-                creations bring to those who wear them."
+                {t("quote")}
               </p>
               <footer className="mt-4 text-sm text-gray-500">
-                — Founder of Femlura
+                {t("quoteAuthor")}
               </footer>
             </blockquote>
 
             <Button variant="secondary" asChild>
               <Link href="/about">
-                Discover Our Journey
-                <ArrowRight className="w-4 h-4 ml-2" />
+                {t("cta")}
+                <ArrowRight className="w-4 h-4 ms-2 rtl:rotate-180" />
               </Link>
             </Button>
           </motion.div>

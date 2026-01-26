@@ -1,36 +1,37 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Instagram, Facebook, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-
-const footerLinks = {
-  shop: [
-    { name: "All Jewelry", href: "/shop" },
-    { name: "Necklaces", href: "/shop/necklaces" },
-    { name: "Rings", href: "/shop/rings" },
-    { name: "Earrings", href: "/shop/earrings" },
-    { name: "Bracelets", href: "/shop/bracelets" },
-  ],
-  company: [
-    { name: "About Us", href: "/about" },
-    { name: "Collections", href: "/collections" },
-    { name: "Contact", href: "/contact" },
-  ],
-  help: [
-    { name: "Shipping & Returns", href: "/shipping" },
-    { name: "Size Guide", href: "/size-guide" },
-    { name: "Care Instructions", href: "/care" },
-    { name: "FAQ", href: "/faq" },
-  ],
-};
 
 export const Footer: React.FC = () => {
+  const t = useTranslations("footer");
   const [email, setEmail] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [message, setMessage] = React.useState("");
+
+  const footerLinks = {
+    shop: [
+      { name: t("links.allJewelry"), href: "/shop" },
+      { name: t("links.necklaces"), href: "/shop?category=necklaces" },
+      { name: t("links.rings"), href: "/shop?category=rings" },
+      { name: t("links.earrings"), href: "/shop?category=earrings" },
+      { name: t("links.bracelets"), href: "/shop?category=bracelets" },
+    ],
+    company: [
+      { name: t("links.aboutUs"), href: "/about" },
+      { name: t("links.collections"), href: "/collections" },
+      { name: t("links.contact"), href: "/contact" },
+    ],
+    help: [
+      { name: t("links.shippingReturns"), href: "/shipping" },
+      { name: t("links.sizeGuide"), href: "/size-guide" },
+      { name: t("links.careInstructions"), href: "/care" },
+      { name: t("links.faq"), href: "/faq" },
+    ],
+  };
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,13 +46,13 @@ export const Footer: React.FC = () => {
       });
 
       if (response.ok) {
-        setMessage("Thank you for subscribing!");
+        setMessage(t("newsletter.success"));
         setEmail("");
       } else {
-        setMessage("Something went wrong. Please try again.");
+        setMessage(t("newsletter.error"));
       }
     } catch (error) {
-      setMessage("Something went wrong. Please try again.");
+      setMessage(t("newsletter.error"));
     } finally {
       setIsSubmitting(false);
       setTimeout(() => setMessage(""), 5000);
@@ -65,11 +66,10 @@ export const Footer: React.FC = () => {
         <div className="container-luxury section-padding-sm">
           <div className="max-w-2xl mx-auto text-center">
             <h3 className="font-heading text-3xl lg:text-4xl mb-4">
-              Join the World of Femlura
+              {t("newsletter.title")}
             </h3>
             <p className="text-gray-400 mb-8">
-              Subscribe to receive exclusive offers, new arrivals, and styling
-              inspiration.
+              {t("newsletter.description")}
             </p>
             <form
               onSubmit={handleNewsletterSubmit}
@@ -79,7 +79,7 @@ export const Footer: React.FC = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
+                placeholder={t("newsletter.placeholder")}
                 className="flex-1 bg-transparent border-b border-white/30 py-3 text-white placeholder:text-gray-500 focus:border-gold focus:outline-none transition-colors"
                 required
               />
@@ -89,8 +89,8 @@ export const Footer: React.FC = () => {
                 isLoading={isSubmitting}
                 className="border-white text-white hover:bg-white hover:text-black"
               >
-                Subscribe
-                <ArrowRight className="w-4 h-4 ml-2" />
+                {t("newsletter.subscribe")}
+                <ArrowRight className="w-4 h-4 ms-2 rtl:rotate-180" />
               </Button>
             </form>
             {message && (
@@ -109,8 +109,7 @@ export const Footer: React.FC = () => {
               <h2 className="font-heading text-2xl tracking-wider">FEMLURA</h2>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
-              The Art of Elegance. Crafting timeless jewelry pieces that
-              celebrate the beauty of every woman.
+              {t("brand.tagline")}
             </p>
             <div className="flex items-center gap-3">
               <a
@@ -151,7 +150,7 @@ export const Footer: React.FC = () => {
 
           {/* Shop Links */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest mb-6">Shop</h4>
+            <h4 className="text-xs uppercase tracking-widest mb-6">{t("sections.shop")}</h4>
             <ul className="space-y-3">
               {footerLinks.shop.map((link) => (
                 <li key={link.name}>
@@ -168,7 +167,7 @@ export const Footer: React.FC = () => {
 
           {/* Company Links */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest mb-6">Company</h4>
+            <h4 className="text-xs uppercase tracking-widest mb-6">{t("sections.company")}</h4>
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
                 <li key={link.name}>
@@ -185,7 +184,7 @@ export const Footer: React.FC = () => {
 
           {/* Help Links */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest mb-6">Help</h4>
+            <h4 className="text-xs uppercase tracking-widest mb-6">{t("sections.help")}</h4>
             <ul className="space-y-3">
               {footerLinks.help.map((link) => (
                 <li key={link.name}>
@@ -202,7 +201,7 @@ export const Footer: React.FC = () => {
 
           {/* Contact */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest mb-6">Contact</h4>
+            <h4 className="text-xs uppercase tracking-widest mb-6">{t("sections.contact")}</h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li>
                 <a
@@ -219,10 +218,10 @@ export const Footer: React.FC = () => {
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
                 >
-                  WhatsApp
+                  {t("links.whatsapp")}
                 </a>
               </li>
-              <li>Cairo, Egypt</li>
+              <li>{t("links.location")}</li>
             </ul>
           </div>
         </div>
@@ -231,14 +230,14 @@ export const Footer: React.FC = () => {
         <div className="border-t border-white/10 mt-16 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-gray-500">
-              © {new Date().getFullYear()} Femlura. All rights reserved.
+              © {new Date().getFullYear()} {t("copyright")}
             </p>
             <div className="flex items-center gap-6 text-xs text-gray-500">
               <Link href="/privacy" className="hover:text-white transition-colors">
-                Privacy Policy
+                {t("links.privacyPolicy")}
               </Link>
               <Link href="/terms" className="hover:text-white transition-colors">
-                Terms of Service
+                {t("links.termsOfService")}
               </Link>
             </div>
           </div>

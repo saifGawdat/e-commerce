@@ -1,37 +1,39 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ArrowRight, Loader2 } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
-import { cn, debounce, formatPrice } from "@/lib/utils";
+import { debounce, formatPrice } from "@/lib/utils";
 
 interface SearchResult {
   id: string;
   name: string;
   slug: string;
   price: number;
-  image: string;
-  category: string;
+  image?: string;
+  images?: { id: string; url: string; alt?: string | null }[];
+  category: { id: string; name: string; slug: string } | string;
 }
 
-const popularSearches = [
-  "Gold necklace",
-  "Diamond ring",
-  "Pearl earrings",
-  "Bracelet",
-];
-
 export const SearchModal: React.FC = () => {
+  const t = useTranslations("header");
   const router = useRouter();
   const { isSearchOpen, setSearchOpen } = useUIStore();
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const popularSearches = [
+    "Gold necklace",
+    "Diamond ring",
+    "Pearl earrings",
+    "Bracelet",
+  ];
 
   // Focus input when modal opens
   React.useEffect(() => {
@@ -144,7 +146,7 @@ export const SearchModal: React.FC = () => {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search for jewelry..."
+                    placeholder={t("searchPlaceholder")}
                     className="flex-1 text-lg lg:text-xl bg-transparent outline-none placeholder:text-gray-400"
                   />
                   {isLoading && (
@@ -167,7 +169,7 @@ export const SearchModal: React.FC = () => {
                   results.length > 0 ? (
                     <div className="space-y-4">
                       <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">
-                        Products
+                        {t("products")}
                       </p>
                       {results.map((result) => (
                         <Link
@@ -178,7 +180,7 @@ export const SearchModal: React.FC = () => {
                         >
                           <div className="relative w-16 h-20 bg-gray-100 flex-shrink-0">
                             <Image
-                              src={result.image}
+                              src={result.image || result.images?.[0]?.url || "/placeholder.jpg"}
                               alt={result.name}
                               fill
                               className="object-cover"
@@ -186,7 +188,7 @@ export const SearchModal: React.FC = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-gray-500 uppercase tracking-wider">
-                              {result.category}
+                              {typeof result.category === "string" ? result.category : result.category?.name}
                             </p>
                             <h4 className="font-medium truncate group-hover:text-gold transition-colors">
                               {result.name}
@@ -195,7 +197,7 @@ export const SearchModal: React.FC = () => {
                               {formatPrice(result.price)}
                             </p>
                           </div>
-                          <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-gold transition-colors" />
+                          <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-gold transition-colors rtl:rotate-180" />
                         </Link>
                       ))}
                       <Link
@@ -203,19 +205,19 @@ export const SearchModal: React.FC = () => {
                         onClick={handleResultClick}
                         className="flex items-center gap-2 text-sm text-gold hover:underline mt-4"
                       >
-                        View all results
-                        <ArrowRight className="w-4 h-4" />
+                        {t("viewAllResults")}
+                        <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                       </Link>
                     </div>
                   ) : !isLoading ? (
                     <p className="text-gray-500 text-center py-8">
-                      No results found for "{query}"
+                      {t("noResults", { query })}
                     </p>
                   ) : null
                 ) : (
                   <div>
                     <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">
-                      Popular Searches
+                      {t("popularSearches")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {popularSearches.map((term) => (
@@ -237,11 +239,11 @@ export const SearchModal: React.FC = () => {
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px]">⌘</kbd>
                   <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px]">K</kbd>
-                  to open
+                  {t("toOpen")}
                 </span>
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px]">ESC</kbd>
-                  to close
+                  {t("toClose")}
                 </span>
               </div>
             </div>
