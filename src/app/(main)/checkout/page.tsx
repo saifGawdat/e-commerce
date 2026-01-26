@@ -3,21 +3,26 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { CheckoutForm } from "./checkout-form";
-import { siteConfig } from "@/lib/seo.config";
+import { getPageSeo } from "@/lib/get-page-seo";
 
-export const metadata: Metadata = {
-  title: "Checkout",
-  description: "Complete your luxury jewelry order at Femlura. Secure checkout with multiple payment options.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-  openGraph: {
-    title: "Checkout | Femlura",
-    description: "Complete your order at Femlura.",
-    url: `${siteConfig.url}/checkout`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("checkout");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    robots: {
+      index: false,
+      follow: false,
+    },
+    openGraph: {
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+      url: `${siteUrl}/checkout`,
+    },
+  };
+}
 
 async function getSettings() {
   const settings = await prisma.settings.findFirst();

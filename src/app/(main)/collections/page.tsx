@@ -5,37 +5,34 @@ import Link from "next/link";
 import Image from "next/image";
 import prisma from "@/lib/prisma";
 import { ArrowRight } from "lucide-react";
-import { siteConfig } from "@/lib/seo.config";
+import { getPageSeo } from "@/lib/get-page-seo";
 
-export const metadata: Metadata = {
-  title: "Jewelry Collections",
-  description: "Explore our curated luxury jewelry collections. From bridal elegance to everyday sophistication, each collection tells a unique story of artistry and craftsmanship.",
-  keywords: [
-    "jewelry collections",
-    "luxury collections",
-    "bridal jewelry",
-    "signature jewelry",
-    "curated jewelry",
-    "Femlura collections",
-  ],
-  alternates: {
-    canonical: `${siteConfig.url}/collections`,
-  },
-  openGraph: {
-    type: "website",
-    title: "Jewelry Collections | Femlura",
-    description: "Explore our curated jewelry collections. Each collection tells a unique story of elegance and craftsmanship.",
-    url: `${siteConfig.url}/collections`,
-    siteName: siteConfig.name,
-    locale: siteConfig.locale,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Jewelry Collections | Femlura",
-    description: "Explore our curated jewelry collections.",
-    site: siteConfig.twitterHandle,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("collections");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    keywords: seo.metaKeywords,
+    alternates: {
+      canonical: `${siteUrl}/collections`,
+    },
+    openGraph: {
+      type: "website",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+      url: `${siteUrl}/collections`,
+      siteName: "Femlura",
+      images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+    },
+  };
+}
 
 async function getCollections() {
   return prisma.collection.findMany({

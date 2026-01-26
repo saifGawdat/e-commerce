@@ -53,6 +53,10 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
     featured: product.featured,
     isNew: product.isNew,
     categoryId: product.categoryId,
+    // SEO
+    metaTitle: product.metaTitle || undefined,
+    metaDescription: product.metaDescription || undefined,
+    metaKeywords: product.metaKeywords || undefined,
     images: product.images.map((img) => ({
       id: img.id,
       url: img.url,

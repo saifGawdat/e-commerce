@@ -72,27 +72,41 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     url: img.url,
     width: 1200,
     height: 1200,
-    alt: product.name,
+    alt: product.metaTitle || product.name,
   }));
 
+  // Use custom SEO fields if available, otherwise generate defaults
+  const metaTitle = product.metaTitle || product.name;
+  const metaDescription =
+    product.metaDescription ||
+    product.description?.slice(0, 160) ||
+    `Discover ${product.name} from Femlura's ${product.category?.name || "luxury"} collection. Handcrafted with precision and elegance.`;
+
+  const defaultKeywords = [
+    product.name,
+    product.category?.name || "jewelry",
+    "luxury jewelry",
+    "Femlura",
+    "handcrafted",
+    "Egyptian jewelry",
+    product.material || "",
+  ].filter(Boolean);
+
+  const keywords = product.metaKeywords
+    ? product.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean)
+    : defaultKeywords;
+
   return {
-    title: product.name,
-    description: product.description || `Discover ${product.name} from Femlura's ${product.category?.name || "luxury"} collection. Handcrafted with precision and elegance.`,
-    keywords: [
-      product.name,
-      product.category?.name || "jewelry",
-      "luxury jewelry",
-      "Femlura",
-      "handcrafted",
-      "Egyptian jewelry",
-    ],
+    title: metaTitle,
+    description: metaDescription,
+    keywords,
     alternates: {
       canonical: productUrl,
     },
     openGraph: {
       type: "website",
-      title: `${product.name} | Femlura`,
-      description: product.description || `Discover ${product.name} from Femlura's luxury collection.`,
+      title: `${metaTitle} | Femlura`,
+      description: metaDescription,
       url: productUrl,
       siteName: siteConfig.name,
       images: images.length > 0 ? images : undefined,
@@ -100,8 +114,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} | Femlura`,
-      description: product.description || `Discover ${product.name} from Femlura's luxury collection.`,
+      title: `${metaTitle} | Femlura`,
+      description: metaDescription,
       images: images.length > 0 ? images[0].url : undefined,
       site: siteConfig.twitterHandle,
     },

@@ -17,6 +17,7 @@ import {
   LogOut,
   MessageSquare,
   Mail,
+  Search,
 } from "lucide-react";
 
 const navigation = [
@@ -28,6 +29,7 @@ const navigation = [
   { name: "Customers", href: "/admin/customers", icon: Users },
   { name: "Messages", href: "/admin/messages", icon: MessageSquare },
   { name: "Newsletter", href: "/admin/newsletter", icon: Mail },
+  { name: "SEO", href: "/admin/seo", icon: Search },
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 

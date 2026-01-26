@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Save, X, Plus, Image as ImageIcon, ArrowLeft } from "lucide-react";
+import { Save, X, Plus, Image as ImageIcon, ArrowLeft, Search } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BoxedInput } from "@/components/ui/input";
@@ -37,6 +37,10 @@ const productSchema = z.object({
   featured: z.boolean(),
   isNew: z.boolean(),
   categoryId: z.string().min(1, "Category is required"),
+  // SEO
+  metaTitle: z.string().optional(),
+  metaDescription: z.string().optional(),
+  metaKeywords: z.string().optional(),
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
@@ -332,6 +336,34 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             />
             <span className="text-sm">New Arrival</span>
           </label>
+        </div>
+      </section>
+
+      {/* SEO */}
+      <section className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="flex items-center gap-2 mb-6">
+          <Search className="w-5 h-5 text-gold" />
+          <h2 className="text-lg font-medium">SEO Settings</h2>
+        </div>
+        <p className="text-sm text-gray-500 mb-4">
+          Leave empty to auto-generate from product name and description.
+        </p>
+        <div className="space-y-4">
+          <BoxedInput
+            label="Meta Title"
+            placeholder="Custom title for search engines"
+            {...register("metaTitle")}
+          />
+          <Textarea
+            label="Meta Description"
+            placeholder="Custom description for search results (150-160 characters recommended)"
+            {...register("metaDescription")}
+          />
+          <BoxedInput
+            label="Keywords"
+            placeholder="Comma-separated keywords (e.g., gold necklace, luxury jewelry)"
+            {...register("metaKeywords")}
+          />
         </div>
       </section>
 

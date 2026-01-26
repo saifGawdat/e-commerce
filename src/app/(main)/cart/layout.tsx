@@ -1,19 +1,24 @@
 import { Metadata } from "next";
-import { siteConfig } from "@/lib/seo.config";
+import { getPageSeo } from "@/lib/get-page-seo";
 
-export const metadata: Metadata = {
-  title: "Shopping Bag",
-  description: "Review your selected items in your shopping bag. Complete your purchase of exquisite Femlura jewelry pieces.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-  openGraph: {
-    title: "Shopping Bag | Femlura",
-    description: "Review your selected Femlura jewelry items and proceed to checkout.",
-    url: `${siteConfig.url}/cart`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("cart");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    robots: {
+      index: false,
+      follow: false,
+    },
+    openGraph: {
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+      url: `${siteUrl}/cart`,
+    },
+  };
+}
 
 export default function CartLayout({
   children,

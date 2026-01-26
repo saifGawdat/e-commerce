@@ -49,6 +49,10 @@ export async function PUT(
       isNew,
       categoryId,
       images,
+      // SEO
+      metaTitle,
+      metaDescription,
+      metaKeywords,
     } = body;
 
     // Delete existing images
@@ -77,6 +81,10 @@ export async function PUT(
         featured,
         isNew,
         categoryId,
+        // SEO
+        metaTitle: metaTitle || null,
+        metaDescription: metaDescription || null,
+        metaKeywords: metaKeywords || null,
         images: {
           create: images.map((img: { url: string; alt?: string }, index: number) => ({
             url: img.url,

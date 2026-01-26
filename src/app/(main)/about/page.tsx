@@ -3,38 +3,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Gem, Heart, Award, Shield } from "lucide-react";
-import { siteConfig } from "@/lib/seo.config";
+import { getPageSeo } from "@/lib/get-page-seo";
 
-export const metadata: Metadata = {
-  title: "About Us - Our Story & Craftsmanship",
-  description: "Discover the story behind Femlura. Learn about our passion for craftsmanship, ethical sourcing, and our commitment to creating timeless luxury jewelry in Egypt.",
-  keywords: [
-    "about Femlura",
-    "jewelry craftsmanship",
-    "handcrafted jewelry",
-    "ethical jewelry",
-    "luxury jewelry Egypt",
-    "jewelry artisans",
-    "Femlura story",
-  ],
-  alternates: {
-    canonical: `${siteConfig.url}/about`,
-  },
-  openGraph: {
-    type: "website",
-    title: "About Femlura - Our Story & Craftsmanship",
-    description: "Discover the story behind Femlura. Learn about our passion for craftsmanship and commitment to creating timeless jewelry.",
-    url: `${siteConfig.url}/about`,
-    siteName: siteConfig.name,
-    locale: siteConfig.locale,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About Femlura - Our Story",
-    description: "Discover the story behind Femlura and our passion for craftsmanship.",
-    site: siteConfig.twitterHandle,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("about");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    keywords: seo.metaKeywords,
+    alternates: {
+      canonical: `${siteUrl}/about`,
+    },
+    openGraph: {
+      type: "website",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+      url: `${siteUrl}/about`,
+      siteName: "Femlura",
+      images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+    },
+  };
+}
 
 const values = [
   {

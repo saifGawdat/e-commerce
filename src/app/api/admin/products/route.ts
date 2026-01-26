@@ -24,6 +24,10 @@ export async function POST(request: Request) {
       isNew,
       categoryId,
       images,
+      // SEO
+      metaTitle,
+      metaDescription,
+      metaKeywords,
     } = body;
 
     // Check if slug is unique
@@ -57,6 +61,10 @@ export async function POST(request: Request) {
         featured: featured ?? false,
         isNew: isNew ?? false,
         categoryId,
+        // SEO
+        metaTitle: metaTitle || null,
+        metaDescription: metaDescription || null,
+        metaKeywords: metaKeywords || null,
         images: {
           create: images?.map((img: { url: string; alt?: string }, index: number) => ({
             url: img.url,

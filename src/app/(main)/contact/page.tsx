@@ -1,36 +1,34 @@
 import type { Metadata } from "next";
 import { ContactForm } from "./contact-form";
 import { Mail, Phone, MapPin, MessageCircle, Clock, Instagram, Facebook } from "lucide-react";
-import { siteConfig } from "@/lib/seo.config";
+import { getPageSeo } from "@/lib/get-page-seo";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with Femlura. We're here to help with any questions about our luxury jewelry collection, custom orders, or general inquiries. Reach us via WhatsApp, email, or phone.",
-  keywords: [
-    "contact Femlura",
-    "jewelry inquiries",
-    "custom jewelry orders",
-    "jewelry support Egypt",
-    "WhatsApp jewelry",
-  ],
-  alternates: {
-    canonical: `${siteConfig.url}/contact`,
-  },
-  openGraph: {
-    type: "website",
-    title: "Contact Femlura",
-    description: "Get in touch with us. We're here to help with any questions about our jewelry collection.",
-    url: `${siteConfig.url}/contact`,
-    siteName: siteConfig.name,
-    locale: siteConfig.locale,
-  },
-  twitter: {
-    card: "summary",
-    title: "Contact Femlura",
-    description: "Get in touch with us for any jewelry inquiries.",
-    site: siteConfig.twitterHandle,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("contact");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    keywords: seo.metaKeywords,
+    alternates: {
+      canonical: `${siteUrl}/contact`,
+    },
+    openGraph: {
+      type: "website",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+      url: `${siteUrl}/contact`,
+      siteName: "Femlura",
+      images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,
+    },
+    twitter: {
+      card: "summary",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+    },
+  };
+}
 
 export default function ContactPage() {
   return (

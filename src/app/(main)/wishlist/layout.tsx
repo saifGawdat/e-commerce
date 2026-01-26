@@ -1,19 +1,24 @@
 import { Metadata } from "next";
-import { siteConfig } from "@/lib/seo.config";
+import { getPageSeo } from "@/lib/get-page-seo";
 
-export const metadata: Metadata = {
-  title: "Wishlist",
-  description: "Your saved Femlura jewelry pieces. Keep track of your favorite necklaces, rings, earrings, and bracelets.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-  openGraph: {
-    title: "Wishlist | Femlura",
-    description: "Your saved Femlura jewelry favorites.",
-    url: `${siteConfig.url}/wishlist`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("wishlist");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    robots: {
+      index: false,
+      follow: false,
+    },
+    openGraph: {
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
+      url: `${siteUrl}/wishlist`,
+    },
+  };
+}
 
 export default function WishlistLayout({
   children,

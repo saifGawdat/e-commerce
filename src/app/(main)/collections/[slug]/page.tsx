@@ -51,26 +51,38 @@ export async function generateMetadata({
   }
 
   const collectionUrl = `${siteConfig.url}/collections/${collection.slug}`;
-  const description = collection.description || `Explore our exquisite ${collection.name} collection. Discover handcrafted luxury jewelry pieces at Femlura.`;
+
+  // Use custom SEO fields if available
+  const metaTitle = collection.metaTitle || `${collection.name} Collection`;
+  const metaDescription =
+    collection.metaDescription ||
+    collection.description ||
+    `Explore our exquisite ${collection.name} collection. Discover handcrafted luxury jewelry pieces at Femlura.`;
+
+  const defaultKeywords = [
+    collection.name,
+    "jewelry collection",
+    "luxury jewelry",
+    "Femlura",
+    "handcrafted jewelry",
+    "Egyptian jewelry",
+  ];
+
+  const keywords = collection.metaKeywords
+    ? collection.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean)
+    : defaultKeywords;
 
   return {
-    title: `${collection.name} Collection`,
-    description,
-    keywords: [
-      collection.name,
-      "jewelry collection",
-      "luxury jewelry",
-      "Femlura",
-      "handcrafted jewelry",
-      "Egyptian jewelry",
-    ],
+    title: metaTitle,
+    description: metaDescription,
+    keywords,
     alternates: {
       canonical: collectionUrl,
     },
     openGraph: {
       type: "website",
-      title: `${collection.name} Collection | Femlura`,
-      description,
+      title: `${metaTitle} | Femlura`,
+      description: metaDescription,
       url: collectionUrl,
       siteName: siteConfig.name,
       images: collection.image
@@ -79,7 +91,7 @@ export async function generateMetadata({
               url: collection.image,
               width: 1200,
               height: 630,
-              alt: `${collection.name} Collection`,
+              alt: metaTitle,
             },
           ]
         : undefined,
@@ -87,8 +99,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${collection.name} Collection | Femlura`,
-      description,
+      title: `${metaTitle} | Femlura`,
+      description: metaDescription,
       images: collection.image ? [collection.image] : undefined,
       site: siteConfig.twitterHandle,
     },

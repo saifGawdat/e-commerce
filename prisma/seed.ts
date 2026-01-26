@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Seeding database...");
 
-  // Create default settings
+  // Create default settings with SEO
   console.log("Creating settings...");
   await prisma.settings.upsert({
     where: { id: "default-settings" },
@@ -14,6 +14,12 @@ async function main() {
       id: "default-settings",
       siteName: "Femlura",
       tagline: "The Art of Elegance",
+      // SEO Settings
+      siteDescription: "Discover exquisite luxury jewelry at Femlura. Handcrafted gold necklaces, diamond rings, elegant earrings, and sophisticated bracelets. Premium Egyptian jewelry for the modern woman who appreciates timeless elegance.",
+      siteKeywords: "luxury jewelry, gold jewelry, diamond jewelry, Egyptian jewelry, handcrafted jewelry, necklaces, rings, earrings, bracelets, Femlura, women jewelry, fine jewelry, bridal jewelry, wedding jewelry",
+      ogImage: "/og-image.jpg",
+      twitterHandle: "@femlura",
+      // Payment Settings
       whatsappEnabled: true,
       whatsappNumber: "+201234567890",
       paymobEnabled: false,
@@ -22,15 +28,18 @@ async function main() {
       currencySymbol: "E£",
       shippingFee: 50,
       freeShippingThreshold: 5000,
+      // Social Links
       instagramUrl: "https://instagram.com/femlura",
       facebookUrl: "https://facebook.com/femlura",
+      pinterestUrl: "https://pinterest.com/femlura",
+      // Contact
       contactEmail: "hello@femlura.com",
       contactPhone: "+201234567890",
       address: "123 Luxury Avenue, Zamalek, Cairo, Egypt",
     },
   });
 
-  // Create categories
+  // Create categories with SEO
   console.log("Creating categories...");
   const categories = await Promise.all([
     prisma.category.upsert({
@@ -43,6 +52,9 @@ async function main() {
         description: "Elegant necklaces crafted with the finest materials",
         image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800",
         position: 1,
+        metaTitle: "Luxury Gold & Diamond Necklaces",
+        metaDescription: "Shop exquisite handcrafted necklaces at Femlura. Discover stunning gold pendants, diamond necklaces, and elegant chains. Free shipping on orders over E£5,000.",
+        metaKeywords: "gold necklaces, diamond necklaces, luxury necklaces, pendant necklaces, chain necklaces, Egyptian jewelry",
       },
     }),
     prisma.category.upsert({
@@ -55,6 +67,9 @@ async function main() {
         description: "Timeless rings for every occasion",
         image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=800",
         position: 2,
+        metaTitle: "Diamond & Gold Rings Collection",
+        metaDescription: "Find your perfect ring at Femlura. From engagement rings to everyday bands, explore our collection of handcrafted diamond and gold rings.",
+        metaKeywords: "diamond rings, gold rings, engagement rings, wedding rings, solitaire rings, eternity bands",
       },
     }),
     prisma.category.upsert({
@@ -67,6 +82,9 @@ async function main() {
         description: "Stunning earrings to complement your style",
         image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=800",
         position: 3,
+        metaTitle: "Elegant Earrings - Studs, Drops & Hoops",
+        metaDescription: "Elevate your style with Femlura's earring collection. Shop diamond studs, pearl drops, gold hoops, and more. Handcrafted luxury earrings.",
+        metaKeywords: "diamond earrings, gold earrings, pearl earrings, stud earrings, drop earrings, hoop earrings",
       },
     }),
     prisma.category.upsert({
@@ -79,11 +97,14 @@ async function main() {
         description: "Beautiful bracelets for the modern woman",
         image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=800",
         position: 4,
+        metaTitle: "Gold & Diamond Bracelets",
+        metaDescription: "Discover stunning bracelets at Femlura. Shop gold chain bracelets, diamond tennis bracelets, and elegant bangles. Handcrafted luxury for every occasion.",
+        metaKeywords: "gold bracelets, diamond bracelets, tennis bracelets, chain bracelets, bangles, charm bracelets",
       },
     }),
   ]);
 
-  // Create collections
+  // Create collections with SEO
   console.log("Creating collections...");
   const collections = await Promise.all([
     prisma.collection.upsert({
@@ -93,9 +114,12 @@ async function main() {
         name: "Signature Collection",
         nameAr: "المجموعة المميزة",
         slug: "signature",
-        description: "Our iconic pieces that define luxury and elegance",
+        description: "Our iconic pieces that define luxury and elegance. Each piece in our signature collection represents the pinnacle of Femlura craftsmanship.",
         image: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=800",
         featured: true,
+        metaTitle: "Signature Collection - Iconic Luxury Jewelry",
+        metaDescription: "Discover Femlura's Signature Collection. Iconic pieces featuring 18K gold, diamonds, and exceptional craftsmanship that define luxury and timeless elegance.",
+        metaKeywords: "signature jewelry, luxury collection, iconic jewelry, Femlura signature, premium jewelry, designer jewelry",
       },
     }),
     prisma.collection.upsert({
@@ -105,9 +129,12 @@ async function main() {
         name: "Bridal Collection",
         nameAr: "مجموعة العرائس",
         slug: "bridal",
-        description: "Exquisite pieces for your special day",
+        description: "Exquisite pieces for your special day. From engagement rings to wedding jewelry, make your celebration unforgettable.",
         image: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=800",
         featured: true,
+        metaTitle: "Bridal Collection - Wedding & Engagement Jewelry",
+        metaDescription: "Find the perfect bridal jewelry at Femlura. Stunning engagement rings, wedding bands, and bridal sets. Make your special day unforgettable.",
+        metaKeywords: "bridal jewelry, wedding jewelry, engagement rings, wedding bands, bridal sets, wedding accessories",
       },
     }),
     prisma.collection.upsert({
@@ -117,14 +144,17 @@ async function main() {
         name: "Everyday Elegance",
         nameAr: "أناقة يومية",
         slug: "everyday-elegance",
-        description: "Refined pieces for daily luxury",
+        description: "Refined pieces for daily luxury. Elevate your everyday style with our versatile and elegant jewelry.",
         image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=800",
         featured: true,
+        metaTitle: "Everyday Elegance - Daily Luxury Jewelry",
+        metaDescription: "Elevate your everyday style with Femlura's Everyday Elegance collection. Versatile, refined pieces perfect for work, casual outings, or any occasion.",
+        metaKeywords: "everyday jewelry, daily wear jewelry, versatile jewelry, casual luxury, minimalist jewelry, elegant accessories",
       },
     }),
   ]);
 
-  // Create products
+  // Create products with SEO
   console.log("Creating products...");
   const products = [
     {
@@ -143,6 +173,9 @@ async function main() {
       categoryId: categories[0].id,
       featured: true,
       isNew: true,
+      metaTitle: "Golden Elegance Necklace | 18K Gold & Diamond Pendant",
+      metaDescription: "Discover the Golden Elegance Necklace from Femlura. Stunning 18K gold with brilliant-cut diamond lotus pendant. Handcrafted luxury that embodies timeless elegance.",
+      metaKeywords: "gold necklace, diamond pendant, 18K gold jewelry, lotus necklace, luxury necklace, Femlura",
       images: [
         "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800",
         "https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=800",
@@ -164,6 +197,9 @@ async function main() {
       categoryId: categories[1].id,
       featured: true,
       isNew: false,
+      metaTitle: "Diamond Solitaire Ring | 1-Carat 18K White Gold",
+      metaDescription: "Classic 1-carat diamond solitaire ring in 18K white gold. The epitome of sophisticated simplicity. Perfect for engagements or as a timeless gift.",
+      metaKeywords: "diamond solitaire ring, 1 carat diamond, 18K white gold ring, engagement ring, luxury ring, Femlura",
       images: [
         "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=800",
         "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?q=80&w=800",
@@ -185,6 +221,9 @@ async function main() {
       categoryId: categories[2].id,
       featured: true,
       isNew: true,
+      metaTitle: "Pearl Drop Earrings | 18K Gold & Freshwater Pearl",
+      metaDescription: "Elegant freshwater pearl drop earrings with 18K gold settings. Versatile, sophisticated pieces perfect for any occasion. Handcrafted luxury by Femlura.",
+      metaKeywords: "pearl earrings, drop earrings, freshwater pearl, 18K gold earrings, elegant earrings, Femlura",
       images: [
         "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=800",
         "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=800",
@@ -206,6 +245,9 @@ async function main() {
       categoryId: categories[3].id,
       featured: true,
       isNew: false,
+      metaTitle: "Gold Chain Bracelet | 18K Solid Gold",
+      metaDescription: "Delicate yet bold 18K gold chain bracelet with secure clasp. Perfect for everyday luxury or special occasions. Handcrafted elegance by Femlura.",
+      metaKeywords: "gold bracelet, chain bracelet, 18K gold bracelet, luxury bracelet, everyday jewelry, Femlura",
       images: [
         "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=800",
         "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=800",
@@ -227,6 +269,9 @@ async function main() {
       categoryId: categories[1].id,
       featured: false,
       isNew: true,
+      metaTitle: "Diamond Eternity Band | Platinum & Channel-Set Diamonds",
+      metaDescription: "Stunning platinum eternity band with channel-set diamonds encircling the entire ring. A symbol of endless love. Perfect for weddings and anniversaries.",
+      metaKeywords: "eternity band, diamond eternity ring, platinum ring, wedding band, anniversary ring, Femlura",
       images: [
         "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?q=80&w=800",
         "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=800",
@@ -248,6 +293,9 @@ async function main() {
       categoryId: categories[0].id,
       featured: false,
       isNew: false,
+      metaTitle: "Rose Gold Heart Pendant | 18K Rose Gold & Pavé Diamonds",
+      metaDescription: "Delicate 18K rose gold heart pendant with pavé diamonds. The perfect gift for someone special. Handcrafted luxury necklace by Femlura.",
+      metaKeywords: "rose gold pendant, heart necklace, diamond pendant, 18K rose gold, gift jewelry, Femlura",
       images: [
         "https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=800",
         "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=800",
@@ -302,6 +350,67 @@ async function main() {
       role: "ADMIN",
     },
   });
+
+  // Create Page SEO
+  console.log("Creating page SEO...");
+  const pageSeoData = [
+    {
+      page: "home",
+      metaTitle: "Femlura | Luxury Handcrafted Jewelry - Egyptian Elegance",
+      metaDescription: "Discover exquisite handcrafted luxury jewelry at Femlura. Gold necklaces, diamond rings, elegant earrings & bracelets. Premium Egyptian jewelry for the modern woman.",
+      metaKeywords: "luxury jewelry, gold jewelry, diamond jewelry, Egyptian jewelry, handcrafted jewelry, Femlura, fine jewelry, bridal jewelry",
+    },
+    {
+      page: "shop",
+      metaTitle: "Shop Luxury Jewelry | Gold, Diamond & Pearl Collections",
+      metaDescription: "Browse our curated collection of luxury jewelry. Handcrafted necklaces, rings, earrings, and bracelets in 18K gold, diamonds, and precious gems. Free shipping over E£5,000.",
+      metaKeywords: "shop jewelry, buy jewelry online, gold jewelry shop, diamond jewelry store, luxury jewelry collection, Femlura shop",
+    },
+    {
+      page: "about",
+      metaTitle: "About Femlura | Our Story & Craftsmanship Heritage",
+      metaDescription: "Learn about Femlura's commitment to exceptional craftsmanship and timeless elegance. Our master artisans create exquisite pieces that celebrate the art of fine jewelry.",
+      metaKeywords: "about Femlura, jewelry craftsmanship, Egyptian jewelry maker, handmade jewelry, artisan jewelry, luxury brand story",
+    },
+    {
+      page: "contact",
+      metaTitle: "Contact Us | Femlura Customer Support & Inquiries",
+      metaDescription: "Get in touch with Femlura. Questions about our luxury jewelry collection, orders, or custom pieces? Our team is here to help. Visit us in Zamalek, Cairo.",
+      metaKeywords: "contact Femlura, jewelry store contact, customer support, Cairo jewelry store, Zamalek jewelry shop",
+    },
+    {
+      page: "collections",
+      metaTitle: "Jewelry Collections | Signature, Bridal & Everyday Elegance",
+      metaDescription: "Explore Femlura's curated jewelry collections. From our iconic Signature pieces to Bridal sets and Everyday Elegance. Find your perfect collection.",
+      metaKeywords: "jewelry collections, signature jewelry, bridal collection, everyday jewelry, curated collections, Femlura collections",
+    },
+    {
+      page: "cart",
+      metaTitle: "Shopping Cart | Review Your Selection",
+      metaDescription: "Review your selected luxury jewelry items. Proceed to checkout to complete your Femlura purchase.",
+      metaKeywords: "shopping cart, jewelry cart, checkout, Femlura cart",
+    },
+    {
+      page: "wishlist",
+      metaTitle: "Wishlist | Your Saved Favorites",
+      metaDescription: "View your saved luxury jewelry favorites. Add to cart when you're ready to make these beautiful pieces yours.",
+      metaKeywords: "wishlist, saved items, favorite jewelry, Femlura wishlist",
+    },
+    {
+      page: "checkout",
+      metaTitle: "Secure Checkout | Complete Your Order",
+      metaDescription: "Complete your Femlura order with our secure checkout. Multiple payment options available including WhatsApp ordering and Cash on Delivery.",
+      metaKeywords: "checkout, secure payment, order jewelry, Femlura checkout",
+    },
+  ];
+
+  for (const seo of pageSeoData) {
+    await prisma.pageSeo.upsert({
+      where: { page: seo.page },
+      update: {},
+      create: seo,
+    });
+  }
 
   console.log("✅ Database seeded successfully!");
 }
