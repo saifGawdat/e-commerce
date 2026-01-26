@@ -10,8 +10,10 @@ export interface TextareaProps
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, label, error, id, ...props }, ref) => {
-    const textareaId = id || React.useId();
+  ({ className, label, error, id, name, ...props }, ref) => {
+    // Use provided id, or generate stable id from name, or fallback to useId
+    const fallbackId = React.useId();
+    const textareaId = id ?? (name ? `textarea-${name}` : fallbackId);
 
     return (
       <div className="w-full">
@@ -25,6 +27,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         )}
         <textarea
           id={textareaId}
+          name={name}
           className={cn(
             "w-full min-h-[120px] border border-gray-200 bg-white py-3 px-4 text-base text-black placeholder:text-gray-400 transition-all duration-300 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold resize-none",
             error && "border-red-500 focus:border-red-500 focus:ring-red-500",

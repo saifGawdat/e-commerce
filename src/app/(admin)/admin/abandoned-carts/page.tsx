@@ -3,6 +3,7 @@
 import * as React from "react";
 import { format } from "date-fns";
 import { formatPrice } from "@/lib/utils";
+import { formatDiscount } from "@/lib/coupon-utils";
 import {
   ShoppingCart,
   Bell,
@@ -12,9 +13,20 @@ import {
   MessageCircle,
   Mail,
   ExternalLink,
+  Ticket,
+  Plus,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+
+interface CouponOption {
+  id: string;
+  code: string;
+  name: string;
+  discountType: string;
+  discountValue: number;
+}
 
 interface AbandonedCart {
   id: string;
@@ -30,7 +42,8 @@ interface AbandonedCart {
   totalValue: number;
   status: string;
   recoveryCode: string | null;
-  discountPct: number | null;
+  couponId: string | null;
+  coupon: CouponOption | null;
   notifiedAt: string | null;
   recoveredAt: string | null;
   createdAt: string;
@@ -67,10 +80,12 @@ const statusIcons: Record<string, React.ReactNode> = {
 export default function AbandonedCartsPage() {
   const [carts, setCarts] = React.useState<AbandonedCart[]>([]);
   const [stats, setStats] = React.useState<Stats | null>(null);
+  const [availableCoupons, setAvailableCoupons] = React.useState<CouponOption[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [sendingNotification, setSendingNotification] = React.useState<string | null>(null);
-  const [discountInput, setDiscountInput] = React.useState<Record<string, number>>({});
+  const [selectedCoupons, setSelectedCoupons] = React.useState<Record<string, string>>({});
+  const [couponDropdown, setCouponDropdown] = React.useState<string | null>(null);
 
   const fetchCarts = React.useCallback(async () => {
     setIsLoading(true);
@@ -88,18 +103,31 @@ export default function AbandonedCartsPage() {
     }
   }, [statusFilter]);
 
+  const fetchCoupons = async () => {
+    try {
+      const response = await fetch("/api/admin/coupons?active=true");
+      if (response.ok) {
+        const data = await response.json();
+        setAvailableCoupons(data.coupons || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch coupons:", error);
+    }
+  };
+
   React.useEffect(() => {
     fetchCarts();
+    fetchCoupons();
   }, [fetchCarts]);
 
   const sendNotification = async (cartId: string) => {
     setSendingNotification(cartId);
     try {
-      const discount = discountInput[cartId] || 0;
+      const couponId = selectedCoupons[cartId];
       const response = await fetch(`/api/admin/abandoned-carts/${cartId}/notify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ discountPct: discount > 0 ? discount : null }),
+        body: JSON.stringify({ couponId: couponId || null }),
       });
 
       if (!response.ok) {
@@ -119,7 +147,16 @@ export default function AbandonedCartsPage() {
       toast.error("Failed to send notification");
     } finally {
       setSendingNotification(null);
+      setCouponDropdown(null);
     }
+  };
+
+  const handleCouponSelect = (cartId: string, couponId: string) => {
+    setSelectedCoupons((prev) => ({
+      ...prev,
+      [cartId]: couponId,
+    }));
+    setCouponDropdown(null);
   };
 
   return (
@@ -218,9 +255,13 @@ export default function AbandonedCartsPage() {
                       {statusIcons[cart.status]}
                       {cart.status}
                     </span>
-                    {cart.discountPct && (
-                      <span className="px-2 py-0.5 text-xs font-medium bg-gold/10 text-gold rounded">
-                        {cart.discountPct}% discount
+                    {cart.coupon && (
+                      <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-gold/10 text-gold rounded">
+                        <Ticket className="w-3 h-3" />
+                        {formatDiscount(
+                          cart.coupon.discountType as "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SHIPPING",
+                          cart.coupon.discountValue
+                        )}
                       </span>
                     )}
                   </div>
@@ -279,23 +320,65 @@ export default function AbandonedCartsPage() {
               {/* Actions */}
               {cart.status === "ACTIVE" && (
                 <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-gray-100">
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm text-gray-600">Discount %:</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="50"
-                      value={discountInput[cart.id] || ""}
-                      onChange={(e) =>
-                        setDiscountInput({
-                          ...discountInput,
-                          [cart.id]: parseInt(e.target.value) || 0,
-                        })
-                      }
-                      className="w-16 border border-gray-200 rounded px-2 py-1 text-sm"
-                      placeholder="0"
-                    />
+                  {/* Coupon Selector */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setCouponDropdown(couponDropdown === cart.id ? null : cart.id)}
+                      className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors"
+                    >
+                      <Ticket className="w-4 h-4 text-gray-500" />
+                      {selectedCoupons[cart.id] ? (
+                        <span className="font-medium">
+                          {availableCoupons.find((c) => c.id === selectedCoupons[cart.id])?.code}
+                        </span>
+                      ) : (
+                        <span className="text-gray-500">Select coupon</span>
+                      )}
+                      <ChevronDown className="w-4 h-4 text-gray-400" />
+                    </button>
+
+                    {couponDropdown === cart.id && (
+                      <div className="absolute z-10 mt-1 w-64 bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-64 overflow-y-auto">
+                        <button
+                          type="button"
+                          onClick={() => handleCouponSelect(cart.id, "")}
+                          className="w-full px-4 py-2 text-left text-sm text-gray-500 hover:bg-gray-50"
+                        >
+                          No coupon
+                        </button>
+                        {availableCoupons.map((coupon) => (
+                          <button
+                            key={coupon.id}
+                            type="button"
+                            onClick={() => handleCouponSelect(cart.id, coupon.id)}
+                            className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center justify-between"
+                          >
+                            <div>
+                              <code className="font-mono font-medium">{coupon.code}</code>
+                              <p className="text-xs text-gray-500">{coupon.name}</p>
+                            </div>
+                            <span className="text-gold font-medium">
+                              {formatDiscount(
+                                coupon.discountType as "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SHIPPING",
+                                coupon.discountValue
+                              )}
+                            </span>
+                          </button>
+                        ))}
+                        <div className="border-t border-gray-100 mt-1 pt-1">
+                          <a
+                            href="/admin/coupons/new"
+                            className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gold hover:bg-gold/5"
+                          >
+                            <Plus className="w-4 h-4" />
+                            Create new coupon
+                          </a>
+                        </div>
+                      </div>
+                    )}
                   </div>
+
                   <Button
                     size="sm"
                     onClick={() => sendNotification(cart.id)}

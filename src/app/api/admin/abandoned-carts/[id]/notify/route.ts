@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { nanoid } from "nanoid";
 import { prisma } from "@/lib/prisma";
+import { formatDiscount } from "@/lib/coupon-utils";
 
 export async function POST(
   request: NextRequest,
@@ -9,7 +10,7 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await request.json();
-    const { discountPct } = body;
+    const { couponId } = body;
 
     // Get the abandoned cart
     const cart = await prisma.abandonedCart.findUnique({
@@ -33,26 +34,35 @@ export async function POST(
     // Generate recovery code
     const recoveryCode = `RECOVER-${nanoid(10)}`;
 
-    // Update cart with recovery code and discount
+    // Get coupon details if provided
+    let coupon = null;
+    if (couponId) {
+      coupon = await prisma.coupon.findUnique({
+        where: { id: couponId },
+      });
+    }
+
+    // Update cart with recovery code and coupon
     const updatedCart = await prisma.abandonedCart.update({
       where: { id },
       data: {
         recoveryCode,
-        discountPct: discountPct || null,
+        couponId: couponId || null,
         status: "NOTIFIED",
         notifiedAt: new Date(),
       },
     });
 
     // Get site settings for WhatsApp number
-    const settings = await prisma.settings.findFirst();
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
     const recoveryUrl = `${siteUrl}/recover/${recoveryCode}`;
 
     // Generate notification content
-    const discountText = discountPct
-      ? `Use code at checkout for ${discountPct}% off!`
-      : "Complete your purchase today!";
+    let discountText = "Complete your purchase today!";
+    if (coupon) {
+      const discountLabel = formatDiscount(coupon.discountType, Number(coupon.discountValue));
+      discountText = `Get ${discountLabel} off with your exclusive link!`;
+    }
 
     const notificationContent = {
       whatsapp: {
@@ -68,6 +78,7 @@ export async function POST(
 
     return NextResponse.json({
       cart: updatedCart,
+      coupon,
       recoveryUrl,
       notification: notificationContent,
       whatsappLink: cart.phone

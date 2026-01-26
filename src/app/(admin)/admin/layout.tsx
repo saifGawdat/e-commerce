@@ -22,6 +22,7 @@ import {
   BarChart3,
   ShoppingBag,
   Store,
+  Ticket,
 } from "lucide-react";
 
 const navigation = [
@@ -30,6 +31,7 @@ const navigation = [
   { name: "Categories", href: "/admin/categories", icon: FolderOpen },
   { name: "Collections", href: "/admin/collections", icon: Layers },
   { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { name: "Coupons", href: "/admin/coupons", icon: Ticket },
   { name: "Customers", href: "/admin/customers", icon: Users },
   { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Abandoned Carts", href: "/admin/abandoned-carts", icon: ShoppingBag },

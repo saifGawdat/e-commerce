@@ -125,6 +125,7 @@ model Product {
   orderItems    OrderItem[]
   views         ProductView[]
   clicks        ProductClick[]
+  couponTargets CouponProduct[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
 
@@ -145,20 +146,21 @@ model ProductImage {
 }
 
 model Category {
-  id          String    @id @default(cuid())
-  name        String
-  nameAr      String?
-  slug        String    @unique
-  description String?   @db.Text
-  image       String?
-  position    Int       @default(0)
-  products    Product[]
-  createdAt   DateTime  @default(now())
+  id            String           @id @default(cuid())
+  name          String
+  nameAr        String?
+  slug          String           @unique
+  description   String?          @db.Text
+  image         String?
+  position      Int              @default(0)
+  products      Product[]
+  couponTargets CouponCategory[]
+  createdAt     DateTime         @default(now())
 
   // SEO Fields
   metaTitle       String?
-  metaDescription String?   @db.Text
-  metaKeywords    String?   @db.Text
+  metaDescription String?          @db.Text
+  metaKeywords    String?          @db.Text
 
   @@index([slug])
 }
@@ -173,6 +175,7 @@ model Collection {
   image         String?
   featured      Boolean             @default(false)
   products      CollectionProduct[]
+  couponTargets CouponCollection[]
   createdAt     DateTime            @default(now())
 
   // SEO Fields
@@ -238,6 +241,9 @@ model Order {
   guestPhone     String?
   items          OrderItem[]
   subtotal       Decimal       @db.Decimal(10, 2)
+  discountAmount Decimal       @default(0) @db.Decimal(10, 2)
+  couponCode     String?
+  couponUsage    CouponUsage?
   shippingFee    Decimal       @db.Decimal(10, 2)
   total          Decimal       @db.Decimal(10, 2)
   status         OrderStatus   @default(PENDING)
@@ -376,7 +382,8 @@ model AbandonedCart {
   totalValue   Decimal   @db.Decimal(10, 2)
   status       String    @default("ACTIVE") // ACTIVE, NOTIFIED, RECOVERED, EXPIRED
   recoveryCode String?   @unique
-  discountPct  Int?      // e.g., 10 for 10% off
+  couponId     String?
+  coupon       Coupon?   @relation(fields: [couponId], references: [id])
   notifiedAt   DateTime?
   recoveredAt  DateTime?
   createdAt    DateTime  @default(now())
@@ -386,4 +393,105 @@ model AbandonedCart {
   @@index([status])
   @@index([createdAt])
   @@index([userId])
+  @@index([couponId])
+}
+
+// Coupon System
+model Coupon {
+  id                String              @id @default(cuid())
+  code              String              @unique
+  name              String
+  description       String?             @db.Text
+
+  discountType      DiscountType        // PERCENTAGE, FIXED_AMOUNT, FREE_SHIPPING
+  discountValue     Decimal             @db.Decimal(10, 2)
+
+  scope             CouponScope         @default(ORDER)
+  productTargets    CouponProduct[]
+  categoryTargets   CouponCategory[]
+  collectionTargets CouponCollection[]
+
+  maxUsageTotal     Int?
+  maxUsagePerUser   Int?                @default(1)
+  minOrderAmount    Decimal?            @db.Decimal(10, 2)
+
+  startDate         DateTime            @default(now())
+  endDate           DateTime?
+
+  isActive          Boolean             @default(true)
+  isRecoveryOnly    Boolean             @default(false)
+
+  usages            CouponUsage[]
+  usageCount        Int                 @default(0)
+  abandonedCarts    AbandonedCart[]
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([code])
+  @@index([isActive])
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+}
+
+enum CouponScope {
+  ORDER
+  PRODUCT
+  CATEGORY
+  COLLECTION
+}
+
+model CouponProduct {
+  id        String  @id @default(cuid())
+  coupon    Coupon  @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  couponId  String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  @@unique([couponId, productId])
+  @@index([couponId])
+  @@index([productId])
+}
+
+model CouponCategory {
+  id         String   @id @default(cuid())
+  coupon     Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  couponId   String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+
+  @@unique([couponId, categoryId])
+  @@index([couponId])
+  @@index([categoryId])
+}
+
+model CouponCollection {
+  id           String     @id @default(cuid())
+  coupon       Coupon     @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  couponId     String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  collectionId String
+
+  @@unique([couponId, collectionId])
+  @@index([couponId])
+  @@index([collectionId])
+}
+
+model CouponUsage {
+  id        String   @id @default(cuid())
+  coupon    Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  couponId  String
+  order     Order    @relation(fields: [orderId], references: [id])
+  orderId   String   @unique
+  userId    String?
+  email     String
+  discount  Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  @@index([couponId])
+  @@index([email])
 }

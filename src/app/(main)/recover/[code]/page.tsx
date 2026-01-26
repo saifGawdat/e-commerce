@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ShoppingBag, Gift, ArrowRight, AlertCircle } from "lucide-react";
+import { ShoppingBag, Gift, ArrowRight, AlertCircle, Truck } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,17 @@ interface CartItem {
   slug?: string;
 }
 
+interface CouponInfo {
+  code: string;
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SHIPPING";
+  discountValue: number;
+}
+
 interface AbandonedCart {
   id: string;
   items: CartItem[];
   totalValue: number;
-  discountPct: number | null;
+  coupon: CouponInfo | null;
   recoveryCode: string;
 }
 
@@ -83,13 +89,13 @@ export default function RecoverPage() {
         });
       }
 
-      // Store discount code in session storage for checkout
-      if (cart.discountPct) {
+      // Store coupon code in session storage for checkout to auto-apply
+      if (cart.coupon) {
         sessionStorage.setItem(
-          "recoveryDiscount",
+          "recoveryCoupon",
           JSON.stringify({
-            code: cart.recoveryCode,
-            percentage: cart.discountPct,
+            code: cart.coupon.code,
+            autoApply: true,
           })
         );
       }
@@ -103,11 +109,42 @@ export default function RecoverPage() {
     }
   };
 
-  const discountedTotal = cart
-    ? cart.discountPct
-      ? Number(cart.totalValue) * (1 - cart.discountPct / 100)
-      : Number(cart.totalValue)
-    : 0;
+  // Calculate discount display
+  const getDiscountDisplay = () => {
+    if (!cart?.coupon) return null;
+
+    switch (cart.coupon.discountType) {
+      case "PERCENTAGE":
+        return `${cart.coupon.discountValue}% OFF`;
+      case "FIXED_AMOUNT":
+        return `${formatPrice(cart.coupon.discountValue)} OFF`;
+      case "FREE_SHIPPING":
+        return "FREE SHIPPING";
+      default:
+        return null;
+    }
+  };
+
+  const calculateDiscountedTotal = () => {
+    if (!cart) return 0;
+    const totalValue = Number(cart.totalValue);
+
+    if (!cart.coupon) return totalValue;
+
+    switch (cart.coupon.discountType) {
+      case "PERCENTAGE":
+        return totalValue * (1 - cart.coupon.discountValue / 100);
+      case "FIXED_AMOUNT":
+        return Math.max(0, totalValue - cart.coupon.discountValue);
+      case "FREE_SHIPPING":
+        return totalValue; // Free shipping doesn't change subtotal
+      default:
+        return totalValue;
+    }
+  };
+
+  const discountedTotal = calculateDiscountedTotal();
+  const discountDisplay = getDiscountDisplay();
 
   if (isLoading) {
     return (
@@ -156,7 +193,7 @@ export default function RecoverPage() {
         </motion.div>
 
         {/* Discount Badge */}
-        {cart.discountPct && (
+        {cart.coupon && discountDisplay && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -164,12 +201,21 @@ export default function RecoverPage() {
             className="bg-gold/10 border border-gold/30 rounded-lg p-4 mb-6 text-center"
           >
             <div className="flex items-center justify-center gap-2 text-gold">
-              <Gift className="w-5 h-5" />
+              {cart.coupon.discountType === "FREE_SHIPPING" ? (
+                <Truck className="w-5 h-5" />
+              ) : (
+                <Gift className="w-5 h-5" />
+              )}
               <span className="font-medium">Special Offer!</span>
             </div>
-            <p className="text-2xl font-bold mt-1">{cart.discountPct}% OFF</p>
+            <p className="text-2xl font-bold mt-1">{discountDisplay}</p>
             <p className="text-sm text-gray-600">
-              Your exclusive discount has been applied
+              {cart.coupon.discountType === "FREE_SHIPPING"
+                ? "Enjoy free shipping on this order"
+                : "Your exclusive discount has been applied"}
+            </p>
+            <p className="text-xs text-gray-400 mt-2">
+              Code: <code className="bg-gold/20 px-2 py-0.5 rounded">{cart.coupon.code}</code>
             </p>
           </motion.div>
         )}
@@ -210,12 +256,18 @@ export default function RecoverPage() {
               <span className="text-gray-600">Subtotal</span>
               <span>{formatPrice(Number(cart.totalValue))}</span>
             </div>
-            {cart.discountPct && (
+            {cart.coupon && cart.coupon.discountType !== "FREE_SHIPPING" && (
               <div className="flex justify-between text-sm text-green-600">
-                <span>Discount ({cart.discountPct}%)</span>
+                <span>Discount ({cart.coupon.code})</span>
                 <span>
-                  -{formatPrice(Number(cart.totalValue) * (cart.discountPct / 100))}
+                  -{formatPrice(Number(cart.totalValue) - discountedTotal)}
                 </span>
+              </div>
+            )}
+            {cart.coupon && cart.coupon.discountType === "FREE_SHIPPING" && (
+              <div className="flex justify-between text-sm text-green-600">
+                <span>Shipping</span>
+                <span>FREE</span>
               </div>
             )}
             <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-100">

@@ -21,9 +21,10 @@ export async function POST(request: Request) {
       subtotal,
       shippingFee,
       total,
+      discountAmount,
+      couponCode,
       paymentMethod,
       status,
-      recoveryCode,
     } = body;
 
     // Check if user exists, create if not
@@ -51,6 +52,14 @@ export async function POST(request: Request) {
         ? "PAYMOB"
         : "CASH_ON_DELIVERY";
 
+    // Look up coupon if code provided
+    let coupon = null;
+    if (couponCode) {
+      coupon = await prisma.coupon.findUnique({
+        where: { code: couponCode },
+      });
+    }
+
     // Create the order
     const order = await prisma.order.create({
       data: {
@@ -58,6 +67,8 @@ export async function POST(request: Request) {
         userId: user.id,
         status: status?.toUpperCase() || "PENDING",
         subtotal,
+        discountAmount: discountAmount || 0,
+        couponCode: couponCode || null,
         shippingFee,
         total,
         paymentMethod: paymentMethodEnum,
@@ -69,7 +80,7 @@ export async function POST(request: Request) {
         shippingGov: governorate,
         notes,
         items: {
-          create: items.map((item: any) => ({
+          create: items.map((item: { productId: string; name: string; price: number; quantity: number; size?: string }) => ({
             productId: item.productId,
             name: item.name,
             price: item.price,
@@ -83,10 +94,54 @@ export async function POST(request: Request) {
       },
     });
 
-    // Mark abandoned cart as recovered if recovery code was used
-    if (recoveryCode) {
+    // Track coupon usage if a coupon was applied
+    if (coupon && discountAmount > 0) {
+      await prisma.$transaction([
+        // Create usage record
+        prisma.couponUsage.create({
+          data: {
+            couponId: coupon.id,
+            orderId: order.id,
+            userId: user.id,
+            email: email.toLowerCase(),
+            discount: discountAmount,
+          },
+        }),
+        // Increment usage count on coupon
+        prisma.coupon.update({
+          where: { id: coupon.id },
+          data: { usageCount: { increment: 1 } },
+        }),
+      ]);
+    }
+
+    // Handle free shipping coupon (no discount amount but still used)
+    if (coupon && !discountAmount && coupon.discountType === "FREE_SHIPPING") {
+      await prisma.$transaction([
+        prisma.couponUsage.create({
+          data: {
+            couponId: coupon.id,
+            orderId: order.id,
+            userId: user.id,
+            email: email.toLowerCase(),
+            discount: 0, // Free shipping has no monetary discount
+          },
+        }),
+        prisma.coupon.update({
+          where: { id: coupon.id },
+          data: { usageCount: { increment: 1 } },
+        }),
+      ]);
+    }
+
+    // Mark abandoned carts with this coupon as recovered
+    if (coupon) {
       await prisma.abandonedCart.updateMany({
-        where: { recoveryCode },
+        where: {
+          couponId: coupon.id,
+          email,
+          status: { in: ["ACTIVE", "NOTIFIED"] },
+        },
         data: {
           status: "RECOVERED",
           recoveredAt: new Date(),

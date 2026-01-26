@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   MessageCircle,
   CreditCard,
@@ -16,6 +16,9 @@ import {
   Check,
   Truck,
   Shield,
+  Tag,
+  X,
+  Loader2,
 } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
 import { formatPrice } from "@/lib/utils";
@@ -30,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import type { DiscountType } from "@prisma/client";
 
 const checkoutSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
@@ -90,11 +94,21 @@ interface UserData {
   } | null;
 }
 
+interface AppliedCoupon {
+  code: string;
+  discount: number;
+  freeShipping: boolean;
+  discountType: DiscountType;
+  autoApply?: boolean;
+}
+
 interface CheckoutFormProps {
   whatsappEnabled: boolean;
   whatsappNumber: string;
   paymobEnabled: boolean;
   userData?: UserData | null;
+  shippingFeeBase?: number;
+  freeShippingThreshold?: number;
 }
 
 export const CheckoutForm: React.FC<CheckoutFormProps> = ({
@@ -102,6 +116,8 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   whatsappNumber,
   paymobEnabled,
   userData,
+  shippingFeeBase = 50,
+  freeShippingThreshold = 5000,
 }) => {
   const router = useRouter();
   const { items, getTotal, clearCart } = useCartStore();
@@ -110,24 +126,35 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   >(whatsappEnabled ? "whatsapp" : paymobEnabled ? "paymob" : null);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [orderComplete, setOrderComplete] = React.useState(false);
-  const [recoveryDiscount, setRecoveryDiscount] = React.useState<{
-    code: string;
-    percentage: number;
-  } | null>(null);
   const [hasTrackedAbandoned, setHasTrackedAbandoned] = React.useState(false);
 
+  // Coupon state
+  const [couponCode, setCouponCode] = React.useState("");
+  const [appliedCoupon, setAppliedCoupon] = React.useState<AppliedCoupon | null>(null);
+  const [couponError, setCouponError] = React.useState<string | null>(null);
+  const [isValidatingCoupon, setIsValidatingCoupon] = React.useState(false);
+  const [isRecoveryContext, setIsRecoveryContext] = React.useState(false);
+
   const subtotal = getTotal();
-  const discountAmount = recoveryDiscount ? subtotal * (recoveryDiscount.percentage / 100) : 0;
-  const shippingFee = subtotal >= 5000 ? 0 : 50;
+  const discountAmount = appliedCoupon?.discount || 0;
+
+  // Calculate shipping - check if coupon grants free shipping
+  const baseShipping = subtotal >= freeShippingThreshold ? 0 : shippingFeeBase;
+  const shippingFee = appliedCoupon?.freeShipping ? 0 : baseShipping;
+
   const total = subtotal - discountAmount + shippingFee;
 
-  // Check for recovery discount on mount
+  // Check for recovery coupon on mount
   React.useEffect(() => {
-    const stored = sessionStorage.getItem("recoveryDiscount");
+    const stored = sessionStorage.getItem("recoveryCoupon");
     if (stored) {
       try {
-        const discount = JSON.parse(stored);
-        setRecoveryDiscount(discount);
+        const couponData = JSON.parse(stored);
+        if (couponData.code && couponData.autoApply) {
+          setCouponCode(couponData.code);
+          setIsRecoveryContext(true);
+          // Auto-apply will happen via the validate effect
+        }
       } catch {
         // Invalid stored data
       }
@@ -205,6 +232,91 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     return () => clearTimeout(timer);
   }, [emailValue, phoneValue, items, subtotal, hasTrackedAbandoned]);
 
+  // Auto-apply coupon when code is set from recovery and email is available
+  React.useEffect(() => {
+    if (couponCode && emailValue && isRecoveryContext && !appliedCoupon) {
+      validateAndApplyCoupon();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [couponCode, emailValue, isRecoveryContext]);
+
+  const validateAndApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponError("Please enter a coupon code");
+      return;
+    }
+
+    if (!emailValue) {
+      setCouponError("Please enter your email first");
+      return;
+    }
+
+    setIsValidatingCoupon(true);
+    setCouponError(null);
+
+    try {
+      const response = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: couponCode.trim().toUpperCase(),
+          items: items.map((item) => ({
+            productId: item.productId,
+            categoryId: "", // Will be enriched by API
+            price: item.price,
+            quantity: item.quantity,
+          })),
+          subtotal,
+          email: emailValue,
+          isRecoveryContext,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!result.valid) {
+        setCouponError(result.error || "Invalid coupon code");
+        setAppliedCoupon(null);
+        return;
+      }
+
+      setAppliedCoupon({
+        code: result.couponCode,
+        discount: result.discount,
+        freeShipping: result.freeShipping,
+        discountType: result.discountType,
+      });
+      setCouponError(null);
+      toast.success("Coupon applied successfully!");
+    } catch {
+      setCouponError("Failed to validate coupon");
+    } finally {
+      setIsValidatingCoupon(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponError(null);
+    setIsRecoveryContext(false);
+    sessionStorage.removeItem("recoveryCoupon");
+  };
+
+  const getDiscountLabel = () => {
+    if (!appliedCoupon) return "";
+    switch (appliedCoupon.discountType) {
+      case "PERCENTAGE":
+        return `Discount (${appliedCoupon.code})`;
+      case "FIXED_AMOUNT":
+        return `Discount (${appliedCoupon.code})`;
+      case "FREE_SHIPPING":
+        return "Free Shipping Applied";
+      default:
+        return "Discount";
+    }
+  };
+
   const generateWhatsAppMessage = (data: CheckoutFormData) => {
     const itemsList = items
       .map(
@@ -213,8 +325,12 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       )
       .join("\n");
 
-    const discountLine = recoveryDiscount
-      ? `Discount (${recoveryDiscount.percentage}%): -${formatPrice(discountAmount)}\n`
+    const discountLine = appliedCoupon && discountAmount > 0
+      ? `Discount (${appliedCoupon.code}): -${formatPrice(discountAmount)}\n`
+      : "";
+
+    const freeShippingNote = appliedCoupon?.freeShipping && baseShipping > 0
+      ? " (Free via coupon)"
       : "";
 
     const message = `*New Order from Femlura*
@@ -233,7 +349,7 @@ ${itemsList}
 
 *Order Summary:*
 Subtotal: ${formatPrice(subtotal)}
-${discountLine}Shipping: ${shippingFee === 0 ? "Free" : formatPrice(shippingFee)}
+${discountLine}Shipping: ${shippingFee === 0 ? "Free" + freeShippingNote : formatPrice(shippingFee)}
 *Total: ${formatPrice(total)}*
 
 ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
@@ -267,8 +383,8 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             subtotal,
             shippingFee,
             total,
-            discountAmount: discountAmount > 0 ? discountAmount : undefined,
-            recoveryCode: recoveryDiscount?.code,
+            discountAmount: discountAmount > 0 ? discountAmount : 0,
+            couponCode: appliedCoupon?.code || null,
             paymentMethod: "whatsapp",
             status: "pending",
           }),
@@ -283,8 +399,8 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         const cleanNumber = whatsappNumber.replace(/[^0-9]/g, "");
         window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
 
-        // Clear recovery discount from session storage
-        sessionStorage.removeItem("recoveryDiscount");
+        // Clear recovery coupon from session storage
+        sessionStorage.removeItem("recoveryCoupon");
 
         clearCart();
         setOrderComplete(true);
@@ -292,7 +408,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         // PayMob integration placeholder
         toast.error("PayMob integration coming soon");
       }
-    } catch (error) {
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setIsProcessing(false);
@@ -593,15 +709,78 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             ))}
           </div>
 
+          {/* Coupon Code Input */}
+          <div className="border-t border-gray-200 pt-6 mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <Tag className="w-4 h-4 text-gray-500" />
+              <span className="text-sm font-medium">Coupon Code</span>
+            </div>
+
+            {appliedCoupon ? (
+              <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-600" />
+                    <code className="font-mono font-medium text-green-700">
+                      {appliedCoupon.code}
+                    </code>
+                  </div>
+                  <p className="text-xs text-green-600 mt-1">
+                    {appliedCoupon.freeShipping
+                      ? "Free shipping applied"
+                      : `${formatPrice(appliedCoupon.discount)} off`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="p-1 text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(e) => {
+                    setCouponCode(e.target.value.toUpperCase());
+                    setCouponError(null);
+                  }}
+                  placeholder="Enter code"
+                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gold/50"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={validateAndApplyCoupon}
+                  disabled={isValidatingCoupon || !couponCode.trim()}
+                >
+                  {isValidatingCoupon ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    "Apply"
+                  )}
+                </Button>
+              </div>
+            )}
+
+            {couponError && (
+              <p className="text-xs text-red-500 mt-2">{couponError}</p>
+            )}
+          </div>
+
           {/* Totals */}
           <div className="space-y-3 text-sm border-t border-gray-200 pt-6">
             <div className="flex justify-between">
               <span className="text-gray-600">Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
-            {recoveryDiscount && (
+            {appliedCoupon && discountAmount > 0 && (
               <div className="flex justify-between text-green-600">
-                <span>Discount ({recoveryDiscount.percentage}%)</span>
+                <span>{getDiscountLabel()}</span>
                 <span>-{formatPrice(discountAmount)}</span>
               </div>
             )}
@@ -615,9 +794,14 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                 )}
               </span>
             </div>
-            {shippingFee > 0 && (
+            {shippingFee > 0 && !appliedCoupon?.freeShipping && (
               <p className="text-xs text-gray-500">
-                Free shipping on orders over E£5,000
+                Free shipping on orders over E£{freeShippingThreshold.toLocaleString()}
+              </p>
+            )}
+            {appliedCoupon?.freeShipping && baseShipping > 0 && (
+              <p className="text-xs text-green-600">
+                Free shipping via coupon (saved {formatPrice(baseShipping)})
               </p>
             )}
           </div>
@@ -633,7 +817,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
           <div className="mt-8 pt-6 border-t border-gray-200 space-y-3">
             <div className="flex items-center gap-3 text-sm text-gray-600">
               <Truck className="w-4 h-4 text-gold" />
-              <span>Free shipping on orders over E£5,000</span>
+              <span>Free shipping on orders over E£{freeShippingThreshold.toLocaleString()}</span>
             </div>
             <div className="flex items-center gap-3 text-sm text-gray-600">
               <Shield className="w-4 h-4 text-gold" />

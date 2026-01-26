@@ -7,6 +7,8 @@ import type {
   OrderItem,
   User,
   Settings,
+  Coupon,
+  CouponUsage,
 } from "@prisma/client";
 
 // Extended types with relations
@@ -172,4 +174,7 @@ export interface ContactFormData {
 }
 
 // Re-export Prisma types
-export type { Product, Category, Collection, ProductImage, Order, OrderItem, User, Settings };
+export type { Product, Category, Collection, ProductImage, Order, OrderItem, User, Settings, Coupon, CouponUsage };
+
+// Coupon types
+export * from "./coupon";

@@ -24,6 +24,15 @@ export async function GET(request: NextRequest) {
               email: true,
             },
           },
+          coupon: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              discountType: true,
+              discountValue: true,
+            },
+          },
         },
       }),
       prisma.abandonedCart.count({ where }),

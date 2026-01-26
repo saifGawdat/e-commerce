@@ -88,6 +88,15 @@ export async function GET(request: NextRequest) {
 
     const cart = await prisma.abandonedCart.findUnique({
       where: { recoveryCode: code },
+      include: {
+        coupon: {
+          select: {
+            code: true,
+            discountType: true,
+            discountValue: true,
+          },
+        },
+      },
     });
 
     if (!cart) {
