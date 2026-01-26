@@ -1,0 +1,102 @@
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+
+    await prisma.product.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Product deletion error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete product" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+
+    const {
+      name,
+      nameAr,
+      slug,
+      description,
+      descriptionAr,
+      price,
+      comparePrice,
+      sku,
+      material,
+      materialAr,
+      weight,
+      dimensions,
+      inStock,
+      stockQuantity,
+      featured,
+      isNew,
+      categoryId,
+      images,
+    } = body;
+
+    // Delete existing images
+    await prisma.productImage.deleteMany({
+      where: { productId: id },
+    });
+
+    // Update product
+    const product = await prisma.product.update({
+      where: { id },
+      data: {
+        name,
+        nameAr,
+        slug,
+        description,
+        descriptionAr,
+        price,
+        comparePrice: comparePrice || null,
+        sku: sku || null,
+        material,
+        materialAr,
+        weight,
+        dimensions,
+        inStock,
+        stockQuantity,
+        featured,
+        isNew,
+        categoryId,
+        images: {
+          create: images.map((img: { url: string; alt?: string }, index: number) => ({
+            url: img.url,
+            alt: img.alt,
+            position: index,
+          })),
+        },
+      },
+      include: {
+        images: true,
+        category: true,
+      },
+    });
+
+    return NextResponse.json({ success: true, product });
+  } catch (error) {
+    console.error("Product update error:", error);
+    return NextResponse.json(
+      { error: "Failed to update product" },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,177 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, Heart, ShoppingBag, Menu, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useUIStore } from "@/store/ui-store";
+import { useCartStore } from "@/store/cart-store";
+import { useWishlistStore } from "@/store/wishlist-store";
+import { CartDrawer } from "./cart-drawer";
+import { MobileMenu } from "./mobile-menu";
+import { SearchModal } from "./search-modal";
+
+const navigation = [
+  { name: "Shop", href: "/shop" },
+  { name: "Collections", href: "/collections" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
+];
+
+export const Header: React.FC = () => {
+  const pathname = usePathname();
+  const [isScrolled, setIsScrolled] = React.useState(false);
+  const [isVisible, setIsVisible] = React.useState(true);
+  const lastScrollY = React.useRef(0);
+
+  const { setCartOpen, setMobileMenuOpen, setSearchOpen, isMobileMenuOpen } = useUIStore();
+  const cartItemCount = useCartStore((state) => state.getItemCount());
+  const wishlistCount = useWishlistStore((state) => state.items.length);
+
+  // Check if we're on the home page
+  const isHomePage = pathname === "/";
+
+  // Handle scroll behavior
+  React.useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Determine if scrolled past threshold
+      setIsScrolled(currentScrollY > 50);
+
+      // Hide/show header based on scroll direction (only after scrolling down a bit)
+      if (currentScrollY > 100) {
+        setIsVisible(currentScrollY < lastScrollY.current);
+      } else {
+        setIsVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Determine header style based on page and scroll position
+  const headerStyle = isHomePage && !isScrolled
+    ? "bg-transparent text-white"
+    : "bg-white text-black border-b border-gray-100";
+
+  return (
+    <>
+      <motion.header
+        initial={{ y: 0 }}
+        animate={{ y: isVisible ? 0 : -100 }}
+        transition={{ duration: 0.3 }}
+        className={cn(
+          "fixed top-0 left-0 right-0 z-[var(--z-fixed)] transition-all duration-500",
+          headerStyle
+        )}
+      >
+        <div className="container-luxury">
+          <div className="flex items-center justify-between h-20 lg:h-24">
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 -ml-2"
+              aria-label="Open menu"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+
+            {/* Navigation - Desktop */}
+            <nav className="hidden lg:flex items-center gap-8">
+              {navigation.slice(0, 2).map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "text-sm uppercase tracking-widest luxury-underline",
+                    pathname === item.href && "font-medium"
+                  )}
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Logo */}
+            <Link href="/" className="absolute left-1/2 -translate-x-1/2">
+              <h1 className="font-heading text-2xl lg:text-3xl tracking-wider">
+                FEMLURA
+              </h1>
+            </Link>
+
+            {/* Navigation - Desktop (Right) */}
+            <nav className="hidden lg:flex items-center gap-8">
+              {navigation.slice(2).map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "text-sm uppercase tracking-widest luxury-underline",
+                    pathname === item.href && "font-medium"
+                  )}
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Actions */}
+            <div className="flex items-center gap-1 lg:gap-4">
+              {/* Search */}
+              <button
+                onClick={() => setSearchOpen(true)}
+                className="p-2 transition-opacity hover:opacity-60"
+                aria-label="Search"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+
+              {/* Wishlist */}
+              <Link
+                href="/wishlist"
+                className="hidden sm:flex p-2 relative transition-opacity hover:opacity-60"
+                aria-label="Wishlist"
+              >
+                <Heart className="w-5 h-5" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              {/* Cart */}
+              <button
+                onClick={() => setCartOpen(true)}
+                className="p-2 relative transition-opacity hover:opacity-60"
+                aria-label="Cart"
+              >
+                <ShoppingBag className="w-5 h-5" />
+                {cartItemCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
+                    {cartItemCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </motion.header>
+
+      {/* Cart Drawer */}
+      <CartDrawer />
+
+      {/* Mobile Menu */}
+      <MobileMenu />
+
+      {/* Search Modal */}
+      <SearchModal />
+    </>
+  );
+};
