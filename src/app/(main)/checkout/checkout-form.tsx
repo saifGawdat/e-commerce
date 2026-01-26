@@ -76,16 +76,32 @@ const governorates = [
   "Suez",
 ];
 
+interface UserData {
+  email: string;
+  name: string | null;
+  phone: string | null;
+  address: {
+    name: string;
+    phone: string;
+    street: string;
+    city: string;
+    governorate: string;
+    postalCode: string | null;
+  } | null;
+}
+
 interface CheckoutFormProps {
   whatsappEnabled: boolean;
   whatsappNumber: string;
   paymobEnabled: boolean;
+  userData?: UserData | null;
 }
 
 export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   whatsappEnabled,
   whatsappNumber,
   paymobEnabled,
+  userData,
 }) => {
   const router = useRouter();
   const { items, getTotal, clearCart } = useCartStore();
@@ -94,10 +110,49 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   >(whatsappEnabled ? "whatsapp" : paymobEnabled ? "paymob" : null);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [orderComplete, setOrderComplete] = React.useState(false);
+  const [recoveryDiscount, setRecoveryDiscount] = React.useState<{
+    code: string;
+    percentage: number;
+  } | null>(null);
+  const [hasTrackedAbandoned, setHasTrackedAbandoned] = React.useState(false);
 
   const subtotal = getTotal();
+  const discountAmount = recoveryDiscount ? subtotal * (recoveryDiscount.percentage / 100) : 0;
   const shippingFee = subtotal >= 5000 ? 0 : 50;
-  const total = subtotal + shippingFee;
+  const total = subtotal - discountAmount + shippingFee;
+
+  // Check for recovery discount on mount
+  React.useEffect(() => {
+    const stored = sessionStorage.getItem("recoveryDiscount");
+    if (stored) {
+      try {
+        const discount = JSON.parse(stored);
+        setRecoveryDiscount(discount);
+      } catch {
+        // Invalid stored data
+      }
+    }
+  }, []);
+
+  // Pre-fill form with user data
+  const getDefaultValues = () => {
+    if (!userData) return {};
+
+    const nameParts = userData.name?.split(" ") || [];
+    const firstName = nameParts[0] || "";
+    const lastName = nameParts.slice(1).join(" ") || "";
+
+    return {
+      firstName: userData.address?.name?.split(" ")[0] || firstName,
+      lastName: userData.address?.name?.split(" ").slice(1).join(" ") || lastName,
+      email: userData.email,
+      phone: userData.address?.phone || userData.phone || "",
+      address: userData.address?.street || "",
+      city: userData.address?.city || "",
+      governorate: userData.address?.governorate || "",
+      postalCode: userData.address?.postalCode || "",
+    };
+  };
 
   const {
     register,
@@ -107,9 +162,48 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     formState: { errors },
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
+    defaultValues: getDefaultValues(),
   });
 
   const governorateValue = watch("governorate");
+  const emailValue = watch("email");
+  const phoneValue = watch("phone");
+
+  // Track abandoned cart when email/phone is entered
+  React.useEffect(() => {
+    if (hasTrackedAbandoned || items.length === 0) return;
+    if (!emailValue && !phoneValue) return;
+
+    const trackAbandonedCart = async () => {
+      try {
+        await fetch("/api/abandoned-cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: emailValue,
+            phone: phoneValue,
+            items: items.map((item) => ({
+              productId: item.productId,
+              name: item.name,
+              price: item.price,
+              quantity: item.quantity,
+              size: item.size,
+              image: item.image,
+              slug: item.slug,
+            })),
+            totalValue: subtotal,
+          }),
+        });
+        setHasTrackedAbandoned(true);
+      } catch (error) {
+        console.error("Failed to track abandoned cart:", error);
+      }
+    };
+
+    // Debounce the tracking
+    const timer = setTimeout(trackAbandonedCart, 2000);
+    return () => clearTimeout(timer);
+  }, [emailValue, phoneValue, items, subtotal, hasTrackedAbandoned]);
 
   const generateWhatsAppMessage = (data: CheckoutFormData) => {
     const itemsList = items
@@ -118,6 +212,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           `• ${item.name}${item.size ? ` (Size: ${item.size})` : ""} x${item.quantity} - ${formatPrice(item.price * item.quantity)}`
       )
       .join("\n");
+
+    const discountLine = recoveryDiscount
+      ? `Discount (${recoveryDiscount.percentage}%): -${formatPrice(discountAmount)}\n`
+      : "";
 
     const message = `*New Order from Femlura*
 
@@ -135,7 +233,7 @@ ${itemsList}
 
 *Order Summary:*
 Subtotal: ${formatPrice(subtotal)}
-Shipping: ${shippingFee === 0 ? "Free" : formatPrice(shippingFee)}
+${discountLine}Shipping: ${shippingFee === 0 ? "Free" : formatPrice(shippingFee)}
 *Total: ${formatPrice(total)}*
 
 ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
@@ -169,6 +267,8 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             subtotal,
             shippingFee,
             total,
+            discountAmount: discountAmount > 0 ? discountAmount : undefined,
+            recoveryCode: recoveryDiscount?.code,
             paymentMethod: "whatsapp",
             status: "pending",
           }),
@@ -182,6 +282,9 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         const message = generateWhatsAppMessage(data);
         const cleanNumber = whatsappNumber.replace(/[^0-9]/g, "");
         window.open(`https://wa.me/${cleanNumber}?text=${message}`, "_blank");
+
+        // Clear recovery discount from session storage
+        sessionStorage.removeItem("recoveryDiscount");
 
         clearCart();
         setOrderComplete(true);
@@ -496,6 +599,12 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
               <span className="text-gray-600">Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
+            {recoveryDiscount && (
+              <div className="flex justify-between text-green-600">
+                <span>Discount ({recoveryDiscount.percentage}%)</span>
+                <span>-{formatPrice(discountAmount)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-gray-600">Shipping</span>
               <span>

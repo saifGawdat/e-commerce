@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -18,6 +19,9 @@ import {
   MessageSquare,
   Mail,
   Search,
+  BarChart3,
+  ShoppingBag,
+  Store,
 } from "lucide-react";
 
 const navigation = [
@@ -27,6 +31,8 @@ const navigation = [
   { name: "Collections", href: "/admin/collections", icon: Layers },
   { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { name: "Customers", href: "/admin/customers", icon: Users },
+  { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { name: "Abandoned Carts", href: "/admin/abandoned-carts", icon: ShoppingBag },
   { name: "Messages", href: "/admin/messages", icon: MessageSquare },
   { name: "Newsletter", href: "/admin/newsletter", icon: Mail },
   { name: "SEO", href: "/admin/seo", icon: Search },
@@ -39,7 +45,13 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
+
+  // Skip layout for login page
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -98,14 +110,21 @@ export default function AdminLayout({
         </nav>
 
         {/* Bottom section */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10">
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 space-y-1">
           <Link
             href="/"
             className="flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/5"
           >
-            <LogOut className="w-5 h-5" />
+            <Store className="w-5 h-5" />
             Back to Store
           </Link>
+          <button
+            onClick={() => signOut({ callbackUrl: "/admin/login" })}
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/5"
+          >
+            <LogOut className="w-5 h-5" />
+            Sign Out
+          </button>
         </div>
       </aside>
 
@@ -130,7 +149,9 @@ export default function AdminLayout({
             </h1>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600">Admin</span>
+            <span className="text-sm text-gray-600">
+              {session?.user?.name || session?.user?.email || "Admin"}
+            </span>
           </div>
         </header>
 

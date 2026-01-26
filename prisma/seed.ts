@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { hash } from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -341,12 +342,14 @@ async function main() {
 
   // Create admin user
   console.log("Creating admin user...");
+  const adminPassword = await hash("admin123", 12);
   await prisma.user.upsert({
     where: { email: "admin@femlura.com" },
-    update: {},
+    update: { password: adminPassword },
     create: {
       email: "admin@femlura.com",
       name: "Admin",
+      password: adminPassword,
       role: "ADMIN",
     },
   });

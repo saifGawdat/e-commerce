@@ -56,6 +56,7 @@ export interface CartState {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  setItems: (items: CartItem[]) => void;
   getTotal: () => number;
   getItemCount: () => number;
 }
@@ -76,6 +77,7 @@ export interface WishlistState {
   removeItem: (productId: string) => void;
   isInWishlist: (productId: string) => boolean;
   clearWishlist: () => void;
+  setItems: (items: WishlistItem[]) => void;
 }
 
 // UI State

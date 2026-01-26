@@ -61,12 +61,15 @@ model User {
   role          Role           @default(CUSTOMER)
   emailVerified DateTime?
   image         String?
-  addresses     Address[]
-  orders        Order[]
-  wishlist      WishlistItem[]
-  cart          CartItem[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  addresses      Address[]
+  orders         Order[]
+  wishlist       WishlistItem[]
+  cart           CartItem[]
+  productViews   ProductView[]   @relation("UserProductViews")
+  productClicks  ProductClick[]  @relation("UserProductClicks")
+  abandonedCarts AbandonedCart[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 enum Role {
@@ -120,6 +123,8 @@ model Product {
   cartItems     CartItem[]
   wishlistItems WishlistItem[]
   orderItems    OrderItem[]
+  views         ProductView[]
+  clicks        ProductClick[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
 
@@ -326,4 +331,59 @@ model PageSeo {
   updatedAt       DateTime @updatedAt
 
   @@index([page])
+}
+
+// Product Analytics - Views
+model ProductView {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation("UserProductViews", fields: [userId], references: [id])
+  sessionId String?
+  source    String?  // "search", "category", "home", "direct", "collection"
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+  @@index([userId])
+}
+
+// Product Analytics - Clicks/Actions
+model ProductClick {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation("UserProductClicks", fields: [userId], references: [id])
+  sessionId String?
+  action    String   // "add_to_cart", "add_to_wishlist", "buy_now"
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+  @@index([action])
+}
+
+// Abandoned Cart Recovery
+model AbandonedCart {
+  id           String    @id @default(cuid())
+  userId       String?
+  user         User?     @relation(fields: [userId], references: [id])
+  email        String?
+  phone        String?
+  items        Json
+  totalValue   Decimal   @db.Decimal(10, 2)
+  status       String    @default("ACTIVE") // ACTIVE, NOTIFIED, RECOVERED, EXPIRED
+  recoveryCode String?   @unique
+  discountPct  Int?      // e.g., 10 for 10% off
+  notifiedAt   DateTime?
+  recoveredAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId])
 }

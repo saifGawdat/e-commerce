@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Search, Heart, ShoppingBag, Menu } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Search, Heart, ShoppingBag, Menu, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/ui-store";
 import { useCartStore } from "@/store/cart-store";
@@ -12,6 +13,7 @@ import { useWishlistStore } from "@/store/wishlist-store";
 import { CartDrawer } from "./cart-drawer";
 import { MobileMenu } from "./mobile-menu";
 import { SearchModal } from "./search-modal";
+import { UserMenu } from "./user-menu";
 
 const navigation = [
   { name: "Shop", href: "/shop" },
@@ -27,6 +29,7 @@ export const Header: React.FC = () => {
   const [mounted, setMounted] = React.useState(false);
   const lastScrollY = React.useRef(0);
 
+  const { data: session } = useSession();
   const { setCartOpen, setMobileMenuOpen, setSearchOpen } = useUIStore();
   const cartItemCount = useCartStore((state) => state.getItemCount());
   const wishlistCount = useWishlistStore((state) => state.items.length);
@@ -144,6 +147,19 @@ export const Header: React.FC = () => {
                 >
                   <Search className="w-5 h-5" />
                 </button>
+
+                {/* Account */}
+                {mounted && session ? (
+                  <UserMenu user={session.user} />
+                ) : (
+                  <Link
+                    href="/login"
+                    className="hidden sm:flex p-2 transition-opacity hover:opacity-60"
+                    aria-label="Sign in"
+                  >
+                    <User className="w-5 h-5" />
+                  </Link>
+                )}
 
                 {/* Wishlist */}
                 <Link

@@ -32,6 +32,10 @@ export const useWishlistStore = create<WishlistState>()(
       clearWishlist: () => {
         set({ items: [] });
       },
+
+      setItems: (items) => {
+        set({ items });
+      },
     }),
     {
       name: "femlura-wishlist",

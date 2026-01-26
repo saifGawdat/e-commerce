@@ -23,6 +23,7 @@ export async function POST(request: Request) {
       total,
       paymentMethod,
       status,
+      recoveryCode,
     } = body;
 
     // Check if user exists, create if not
@@ -79,6 +80,29 @@ export async function POST(request: Request) {
       },
       include: {
         items: true,
+      },
+    });
+
+    // Mark abandoned cart as recovered if recovery code was used
+    if (recoveryCode) {
+      await prisma.abandonedCart.updateMany({
+        where: { recoveryCode },
+        data: {
+          status: "RECOVERED",
+          recoveredAt: new Date(),
+        },
+      });
+    }
+
+    // Also mark any active abandoned carts for this email as recovered
+    await prisma.abandonedCart.updateMany({
+      where: {
+        email,
+        status: "ACTIVE",
+      },
+      data: {
+        status: "RECOVERED",
+        recoveredAt: new Date(),
       },
     });
 

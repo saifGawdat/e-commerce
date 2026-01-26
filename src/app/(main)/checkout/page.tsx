@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { CheckoutForm } from "./checkout-form";
 import { getPageSeo } from "@/lib/get-page-seo";
 
@@ -36,6 +37,30 @@ async function getSettings() {
 
 export default async function CheckoutPage() {
   const settings = await getSettings();
+  const session = await auth();
+
+  // Get user data with default address if logged in
+  let userData = null;
+  if (session?.user?.id) {
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      include: {
+        addresses: {
+          where: { isDefault: true },
+          take: 1,
+        },
+      },
+    });
+    if (user) {
+      const defaultAddress = user.addresses[0];
+      userData = {
+        email: user.email,
+        name: user.name,
+        phone: user.phone,
+        address: defaultAddress,
+      };
+    }
+  }
 
   return (
     <div className="pt-24">
@@ -51,6 +76,7 @@ export default async function CheckoutPage() {
           whatsappEnabled={settings.whatsappEnabled}
           whatsappNumber={settings.whatsappNumber || "+201234567890"}
           paymobEnabled={settings.paymobEnabled}
+          userData={userData}
         />
       </div>
     </div>

@@ -19,6 +19,7 @@ import {
 import { cn, formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useWishlistStore } from "@/store/wishlist-store";
+import { useTrackView, trackClick } from "@/hooks/use-track-view";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -76,6 +77,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } =
     useWishlistStore();
 
+  // Track product view (after 2 seconds on page)
+  useTrackView({ productId: product.id, source: "direct" });
+
   const inWishlist = isInWishlist(product.id);
   const isOnSale = product.comparePrice && product.comparePrice > product.price;
 
@@ -93,6 +97,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       quantity,
       slug: product.slug,
     });
+
+    // Track add to cart click
+    trackClick(product.id, "add_to_cart");
+
     toast.success("Added to bag");
   };
 
@@ -108,6 +116,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
         image: product.images[0]?.url || "/placeholder.jpg",
         slug: product.slug,
       });
+
+      // Track add to wishlist click
+      trackClick(product.id, "add_to_wishlist");
+
       toast.success("Added to wishlist");
     }
   };

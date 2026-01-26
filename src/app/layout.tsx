@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Playfair_Display, DM_Sans, Cormorant_Garamond } from "next/font/google";
 import { Toaster } from "sonner";
 import { JsonLd } from "@/components/seo/json-ld";
+import { SessionProvider } from "@/components/providers/session-provider";
 import {
   getSeoSettings,
   generateOrganizationSchema,
@@ -155,17 +156,19 @@ export default async function RootLayout({
         <JsonLd data={localBusinessSchema} />
       </head>
       <body className="font-body antialiased">
-        {children}
-        <Toaster
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: "#000",
-              color: "#fff",
-              border: "none",
-            },
-          }}
-        />
+        <SessionProvider>
+          {children}
+          <Toaster
+            position="bottom-right"
+            toastOptions={{
+              style: {
+                background: "#000",
+                color: "#fff",
+                border: "none",
+              },
+            }}
+          />
+        </SessionProvider>
       </body>
     </html>
   );
