@@ -59,7 +59,9 @@ export async function GET(request: NextRequest) {
     if (search) {
       where.OR = [
         { name: { contains: search } },
+        { nameAr: { contains: search } },
         { description: { contains: search } },
+        { descriptionAr: { contains: search } },
       ];
     }
 
@@ -94,7 +96,7 @@ export async function GET(request: NextRequest) {
             orderBy: { position: "asc" },
           },
           category: {
-            select: { id: true, name: true, slug: true },
+            select: { id: true, name: true, nameAr: true, slug: true },
           },
         },
       }),

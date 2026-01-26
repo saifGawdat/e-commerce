@@ -123,6 +123,15 @@
       "shopNow": "Shop Now"
     }
   },
+  "search": {
+    "title": "Search Results",
+    "resultsFor": "Results for \"{query}\"",
+    "noResults": "No results found",
+    "noResultsDescription": "We couldn't find any products matching \"{query}\". Try different keywords or browse our collection.",
+    "browseCollection": "Browse Collection",
+    "showing": "Showing {count} {count, plural, one {result} other {results}}",
+    "sortBy": "Sort By"
+  },
   "shop": {
     "title": "Shop All",
     "defaultDescription": "Discover our complete collection of exquisite jewelry, crafted with passion and designed to celebrate your unique beauty.",

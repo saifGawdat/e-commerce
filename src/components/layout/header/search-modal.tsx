@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,15 +12,18 @@ import { debounce, formatPrice } from "@/lib/utils";
 interface SearchResult {
   id: string;
   name: string;
+  nameAr?: string | null;
   slug: string;
   price: number;
   image?: string;
   images?: { id: string; url: string; alt?: string | null }[];
-  category: { id: string; name: string; slug: string } | string;
+  category: { id: string; name: string; nameAr?: string | null; slug: string } | string;
 }
 
 export const SearchModal: React.FC = () => {
   const t = useTranslations("header");
+  const locale = useLocale();
+  const isArabic = locale === "ar";
   const router = useRouter();
   const { isSearchOpen, setSearchOpen } = useUIStore();
   const [query, setQuery] = React.useState("");
@@ -188,10 +191,14 @@ export const SearchModal: React.FC = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-gray-500 uppercase tracking-wider">
-                              {typeof result.category === "string" ? result.category : result.category?.name}
+                              {typeof result.category === "string"
+                                ? result.category
+                                : (isArabic && result.category?.nameAr)
+                                  ? result.category.nameAr
+                                  : result.category?.name}
                             </p>
                             <h4 className="font-medium truncate group-hover:text-gold transition-colors">
-                              {result.name}
+                              {(isArabic && result.nameAr) ? result.nameAr : result.name}
                             </h4>
                             <p className="text-sm text-gray-600">
                               {formatPrice(result.price)}
