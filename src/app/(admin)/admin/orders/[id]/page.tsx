@@ -23,6 +23,7 @@ import {
   FileText,
   ShoppingBag,
   AlertCircle,
+  Download,
 } from "lucide-react";
 import { OrderStatusUpdate } from "./status-update";
 
@@ -145,12 +146,23 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
             </div>
           </div>
 
-          {/* Status Controls */}
-          <OrderStatusUpdate
-            orderId={order.id}
-            currentStatus={order.status}
-            currentPaymentStatus={order.paymentStatus}
-          />
+          {/* Actions */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href={`/api/orders/${order.orderNumber}/invoice`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors text-sm font-medium"
+            >
+              <Download className="w-4 h-4" />
+              Download Invoice
+            </a>
+            <OrderStatusUpdate
+              orderId={order.id}
+              currentStatus={order.status}
+              currentPaymentStatus={order.paymentStatus}
+            />
+          </div>
         </div>
 
         {/* Order Progress */}

@@ -30,6 +30,7 @@ export const Footer: React.FC = () => {
       { name: t("links.sizeGuide"), href: "/size-guide" },
       { name: t("links.careInstructions"), href: "/care" },
       { name: t("links.faq"), href: "/faq" },
+      { name: t("links.trackOrder"), href: "/track-order" },
     ],
   };
 

@@ -21,6 +21,7 @@ import {
   ShoppingBag,
   MessageCircle,
   Banknote,
+  Download,
 } from "lucide-react";
 
 interface OrderDetailPageProps {
@@ -159,12 +160,24 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
             </p>
           </div>
 
-          {isCancelled && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-red-50 border border-red-200 text-red-700 rounded-lg">
-              <XCircle className="w-5 h-5" />
-              <span className="font-medium">{tStatus("cancelled")}</span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`/api/orders/${order.orderNumber}/invoice`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors text-sm font-medium"
+            >
+              <Download className="w-4 h-4" />
+              {t("downloadInvoice")}
+            </a>
+
+            {isCancelled && (
+              <div className="flex items-center gap-2 px-4 py-2 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+                <XCircle className="w-5 h-5" />
+                <span className="font-medium">{tStatus("cancelled")}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

@@ -282,7 +282,8 @@
         "processing": "Processing",
         "shipped": "Shipped",
         "delivered": "Delivered"
-      }
+      },
+      "downloadInvoice": "Download Invoice"
     },
     "addresses": {
       "title": "My Addresses",
@@ -336,6 +337,7 @@
       "sizeGuide": "Size Guide",
       "careInstructions": "Care Instructions",
       "faq": "FAQ",
+      "trackOrder": "Track Order",
       "whatsapp": "WhatsApp",
       "location": "Cairo, Egypt",
       "privacyPolicy": "Privacy Policy",
@@ -414,5 +416,67 @@
     "shipped": "Shipped",
     "delivered": "Delivered",
     "cancelled": "Cancelled"
+  },
+  "recentlyViewed": {
+    "title": "Recently Viewed",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right"
+  },
+  "reviews": {
+    "customerReviews": "Customer Reviews",
+    "writeReview": "Write a Review",
+    "loginToReview": "Login to Review",
+    "shareExperience": "Share Your Experience",
+    "yourRating": "Your Rating",
+    "reviewTitle": "Review Title",
+    "titlePlaceholder": "Summarize your experience",
+    "yourReview": "Your Review",
+    "reviewPlaceholder": "Tell others about your experience with this product...",
+    "submitReview": "Submit Review",
+    "submitting": "Submitting...",
+    "selectRating": "Please select a rating",
+    "submitSuccess": "Thank you! Your review has been submitted and is pending approval.",
+    "submitError": "Failed to submit review. Please try again.",
+    "moderationNotice": "Your review will be visible after moderation.",
+    "noReviews": "No reviews yet",
+    "beFirstToReview": "Be the first to share your thoughts!",
+    "verifiedPurchase": "Verified Purchase",
+    "anonymous": "Anonymous",
+    "basedOn": "Based on {count} {count, plural, one {review} other {reviews}}",
+    "loadMore": "Load More Reviews",
+    "helpful": "Helpful",
+    "report": "Report"
+  },
+  "trackOrder": {
+    "title": "Track Your Order",
+    "subtitle": "Enter your order number to check the status of your order",
+    "placeholder": "Enter your order number (e.g., FEM-ABC123)",
+    "search": "Track",
+    "hint": "You can find your order number in your confirmation email",
+    "enterOrderNumber": "Please enter your order number",
+    "orderNotFound": "Order not found. Please check your order number and try again.",
+    "orderNumber": "Order #{number}",
+    "placedOn": "Placed on {date}",
+    "currentStatus": "Current Status",
+    "steps": {
+      "placed": "Order Placed",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered"
+    },
+    "orderCancelled": "This order has been cancelled",
+    "items": "Order Items",
+    "size": "Size: {size}",
+    "qty": "Qty: {qty}",
+    "shippingTo": "Shipping To",
+    "summary": "Order Summary",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "free": "Free",
+    "total": "Total",
+    "noResults": "No order found",
+    "downloadInvoice": "Download Invoice"
   }
 }

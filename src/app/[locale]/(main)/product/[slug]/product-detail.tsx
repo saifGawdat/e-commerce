@@ -30,6 +30,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { ProductCard } from "@/components/shop/product-card";
+import { RecentlyViewed } from "@/components/shop/recently-viewed";
+import { ReviewSection } from "@/components/reviews";
+import { useRecentlyViewedStore } from "@/store/recently-viewed-store";
 import { toast } from "sonner";
 
 interface ProductDetailProps {
@@ -80,9 +83,21 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
   const addToCart = useCartStore((state) => state.addItem);
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } =
     useWishlistStore();
+  const addToRecentlyViewed = useRecentlyViewedStore((state) => state.addItem);
 
   // Track product view (after 2 seconds on page)
   useTrackView({ productId: product.id, source: "direct" });
+
+  // Add to recently viewed
+  React.useEffect(() => {
+    addToRecentlyViewed({
+      productId: product.id,
+      name: product.name,
+      slug: product.slug,
+      price: product.price,
+      image: product.images[0]?.url || "/placeholder.jpg",
+    });
+  }, [product.id, product.name, product.slug, product.price, product.images, addToRecentlyViewed]);
 
   const inWishlist = isInWishlist(product.id);
   const isOnSale = product.comparePrice && product.comparePrice > product.price;
@@ -413,6 +428,16 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             </Accordion>
           </div>
         </div>
+      </div>
+
+      {/* Reviews Section */}
+      <div className="container-luxury">
+        <ReviewSection productSlug={product.slug} />
+      </div>
+
+      {/* Recently Viewed */}
+      <div className="container-luxury">
+        <RecentlyViewed currentProductId={product.id} limit={6} />
       </div>
 
       {/* Related Products */}

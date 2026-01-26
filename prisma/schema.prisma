@@ -68,6 +68,7 @@ model User {
   productViews   ProductView[]   @relation("UserProductViews")
   productClicks  ProductClick[]  @relation("UserProductClicks")
   abandonedCarts AbandonedCart[]
+  reviews        Review[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
@@ -126,6 +127,7 @@ model Product {
   views         ProductView[]
   clicks        ProductClick[]
   couponTargets CouponProduct[]
+  reviews       Review[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
 
@@ -494,4 +496,28 @@ model CouponUsage {
 
   @@index([couponId])
   @@index([email])
+}
+
+// Product Reviews
+model Review {
+  id          String       @id @default(cuid())
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId   String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  rating      Int          // 1-5 stars
+  title       String?
+  comment     String?      @db.Text
+  isVerified  Boolean      @default(false) // True if user purchased the product
+  isApproved  Boolean      @default(false) // Admin approval
+  helpfulYes  Int          @default(0)
+  helpfulNo   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([productId, userId]) // One review per user per product
+  @@index([productId])
+  @@index([userId])
+  @@index([isApproved])
+  @@index([createdAt])
 }

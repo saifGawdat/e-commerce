@@ -282,7 +282,8 @@
         "processing": "قيد التجهيز",
         "shipped": "تم الشحن",
         "delivered": "تم التوصيل"
-      }
+      },
+      "downloadInvoice": "تحميل الفاتورة"
     },
     "addresses": {
       "title": "عناويني",
@@ -336,6 +337,7 @@
       "sizeGuide": "دليل المقاسات",
       "careInstructions": "تعليمات العناية",
       "faq": "الأسئلة الشائعة",
+      "trackOrder": "تتبع الطلب",
       "whatsapp": "واتساب",
       "location": "القاهرة، مصر",
       "privacyPolicy": "سياسة الخصوصية",
@@ -414,5 +416,67 @@
     "shipped": "تم الشحن",
     "delivered": "تم التوصيل",
     "cancelled": "ملغي"
+  },
+  "recentlyViewed": {
+    "title": "شوهد مؤخراً",
+    "scrollLeft": "التمرير لليسار",
+    "scrollRight": "التمرير لليمين"
+  },
+  "reviews": {
+    "customerReviews": "تقييمات العملاء",
+    "writeReview": "اكتب تقييم",
+    "loginToReview": "سجل دخول للتقييم",
+    "shareExperience": "شارك تجربتك",
+    "yourRating": "تقييمك",
+    "reviewTitle": "عنوان التقييم",
+    "titlePlaceholder": "لخص تجربتك",
+    "yourReview": "تقييمك",
+    "reviewPlaceholder": "أخبر الآخرين عن تجربتك مع هذا المنتج...",
+    "submitReview": "إرسال التقييم",
+    "submitting": "جاري الإرسال...",
+    "selectRating": "يرجى اختيار تقييم",
+    "submitSuccess": "شكراً لك! تم إرسال تقييمك وهو في انتظار الموافقة.",
+    "submitError": "فشل إرسال التقييم. يرجى المحاولة مرة أخرى.",
+    "moderationNotice": "سيظهر تقييمك بعد المراجعة.",
+    "noReviews": "لا توجد تقييمات بعد",
+    "beFirstToReview": "كن أول من يشارك رأيه!",
+    "verifiedPurchase": "مشتري موثق",
+    "anonymous": "مجهول",
+    "basedOn": "بناءً على {count} {count, plural, one {تقييم} other {تقييمات}}",
+    "loadMore": "تحميل المزيد",
+    "helpful": "مفيد",
+    "report": "إبلاغ"
+  },
+  "trackOrder": {
+    "title": "تتبع طلبك",
+    "subtitle": "أدخل رقم طلبك للتحقق من حالة طلبك",
+    "placeholder": "أدخل رقم طلبك (مثال: FEM-ABC123)",
+    "search": "تتبع",
+    "hint": "يمكنك العثور على رقم طلبك في بريد التأكيد الإلكتروني",
+    "enterOrderNumber": "يرجى إدخال رقم الطلب",
+    "orderNotFound": "الطلب غير موجود. يرجى التحقق من رقم الطلب والمحاولة مرة أخرى.",
+    "orderNumber": "طلب #{number}",
+    "placedOn": "تم الطلب في {date}",
+    "currentStatus": "الحالة الحالية",
+    "steps": {
+      "placed": "تم الطلب",
+      "confirmed": "تم التأكيد",
+      "processing": "قيد التجهيز",
+      "shipped": "تم الشحن",
+      "delivered": "تم التوصيل"
+    },
+    "orderCancelled": "تم إلغاء هذا الطلب",
+    "items": "منتجات الطلب",
+    "size": "المقاس: {size}",
+    "qty": "الكمية: {qty}",
+    "shippingTo": "الشحن إلى",
+    "summary": "ملخص الطلب",
+    "subtotal": "المجموع الفرعي",
+    "discount": "الخصم",
+    "shipping": "الشحن",
+    "free": "مجاني",
+    "total": "الإجمالي",
+    "noResults": "لم يتم العثور على طلب",
+    "downloadInvoice": "تحميل الفاتورة"
   }
 }

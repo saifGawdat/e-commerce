@@ -23,6 +23,7 @@ import {
   ShoppingBag,
   Store,
   Ticket,
+  Star,
 } from "lucide-react";
 
 const navigation = [
@@ -32,6 +33,7 @@ const navigation = [
   { name: "Collections", href: "/admin/collections", icon: Layers },
   { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { name: "Coupons", href: "/admin/coupons", icon: Ticket },
+  { name: "Reviews", href: "/admin/reviews", icon: Star },
   { name: "Customers", href: "/admin/customers", icon: Users },
   { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Abandoned Carts", href: "/admin/abandoned-carts", icon: ShoppingBag },
