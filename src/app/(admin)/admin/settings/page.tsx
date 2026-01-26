@@ -17,6 +17,9 @@ async function getSettings() {
         currency: "EGP",
         currencySymbol: "E£",
         freeShippingThreshold: 5000,
+        reviewsEnabled: true,
+        recentlyViewedEnabled: true,
+        newsletterEnabled: true,
       },
     });
   }
@@ -54,6 +57,10 @@ async function getSettings() {
     contactEmail: settings.contactEmail || undefined,
     contactPhone: settings.contactPhone || undefined,
     address: settings.address || undefined,
+    // Feature Toggles
+    reviewsEnabled: settings.reviewsEnabled,
+    recentlyViewedEnabled: settings.recentlyViewedEnabled,
+    newsletterEnabled: settings.newsletterEnabled,
   };
 }
 

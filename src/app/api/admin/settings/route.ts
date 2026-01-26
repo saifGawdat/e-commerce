@@ -38,6 +38,10 @@ export async function PUT(request: Request) {
         contactEmail: data.contactEmail,
         contactPhone: data.contactPhone,
         address: data.address,
+        // Feature Toggles
+        reviewsEnabled: data.reviewsEnabled,
+        recentlyViewedEnabled: data.recentlyViewedEnabled,
+        newsletterEnabled: data.newsletterEnabled,
       },
     });
 

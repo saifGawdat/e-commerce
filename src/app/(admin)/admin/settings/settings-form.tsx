@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Save, MessageCircle, CreditCard, Truck, Store, Search, Share2 } from "lucide-react";
+import { Save, MessageCircle, CreditCard, Truck, Store, Search, Share2, Star, Clock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoxedInput } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -50,6 +50,11 @@ const settingsSchema = z.object({
   contactEmail: z.string().email().optional().or(z.literal("")),
   contactPhone: z.string().optional(),
   address: z.string().optional(),
+
+  // Feature Toggles
+  reviewsEnabled: z.boolean(),
+  recentlyViewedEnabled: z.boolean(),
+  newsletterEnabled: z.boolean(),
 });
 
 type SettingsFormData = z.infer<typeof settingsSchema>;
@@ -376,6 +381,78 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({
             placeholder="123 Luxury Avenue, Cairo, Egypt"
             {...register("address")}
           />
+        </div>
+      </section>
+
+      {/* Feature Toggles */}
+      <section className="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 className="text-lg font-medium mb-6">Feature Toggles</h2>
+        <p className="text-sm text-gray-500 mb-6">
+          Enable or disable specific features on your store.
+        </p>
+        <div className="space-y-4">
+          {/* Product Reviews */}
+          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3">
+              <Star className="w-5 h-5 text-yellow-500" />
+              <div>
+                <h3 className="font-medium">Product Reviews</h3>
+                <p className="text-sm text-gray-500">
+                  Allow customers to leave reviews on products
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                {...register("reviewsEnabled")}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold"></div>
+            </label>
+          </div>
+
+          {/* Recently Viewed */}
+          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5 text-blue-500" />
+              <div>
+                <h3 className="font-medium">Recently Viewed</h3>
+                <p className="text-sm text-gray-500">
+                  Show recently viewed products on product pages
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                {...register("recentlyViewedEnabled")}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold"></div>
+            </label>
+          </div>
+
+          {/* Newsletter */}
+          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3">
+              <Mail className="w-5 h-5 text-green-500" />
+              <div>
+                <h3 className="font-medium">Newsletter</h3>
+                <p className="text-sm text-gray-500">
+                  Show newsletter signup form in the footer
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                {...register("newsletterEnabled")}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold"></div>
+            </label>
+          </div>
         </div>
       </section>
 

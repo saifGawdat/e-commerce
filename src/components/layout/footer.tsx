@@ -5,9 +5,11 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Instagram, Facebook, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFeatureSettings } from "@/providers/settings-provider";
 
 export const Footer: React.FC = () => {
   const t = useTranslations("footer");
+  const { settings } = useFeatureSettings();
   const [email, setEmail] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [message, setMessage] = React.useState("");
@@ -63,43 +65,45 @@ export const Footer: React.FC = () => {
   return (
     <footer className="bg-black text-white">
       {/* Newsletter Section */}
-      <div className="border-b border-white/10">
-        <div className="container-luxury section-padding-sm">
-          <div className="max-w-2xl mx-auto text-center">
-            <h3 className="font-heading text-3xl lg:text-4xl mb-4">
-              {t("newsletter.title")}
-            </h3>
-            <p className="text-gray-400 mb-8">
-              {t("newsletter.description")}
-            </p>
-            <form
-              onSubmit={handleNewsletterSubmit}
-              className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto"
-            >
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("newsletter.placeholder")}
-                className="flex-1 bg-transparent border-b border-white/30 py-3 text-white placeholder:text-gray-500 focus:border-gold focus:outline-none transition-colors"
-                required
-              />
-              <Button
-                type="submit"
-                variant="outline"
-                isLoading={isSubmitting}
-                className="border-white text-white hover:bg-white hover:text-black"
+      {settings.newsletterEnabled && (
+        <div className="border-b border-white/10">
+          <div className="container-luxury section-padding-sm">
+            <div className="max-w-2xl mx-auto text-center">
+              <h3 className="font-heading text-3xl lg:text-4xl mb-4">
+                {t("newsletter.title")}
+              </h3>
+              <p className="text-gray-400 mb-8">
+                {t("newsletter.description")}
+              </p>
+              <form
+                onSubmit={handleNewsletterSubmit}
+                className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto"
               >
-                {t("newsletter.subscribe")}
-                <ArrowRight className="w-4 h-4 ms-2 rtl:rotate-180" />
-              </Button>
-            </form>
-            {message && (
-              <p className="mt-4 text-sm text-gold">{message}</p>
-            )}
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("newsletter.placeholder")}
+                  className="flex-1 bg-transparent border-b border-white/30 py-3 text-white placeholder:text-gray-500 focus:border-gold focus:outline-none transition-colors"
+                  required
+                />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  isLoading={isSubmitting}
+                  className="border-white text-white hover:bg-white hover:text-black"
+                >
+                  {t("newsletter.subscribe")}
+                  <ArrowRight className="w-4 h-4 ms-2 rtl:rotate-180" />
+                </Button>
+              </form>
+              {message && (
+                <p className="mt-4 text-sm text-gold">{message}</p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Footer */}
       <div className="container-luxury section-padding-sm">

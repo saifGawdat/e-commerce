@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { MessageSquare, PenLine, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFeatureSettings } from "@/providers/settings-provider";
 
 interface ReviewSectionProps {
   productSlug: string;
@@ -36,7 +37,13 @@ export const ReviewSection: React.FC<ReviewSectionProps> = ({
 }) => {
   const t = useTranslations("reviews");
   const { data: session } = useSession();
+  const { settings } = useFeatureSettings();
   const [showForm, setShowForm] = React.useState(false);
+
+  // Don't render if reviews are disabled
+  if (!settings.reviewsEnabled) {
+    return null;
+  }
   const [reviews, setReviews] = React.useState(initialData?.reviews || []);
   const [stats, setStats] = React.useState(
     initialData?.stats || {

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useRecentlyViewedStore } from "@/store/recently-viewed-store";
+import { useFeatureSettings } from "@/providers/settings-provider";
 import { formatPrice } from "@/lib/utils";
 import { Clock, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -18,7 +19,13 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({
   limit = 6,
 }) => {
   const t = useTranslations("recentlyViewed");
+  const { settings } = useFeatureSettings();
   const items = useRecentlyViewedStore((state) => state.items);
+
+  // Don't render if recently viewed is disabled
+  if (!settings.recentlyViewedEnabled) {
+    return null;
+  }
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(false);

@@ -48,6 +48,11 @@ model Settings {
   contactPhone          String?
   address               String?  @db.Text
 
+  // Feature Toggles
+  reviewsEnabled        Boolean  @default(true)
+  recentlyViewedEnabled Boolean  @default(true)
+  newsletterEnabled     Boolean  @default(true)
+
   updatedAt             DateTime @updatedAt
 }
 
