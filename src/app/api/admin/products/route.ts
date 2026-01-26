@@ -24,6 +24,7 @@ export async function POST(request: Request) {
       isNew,
       categoryId,
       images,
+      collectionIds,
       // SEO
       metaTitle,
       metaDescription,
@@ -72,10 +73,16 @@ export async function POST(request: Request) {
             position: index,
           })) || [],
         },
+        collections: {
+          create: collectionIds?.map((collectionId: string) => ({
+            collectionId,
+          })) || [],
+        },
       },
       include: {
         images: true,
         category: true,
+        collections: true,
       },
     });
 

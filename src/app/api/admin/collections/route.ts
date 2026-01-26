@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const { name, nameAr, slug, description, descriptionAr, image, featured } = body;
+    const { name, nameAr, slug, description, descriptionAr, image, featured, metaTitle, metaDescription, metaKeywords, productIds } = body;
 
     // Check if slug is unique
     const existing = await prisma.collection.findUnique({
@@ -28,6 +28,18 @@ export async function POST(request: Request) {
         descriptionAr,
         image,
         featured: featured || false,
+        metaTitle,
+        metaDescription,
+        metaKeywords,
+        products: {
+          create: productIds?.map((productId: string, index: number) => ({
+            productId,
+            position: index,
+          })) || [],
+        },
+      },
+      include: {
+        products: true,
       },
     });
 

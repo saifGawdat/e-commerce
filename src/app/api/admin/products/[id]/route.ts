@@ -49,6 +49,7 @@ export async function PUT(
       isNew,
       categoryId,
       images,
+      collectionIds,
       // SEO
       metaTitle,
       metaDescription,
@@ -57,6 +58,11 @@ export async function PUT(
 
     // Delete existing images
     await prisma.productImage.deleteMany({
+      where: { productId: id },
+    });
+
+    // Delete existing collection associations
+    await prisma.collectionProduct.deleteMany({
       where: { productId: id },
     });
 
@@ -92,10 +98,16 @@ export async function PUT(
             position: index,
           })),
         },
+        collections: {
+          create: collectionIds?.map((collectionId: string) => ({
+            collectionId,
+          })) || [],
+        },
       },
       include: {
         images: true,
         category: true,
+        collections: true,
       },
     });
 

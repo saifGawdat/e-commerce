@@ -35,7 +35,12 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    const { name, nameAr, slug, description, descriptionAr, image, featured } = body;
+    const { name, nameAr, slug, description, descriptionAr, image, featured, metaTitle, metaDescription, metaKeywords, productIds } = body;
+
+    // Delete existing product associations
+    await prisma.collectionProduct.deleteMany({
+      where: { collectionId: id },
+    });
 
     const collection = await prisma.collection.update({
       where: { id },
@@ -47,6 +52,18 @@ export async function PUT(
         descriptionAr,
         image,
         featured,
+        metaTitle,
+        metaDescription,
+        metaKeywords,
+        products: {
+          create: productIds?.map((productId: string, index: number) => ({
+            productId,
+            position: index,
+          })) || [],
+        },
+      },
+      include: {
+        products: true,
       },
     });
 

@@ -9,8 +9,18 @@ async function getCategories() {
   });
 }
 
+async function getCollections() {
+  return prisma.collection.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, slug: true },
+  });
+}
+
 export default async function NewProductPage() {
-  const categories = await getCategories();
+  const [categories, collections] = await Promise.all([
+    getCategories(),
+    getCollections(),
+  ]);
 
   return (
     <div className="max-w-4xl">
@@ -21,7 +31,7 @@ export default async function NewProductPage() {
         </p>
       </div>
 
-      <ProductForm categories={categories} />
+      <ProductForm categories={categories} collections={collections} />
     </div>
   );
 }

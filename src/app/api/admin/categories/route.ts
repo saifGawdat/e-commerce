@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const { name, nameAr, slug, description, image, position } = body;
+    const { name, nameAr, slug, description, image, position, metaTitle, metaDescription, metaKeywords } = body;
 
     // Check if slug is unique
     const existing = await prisma.category.findUnique({
@@ -27,6 +27,9 @@ export async function POST(request: Request) {
         description,
         image,
         position: position || 0,
+        metaTitle,
+        metaDescription,
+        metaKeywords,
       },
     });
 

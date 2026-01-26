@@ -6,9 +6,62 @@ import { ProductGridSkeleton } from "@/components/ui/skeleton";
 import { siteConfig } from "@/lib/seo.config";
 import { getPageSeo } from "@/lib/get-page-seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("shop");
+interface ShopPageProps {
+  searchParams: Promise<{
+    category?: string;
+    minPrice?: string;
+    maxPrice?: string;
+    material?: string;
+    inStock?: string;
+    sort?: string;
+    page?: string;
+  }>;
+}
+
+export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
+  const resolvedParams = await searchParams;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
+
+  // If a category is selected, use category-specific SEO
+  if (resolvedParams.category) {
+    const category = await prisma.category.findUnique({
+      where: { slug: resolvedParams.category },
+    });
+
+    if (category) {
+      const metaTitle = category.metaTitle || `${category.name} - Luxury Jewelry`;
+      const metaDescription = category.metaDescription ||
+        category.description ||
+        `Shop exquisite ${category.name.toLowerCase()} at Femlura. Discover handcrafted luxury jewelry pieces.`;
+      const keywords = category.metaKeywords || `${category.name}, luxury jewelry, Femlura, handcrafted jewelry`;
+
+      return {
+        title: metaTitle,
+        description: metaDescription,
+        keywords,
+        alternates: {
+          canonical: `${siteUrl}/shop?category=${category.slug}`,
+        },
+        openGraph: {
+          type: "website",
+          title: `${metaTitle} | Femlura`,
+          description: metaDescription,
+          url: `${siteUrl}/shop?category=${category.slug}`,
+          siteName: "Femlura",
+          images: category.image ? [{ url: category.image }] : undefined,
+        },
+        twitter: {
+          card: "summary_large_image",
+          title: `${metaTitle} | Femlura`,
+          description: metaDescription,
+          images: category.image ? [category.image] : undefined,
+        },
+      };
+    }
+  }
+
+  // Default shop page SEO
+  const seo = await getPageSeo("shop");
 
   return {
     title: seo.metaTitle,
@@ -31,18 +84,6 @@ export async function generateMetadata(): Promise<Metadata> {
       description: seo.metaDescription,
     },
   };
-}
-
-interface ShopPageProps {
-  searchParams: Promise<{
-    category?: string;
-    minPrice?: string;
-    maxPrice?: string;
-    material?: string;
-    inStock?: string;
-    sort?: string;
-    page?: string;
-  }>;
 }
 
 async function getCategories() {
@@ -127,15 +168,22 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     getProducts(resolvedSearchParams),
   ]);
 
+  // Get selected category for hero display
+  const selectedCategory = resolvedSearchParams.category
+    ? categories.find((c) => c.slug === resolvedSearchParams.category)
+    : null;
+
   return (
     <div className="pt-24">
       {/* Hero Banner */}
       <div className="bg-champagne-light py-16 md:py-24 text-center">
         <div className="container-luxury">
-          <h1 className="font-heading text-h1 mb-4">Shop All</h1>
+          <h1 className="font-heading text-h1 mb-4">
+            {selectedCategory ? selectedCategory.name : "Shop All"}
+          </h1>
           <p className="text-gray-600 max-w-xl mx-auto">
-            Discover our complete collection of exquisite jewelry, crafted with
-            passion and designed to celebrate your unique beauty.
+            {selectedCategory?.description ||
+              "Discover our complete collection of exquisite jewelry, crafted with passion and designed to celebrate your unique beauty."}
           </p>
         </div>
       </div>

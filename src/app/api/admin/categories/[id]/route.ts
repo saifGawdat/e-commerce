@@ -43,7 +43,7 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    const { name, nameAr, slug, description, image, position } = body;
+    const { name, nameAr, slug, description, image, position, metaTitle, metaDescription, metaKeywords } = body;
 
     const category = await prisma.category.update({
       where: { id },
@@ -54,6 +54,9 @@ export async function PUT(
         description,
         image,
         position,
+        metaTitle,
+        metaDescription,
+        metaKeywords,
       },
     });
 

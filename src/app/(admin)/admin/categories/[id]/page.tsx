@@ -28,6 +28,10 @@ export default async function EditCategoryPage({ params }: EditCategoryPageProps
     description: category.description || undefined,
     image: category.image || undefined,
     position: category.position,
+    // SEO fields
+    metaTitle: category.metaTitle || undefined,
+    metaDescription: category.metaDescription || undefined,
+    metaKeywords: category.metaKeywords || undefined,
   };
 
   return (

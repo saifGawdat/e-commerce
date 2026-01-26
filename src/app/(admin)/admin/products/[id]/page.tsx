@@ -13,6 +13,9 @@ async function getProduct(id: string) {
       images: {
         orderBy: { position: "asc" },
       },
+      collections: {
+        select: { collectionId: true },
+      },
     },
   });
 }
@@ -23,11 +26,19 @@ async function getCategories() {
   });
 }
 
+async function getCollections() {
+  return prisma.collection.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, slug: true },
+  });
+}
+
 export default async function EditProductPage({ params }: EditProductPageProps) {
   const { id } = await params;
-  const [product, categories] = await Promise.all([
+  const [product, categories, collections] = await Promise.all([
     getProduct(id),
     getCategories(),
+    getCollections(),
   ]);
 
   if (!product) {
@@ -62,6 +73,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
       url: img.url,
       alt: img.alt || undefined,
     })),
+    collectionIds: product.collections.map((c) => c.collectionId),
   };
 
   return (
@@ -71,7 +83,7 @@ export default async function EditProductPage({ params }: EditProductPageProps) 
         <p className="text-gray-500 mt-1">Update product details.</p>
       </div>
 
-      <ProductForm categories={categories} initialData={initialData} />
+      <ProductForm categories={categories} collections={collections} initialData={initialData} />
     </div>
   );
 }

@@ -19,6 +19,10 @@ const categorySchema = z.object({
   description: z.string().optional(),
   image: z.string().optional(),
   position: z.number().min(0),
+  // SEO fields
+  metaTitle: z.string().optional(),
+  metaDescription: z.string().optional(),
+  metaKeywords: z.string().optional(),
 });
 
 type CategoryFormData = z.infer<typeof categorySchema>;
@@ -141,6 +145,33 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({ initialData }) => {
           type="number"
           placeholder="0"
           {...register("position", { valueAsNumber: true })}
+        />
+      </div>
+
+      {/* SEO Section */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+        <h2 className="text-lg font-medium border-b pb-2">SEO Settings</h2>
+        <p className="text-sm text-gray-500">
+          Optimize how this category appears in search engine results. Leave blank to use auto-generated defaults.
+        </p>
+
+        <BoxedInput
+          label="Meta Title"
+          placeholder="Luxury Gold & Diamond Necklaces | Femlura"
+          {...register("metaTitle")}
+        />
+
+        <Textarea
+          label="Meta Description"
+          placeholder="Shop exquisite handcrafted necklaces at Femlura. Discover stunning gold pendants, diamond necklaces, and elegant chains..."
+          rows={3}
+          {...register("metaDescription")}
+        />
+
+        <BoxedInput
+          label="Meta Keywords"
+          placeholder="gold necklaces, diamond necklaces, luxury necklaces, pendant necklaces"
+          {...register("metaKeywords")}
         />
       </div>
 

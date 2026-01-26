@@ -51,6 +51,12 @@ interface Category {
   slug: string;
 }
 
+interface Collection {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 interface ProductImage {
   id?: string;
   url: string;
@@ -59,14 +65,17 @@ interface ProductImage {
 
 interface ProductFormProps {
   categories: Category[];
+  collections: Collection[];
   initialData?: ProductFormData & {
     id: string;
     images: ProductImage[];
+    collectionIds: string[];
   };
 }
 
 export const ProductForm: React.FC<ProductFormProps> = ({
   categories,
+  collections,
   initialData,
 }) => {
   const router = useRouter();
@@ -75,6 +84,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     initialData?.images || []
   );
   const [newImageUrl, setNewImageUrl] = React.useState("");
+  const [selectedCollections, setSelectedCollections] = React.useState<string[]>(
+    initialData?.collectionIds || []
+  );
 
   const {
     register,
@@ -138,7 +150,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       const response = await fetch(endpoint, {
         method: initialData ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, images }),
+        body: JSON.stringify({ ...data, images, collectionIds: selectedCollections }),
       });
 
       const result = await response.json();
@@ -236,6 +248,51 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             </p>
           )}
         </div>
+      </section>
+
+      {/* Collections */}
+      <section className="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 className="text-lg font-medium mb-2">Collections</h2>
+        <p className="text-sm text-gray-500 mb-4">
+          Add this product to one or more collections for better organization and marketing.
+        </p>
+        {collections.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {collections.map((collection) => (
+              <label
+                key={collection.id}
+                className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
+                  selectedCollections.includes(collection.id)
+                    ? "border-gold bg-gold/5"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedCollections.includes(collection.id)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedCollections([...selectedCollections, collection.id]);
+                    } else {
+                      setSelectedCollections(
+                        selectedCollections.filter((id) => id !== collection.id)
+                      );
+                    }
+                  }}
+                  className="w-4 h-4 border-gray-300 text-gold rounded focus:ring-gold"
+                />
+                <span className="text-sm font-medium">{collection.name}</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-gray-400">
+            No collections available.{" "}
+            <Link href="/admin/collections/new" className="text-gold hover:underline">
+              Create one
+            </Link>
+          </p>
+        )}
       </section>
 
       {/* Pricing */}
