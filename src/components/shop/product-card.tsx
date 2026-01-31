@@ -9,7 +9,13 @@ import { cn, formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useWishlistStore } from "@/store/wishlist-store";
 import { Badge } from "@/components/ui/badge";
+import { FlashSaleBadge } from "@/components/shop/flash-sale-badge";
 import { toast } from "sonner";
+
+interface FlashSaleInfo {
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+  discountValue: number;
+}
 
 interface ProductCardProps {
   product: {
@@ -24,11 +30,13 @@ interface ProductCardProps {
     inStock?: boolean;
   };
   onQuickView?: () => void;
+  flashSale?: FlashSaleInfo | null;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onQuickView,
+  flashSale,
 }) => {
   const [isHovered, setIsHovered] = React.useState(false);
   const addToCart = useCartStore((state) => state.addItem);
@@ -39,6 +47,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const mainImage = product.images[0]?.url || "/placeholder.jpg";
   const hoverImage = product.images[1]?.url || mainImage;
   const isOnSale = product.comparePrice && product.comparePrice > product.price;
+
+  // Calculate flash sale price if applicable
+  const hasFlashSale = !!flashSale;
+  const flashPrice = hasFlashSale
+    ? flashSale.discountType === "PERCENTAGE"
+      ? product.price * (1 - flashSale.discountValue / 100)
+      : product.price - flashSale.discountValue
+    : product.price;
+  const finalPrice = Math.max(0, hasFlashSale ? flashPrice : product.price);
+  const displayOriginalPrice = hasFlashSale ? product.price : product.comparePrice;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -52,7 +70,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     addToCart({
       productId: product.id,
       name: product.name,
-      price: product.price,
+      price: finalPrice,
       image: mainImage,
       quantity: 1,
       slug: product.slug,
@@ -71,7 +89,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       addToWishlist({
         productId: product.id,
         name: product.name,
-        price: product.price,
+        price: finalPrice,
         image: mainImage,
         slug: product.slug,
       });
@@ -122,8 +140,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {/* Badges */}
           <div className="absolute top-3 left-3 flex flex-col gap-2">
-            {product.isNew && <Badge variant="new">New</Badge>}
-            {isOnSale && <Badge variant="sale">Sale</Badge>}
+            {hasFlashSale && (
+              <FlashSaleBadge
+                discountType={flashSale.discountType}
+                discountValue={flashSale.discountValue}
+              />
+            )}
+            {product.isNew && !hasFlashSale && <Badge variant="new">New</Badge>}
+            {isOnSale && !hasFlashSale && <Badge variant="sale">Sale</Badge>}
             {!product.inStock && <Badge variant="soldOut">Sold Out</Badge>}
           </div>
 
@@ -191,12 +215,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {product.name}
           </h3>
           <div className="flex items-center justify-center gap-2">
-            <span className={cn(isOnSale && "text-red-600")}>
-              {formatPrice(product.price)}
+            <span className={cn((isOnSale || hasFlashSale) && "text-red-600 font-semibold")}>
+              {formatPrice(finalPrice)}
             </span>
-            {isOnSale && (
+            {(isOnSale || hasFlashSale) && displayOriginalPrice && (
               <span className="text-gray-400 line-through text-sm">
-                {formatPrice(product.comparePrice!)}
+                {formatPrice(displayOriginalPrice)}
               </span>
             )}
           </div>

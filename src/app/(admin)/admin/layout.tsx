@@ -24,6 +24,12 @@ import {
   Store,
   Ticket,
   Star,
+  Instagram,
+  Zap,
+  FileText,
+  Award,
+  Gift,
+  Bell,
 } from "lucide-react";
 
 const navigation = [
@@ -32,13 +38,19 @@ const navigation = [
   { name: "Categories", href: "/admin/categories", icon: FolderOpen },
   { name: "Collections", href: "/admin/collections", icon: Layers },
   { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { name: "Flash Sales", href: "/admin/flash-sales", icon: Zap },
+  { name: "Blog", href: "/admin/blog/posts", icon: FileText },
   { name: "Coupons", href: "/admin/coupons", icon: Ticket },
+  { name: "Loyalty", href: "/admin/loyalty", icon: Award },
+  { name: "Gift Cards", href: "/admin/gift-cards", icon: Gift },
+  { name: "Notifications", href: "/admin/notifications", icon: Bell },
   { name: "Reviews", href: "/admin/reviews", icon: Star },
   { name: "Customers", href: "/admin/customers", icon: Users },
   { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Abandoned Carts", href: "/admin/abandoned-carts", icon: ShoppingBag },
   { name: "Messages", href: "/admin/messages", icon: MessageSquare },
   { name: "Newsletter", href: "/admin/newsletter", icon: Mail },
+  { name: "Instagram Feed", href: "/admin/instagram", icon: Instagram },
   { name: "SEO", href: "/admin/seo", icon: Search },
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
@@ -70,12 +82,12 @@ export default function AdminLayout({
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed top-0 left-0 z-50 h-full w-64 bg-black text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0",
+          "fixed top-0 left-0 z-50 h-full w-64 bg-black text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-white/10">
+        <div className="h-16 flex-shrink-0 flex items-center justify-between px-6 border-b border-white/10">
           <Link href="/admin" className="font-heading text-xl text-gold">
             Femlura Admin
           </Link>
@@ -87,8 +99,8 @@ export default function AdminLayout({
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="p-4 space-y-1">
+        {/* Navigation - Scrollable */}
+        <nav className="flex-1 overflow-y-auto p-4 space-y-1 scrollbar-dark">
           {navigation.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -114,7 +126,7 @@ export default function AdminLayout({
         </nav>
 
         {/* Bottom section */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 space-y-1">
+        <div className="flex-shrink-0 p-4 border-t border-white/10 space-y-1">
           <Link
             href="/"
             className="flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/5"

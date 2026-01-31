@@ -6,6 +6,7 @@ import {
   FeaturedProducts,
   Craftsmanship,
   InstagramFeed,
+  FlashSalesSection,
 } from "@/components/home";
 
 interface HomePageProps {
@@ -19,6 +20,7 @@ export default async function HomePage({ params }: HomePageProps) {
   return (
     <>
       <Hero />
+      <FlashSalesSection />
       <FeaturedCollections />
       <BrandStory />
       <FeaturedProducts />

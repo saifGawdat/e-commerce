@@ -19,6 +19,9 @@ import {
   Tag,
   X,
   Loader2,
+  Award,
+  Gift,
+  Coins,
 } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
 import { formatPrice } from "@/lib/utils";
@@ -102,6 +105,18 @@ interface AppliedCoupon {
   autoApply?: boolean;
 }
 
+interface LoyaltyData {
+  balance: number;
+  redemptionRate: number;
+  minRedemption: number;
+  maxRedemptionPct: number;
+}
+
+interface GiftCardData {
+  code: string;
+  balance: number;
+}
+
 interface CheckoutFormProps {
   whatsappEnabled: boolean;
   whatsappNumber: string;
@@ -109,6 +124,8 @@ interface CheckoutFormProps {
   userData?: UserData | null;
   shippingFeeBase?: number;
   freeShippingThreshold?: number;
+  loyaltyEnabled?: boolean;
+  giftCardsEnabled?: boolean;
 }
 
 export const CheckoutForm: React.FC<CheckoutFormProps> = ({
@@ -118,6 +135,8 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   userData,
   shippingFeeBase = 50,
   freeShippingThreshold = 5000,
+  loyaltyEnabled = false,
+  giftCardsEnabled = false,
 }) => {
   const router = useRouter();
   const { items, getTotal, clearCart } = useCartStore();
@@ -135,14 +154,112 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const [isValidatingCoupon, setIsValidatingCoupon] = React.useState(false);
   const [isRecoveryContext, setIsRecoveryContext] = React.useState(false);
 
+  // Loyalty points state
+  const [loyaltyData, setLoyaltyData] = React.useState<LoyaltyData | null>(null);
+  const [pointsToRedeem, setPointsToRedeem] = React.useState(0);
+  const [isLoadingLoyalty, setIsLoadingLoyalty] = React.useState(false);
+
+  // Gift card state
+  const [giftCardCodeInput, setGiftCardCodeInput] = React.useState("");
+  const [appliedGiftCard, setAppliedGiftCard] = React.useState<GiftCardData | null>(null);
+  const [giftCardAmountToUse, setGiftCardAmountToUse] = React.useState(0);
+  const [giftCardError, setGiftCardError] = React.useState<string | null>(null);
+  const [isValidatingGiftCard, setIsValidatingGiftCard] = React.useState(false);
+
   const subtotal = getTotal();
   const discountAmount = appliedCoupon?.discount || 0;
+
+  // Calculate points discount
+  const pointsDiscount = loyaltyData
+    ? pointsToRedeem * loyaltyData.redemptionRate
+    : 0;
 
   // Calculate shipping - check if coupon grants free shipping
   const baseShipping = subtotal >= freeShippingThreshold ? 0 : shippingFeeBase;
   const shippingFee = appliedCoupon?.freeShipping ? 0 : baseShipping;
 
-  const total = subtotal - discountAmount + shippingFee;
+  // Calculate total with all discounts
+  const totalBeforeGiftCard = subtotal - discountAmount - pointsDiscount + shippingFee;
+  const giftCardDiscount = Math.min(giftCardAmountToUse, totalBeforeGiftCard);
+  const total = totalBeforeGiftCard - giftCardDiscount;
+
+  // Fetch loyalty points balance
+  React.useEffect(() => {
+    if (loyaltyEnabled && userData) {
+      setIsLoadingLoyalty(true);
+      fetch("/api/loyalty/balance")
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data.error) {
+            setLoyaltyData({
+              balance: data.balance,
+              redemptionRate: data.redemptionRate,
+              minRedemption: data.minRedemption,
+              maxRedemptionPct: data.maxRedemptionPct,
+            });
+          }
+        })
+        .catch(console.error)
+        .finally(() => setIsLoadingLoyalty(false));
+    }
+  }, [loyaltyEnabled, userData]);
+
+  // Calculate max redeemable points
+  const maxRedeemablePoints = React.useMemo(() => {
+    if (!loyaltyData) return 0;
+    const maxByBalance = loyaltyData.balance;
+    const maxByPercent = Math.floor(
+      ((subtotal - discountAmount) * loyaltyData.maxRedemptionPct) /
+        100 /
+        loyaltyData.redemptionRate
+    );
+    return Math.min(maxByBalance, maxByPercent);
+  }, [loyaltyData, subtotal, discountAmount]);
+
+  // Validate gift card
+  const validateGiftCard = async () => {
+    if (!giftCardCodeInput.trim()) {
+      setGiftCardError("Please enter a gift card code");
+      return;
+    }
+
+    setIsValidatingGiftCard(true);
+    setGiftCardError(null);
+
+    try {
+      const response = await fetch("/api/gift-cards/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: giftCardCodeInput.trim() }),
+      });
+
+      const result = await response.json();
+
+      if (!result.valid) {
+        setGiftCardError(result.error || "Invalid gift card");
+        return;
+      }
+
+      setAppliedGiftCard({
+        code: result.code,
+        balance: result.balance,
+      });
+      setGiftCardAmountToUse(Math.min(result.balance, totalBeforeGiftCard));
+      setGiftCardError(null);
+      toast.success("Gift card applied!");
+    } catch {
+      setGiftCardError("Failed to validate gift card");
+    } finally {
+      setIsValidatingGiftCard(false);
+    }
+  };
+
+  const removeGiftCard = () => {
+    setAppliedGiftCard(null);
+    setGiftCardCodeInput("");
+    setGiftCardAmountToUse(0);
+    setGiftCardError(null);
+  };
 
   // Check for recovery coupon on mount
   React.useEffect(() => {
@@ -385,6 +502,11 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             total,
             discountAmount: discountAmount > 0 ? discountAmount : 0,
             couponCode: appliedCoupon?.code || null,
+            // Loyalty & Gift Card
+            pointsToRedeem: pointsToRedeem > 0 ? pointsToRedeem : undefined,
+            pointsDiscount: pointsDiscount > 0 ? pointsDiscount : undefined,
+            giftCardCode: appliedGiftCard?.code || undefined,
+            giftCardDiscount: giftCardDiscount > 0 ? giftCardDiscount : undefined,
             paymentMethod: "whatsapp",
             status: "pending",
           }),
@@ -772,6 +894,163 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             )}
           </div>
 
+          {/* Loyalty Points Section */}
+          {loyaltyEnabled && userData && loyaltyData && loyaltyData.balance >= loyaltyData.minRedemption && (
+            <div className="border-t border-gray-200 pt-6 mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Award className="w-4 h-4 text-amber-500" />
+                <span className="text-sm font-medium">Loyalty Points</span>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-amber-700">Available Points</span>
+                  <span className="font-semibold text-amber-800">
+                    {loyaltyData.balance.toLocaleString()}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs text-gray-600">
+                    Points to redeem (max {maxRedeemablePoints.toLocaleString()})
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      max={maxRedeemablePoints}
+                      step={loyaltyData.minRedemption}
+                      value={pointsToRedeem}
+                      onChange={(e) => {
+                        const value = Math.min(
+                          Math.max(0, parseInt(e.target.value) || 0),
+                          maxRedeemablePoints
+                        );
+                        setPointsToRedeem(value);
+                      }}
+                      className="flex-1 px-3 py-2 border border-amber-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPointsToRedeem(maxRedeemablePoints)}
+                      className="text-amber-700 border-amber-300 hover:bg-amber-50"
+                    >
+                      Max
+                    </Button>
+                  </div>
+                </div>
+
+                {pointsToRedeem > 0 && (
+                  <div className="flex items-center justify-between text-sm pt-2 border-t border-amber-200">
+                    <span className="text-amber-700">Discount</span>
+                    <span className="font-semibold text-green-600">
+                      -{formatPrice(pointsDiscount)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Gift Card Section */}
+          {giftCardsEnabled && (
+            <div className="border-t border-gray-200 pt-6 mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Gift className="w-4 h-4 text-purple-500" />
+                <span className="text-sm font-medium">Gift Card</span>
+              </div>
+
+              {appliedGiftCard ? (
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-purple-600" />
+                      <code className="font-mono font-medium text-purple-700">
+                        {appliedGiftCard.code}
+                      </code>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={removeGiftCard}
+                      className="p-1 text-gray-500 hover:text-gray-700"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-purple-700">Card Balance</span>
+                    <span className="font-semibold text-purple-800">
+                      {formatPrice(appliedGiftCard.balance)}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs text-gray-600">
+                      Amount to use
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max={Math.min(appliedGiftCard.balance, totalBeforeGiftCard)}
+                      step="0.01"
+                      value={giftCardAmountToUse}
+                      onChange={(e) => {
+                        const value = Math.min(
+                          Math.max(0, parseFloat(e.target.value) || 0),
+                          Math.min(appliedGiftCard.balance, totalBeforeGiftCard)
+                        );
+                        setGiftCardAmountToUse(value);
+                      }}
+                      className="w-full px-3 py-2 border border-purple-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+                    />
+                  </div>
+
+                  {giftCardDiscount > 0 && (
+                    <div className="flex items-center justify-between text-sm pt-2 border-t border-purple-200">
+                      <span className="text-purple-700">Discount</span>
+                      <span className="font-semibold text-green-600">
+                        -{formatPrice(giftCardDiscount)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={giftCardCodeInput}
+                    onChange={(e) => {
+                      setGiftCardCodeInput(e.target.value.toUpperCase());
+                      setGiftCardError(null);
+                    }}
+                    placeholder="Enter gift card code"
+                    className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={validateGiftCard}
+                    disabled={isValidatingGiftCard || !giftCardCodeInput.trim()}
+                  >
+                    {isValidatingGiftCard ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      "Apply"
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {giftCardError && (
+                <p className="text-xs text-red-500 mt-2">{giftCardError}</p>
+              )}
+            </div>
+          )}
+
           {/* Totals */}
           <div className="space-y-3 text-sm border-t border-gray-200 pt-6">
             <div className="flex justify-between">
@@ -782,6 +1061,15 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
               <div className="flex justify-between text-green-600">
                 <span>{getDiscountLabel()}</span>
                 <span>-{formatPrice(discountAmount)}</span>
+              </div>
+            )}
+            {pointsDiscount > 0 && (
+              <div className="flex justify-between text-amber-600">
+                <span className="flex items-center gap-1">
+                  <Coins className="w-3 h-3" />
+                  Points ({pointsToRedeem.toLocaleString()})
+                </span>
+                <span>-{formatPrice(pointsDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between">
@@ -803,6 +1091,15 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
               <p className="text-xs text-green-600">
                 Free shipping via coupon (saved {formatPrice(baseShipping)})
               </p>
+            )}
+            {giftCardDiscount > 0 && (
+              <div className="flex justify-between text-purple-600">
+                <span className="flex items-center gap-1">
+                  <Gift className="w-3 h-3" />
+                  Gift Card
+                </span>
+                <span>-{formatPrice(giftCardDiscount)}</span>
+              </div>
             )}
           </div>
 
