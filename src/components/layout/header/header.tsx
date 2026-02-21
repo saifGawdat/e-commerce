@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
 import { Search, Heart, ShoppingBag, Menu, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/ui-store";
@@ -113,9 +114,14 @@ export const Header: React.FC = () => {
             {/* Center - Logo */}
             <div className="flex-shrink-0">
               <Link href="/" className="block">
-                <h1 className="font-heading text-2xl lg:text-3xl tracking-wider">
-                  FEMLURA
-                </h1>
+                <Image
+                  src="/logo.png"
+                  alt="Femlura"
+                  width={140}
+                  height={136}
+                  className="h-12 lg:h-14 w-auto"
+                  priority
+                />
               </Link>
             </div>
 

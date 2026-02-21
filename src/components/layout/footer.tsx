@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import Image from "next/image";
 import { Instagram, Facebook, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFeatureSettings } from "@/providers/settings-provider";
@@ -112,7 +113,13 @@ export const Footer: React.FC = () => {
           {/* Brand Column */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1 mb-8 lg:mb-0">
             <Link href="/" className="inline-block mb-6">
-              <h2 className="font-heading text-2xl tracking-wider">FEMLURA</h2>
+              <Image
+                src="/logo.png"
+                alt="Femlura"
+                width={140}
+                height={136}
+                className="h-12 w-auto brightness-0 invert"
+              />
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
               {t("brand.tagline")}

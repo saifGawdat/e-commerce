@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
@@ -90,8 +91,15 @@ export default function AdminLayout({
       >
         {/* Logo */}
         <div className="h-16 flex-shrink-0 flex items-center justify-between px-6 border-b border-white/10">
-          <Link href="/admin" className="font-heading text-xl text-gold">
-            Femlura Admin
+          <Link href="/admin" className="flex items-center gap-2">
+            <Image
+              src="/logo.png"
+              alt="Femlura"
+              width={100}
+              height={97}
+              className="h-8 w-auto brightness-0 invert"
+            />
+            <span className="text-sm text-white/60">Admin</span>
           </Link>
           <button
             onClick={() => setSidebarOpen(false)}

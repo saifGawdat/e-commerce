@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import { X, Instagram, Facebook } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
@@ -84,9 +85,14 @@ export const MobileMenu: React.FC = () => {
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="font-heading text-2xl tracking-wider"
             >
-              FEMLURA
+              <Image
+                src="/logo.png"
+                alt="Femlura"
+                width={140}
+                height={136}
+                className="h-10 w-auto"
+              />
             </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
