@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { generateCouponCode, sanitizeCouponCode } from "@/lib/coupon-utils";
 
 // GET - List all coupons with stats
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const searchParams = request.nextUrl.searchParams;
     const active = searchParams.get("active");
     const recoveryOnly = searchParams.get("recoveryOnly");
@@ -72,6 +78,11 @@ export async function GET(request: NextRequest) {
 // POST - Create a new coupon
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
 
     const {

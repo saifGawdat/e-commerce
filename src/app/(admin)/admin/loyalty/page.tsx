@@ -15,7 +15,6 @@ import {
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -153,29 +152,31 @@ export default function LoyaltyPage() {
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <form onSubmit={handleSearch} className="flex-1">
+        <form onSubmit={handleSearch} className="flex-1 min-w-0">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
+            <input
               placeholder="Search by name or email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="w-full border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm text-black placeholder:text-gray-400 rounded-lg transition-colors focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
             />
           </div>
         </form>
 
-        <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Sort by" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="balance">Balance (High to Low)</SelectItem>
-            <SelectItem value="lifetimeEarned">Lifetime Earned</SelectItem>
-            <SelectItem value="lifetimeSpent">Lifetime Spent</SelectItem>
-            <SelectItem value="updatedAt">Recently Active</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="w-auto shrink-0">
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="balance">Balance (High to Low)</SelectItem>
+              <SelectItem value="lifetimeEarned">Lifetime Earned</SelectItem>
+              <SelectItem value="lifetimeSpent">Lifetime Spent</SelectItem>
+              <SelectItem value="updatedAt">Recently Active</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Users List */}

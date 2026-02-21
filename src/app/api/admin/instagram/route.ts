@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 // GET - Fetch all Instagram images
 export async function GET() {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const images = await prisma.instagramImage.findMany({
       orderBy: { order: "asc" },
     });
@@ -21,6 +27,11 @@ export async function GET() {
 // POST - Add new Instagram image
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { url } = await request.json();
 
     if (!url) {
@@ -57,6 +68,11 @@ export async function POST(request: NextRequest) {
 // PUT - Reorder images
 export async function PUT(request: NextRequest) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { images } = await request.json();
 
     if (!Array.isArray(images)) {
@@ -89,6 +105,11 @@ export async function PUT(request: NextRequest) {
 // DELETE - Delete an image
 export async function DELETE(request: NextRequest) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 

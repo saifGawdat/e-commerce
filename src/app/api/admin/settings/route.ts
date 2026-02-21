@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 export async function PUT(request: Request) {
   try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { id, ...data } = body;
 
@@ -140,7 +146,19 @@ export async function PUT(request: Request) {
       data: updateData,
     });
 
-    return NextResponse.json({ success: true, settings });
+    // Mask sensitive fields in response
+    const safeSettings = { ...settings } as Record<string, unknown>;
+    const sensitiveFields = ["paymobApiKey", "paymobHmacSecret", "resendApiKey"];
+    for (const field of sensitiveFields) {
+      if (safeSettings[field] && typeof safeSettings[field] === "string") {
+        const val = safeSettings[field] as string;
+        safeSettings[field] = val.length > 8
+          ? val.slice(0, 4) + "****" + val.slice(-4)
+          : "****";
+      }
+    }
+
+    return NextResponse.json({ success: true, settings: safeSettings });
   } catch (error) {
     console.error("Settings update error:", error);
     return NextResponse.json(
