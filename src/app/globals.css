@@ -356,6 +356,22 @@
 }
 
 
+/* WhatsApp Button Pulse */
+@keyframes wa-ping {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.2;
+  }
+}
+
+.animate-wa-ping {
+  animation: wa-ping 3s ease-in-out infinite;
+}
+
 /* RTL Support */
 [dir="rtl"] {
   font-family: var(--font-arabic), var(--font-body), sans-serif;
