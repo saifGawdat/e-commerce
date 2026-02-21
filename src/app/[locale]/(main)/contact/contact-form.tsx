@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Send } from "lucide-react";
@@ -17,27 +18,34 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
-const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email"),
-  phone: z.string().optional(),
-  subject: z.string().min(1, "Please select a subject"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
+const contactSchema = (t: (key: string) => string) =>
+  z.object({
+    name: z.string().min(2, t("validation.nameMin")),
+    email: z.string().email(t("validation.invalidEmail")),
+    phone: z.string().optional(),
+    subject: z.string().min(1, t("validation.selectSubject")),
+    message: z.string().min(10, t("validation.messageMin")),
+  });
 
-type ContactFormData = z.infer<typeof contactSchema>;
+type ContactFormData = z.infer<ReturnType<typeof contactSchema>>;
 
-const subjects = [
-  "General Inquiry",
-  "Order Status",
-  "Product Question",
-  "Custom Request",
-  "Returns & Exchanges",
-  "Other",
-];
+const subjectKeys = [
+  "generalInquiry",
+  "orderStatus",
+  "productQuestion",
+  "customRequest",
+  "returnsExchanges",
+  "other",
+] as const;
 
 export const ContactForm: React.FC = () => {
+  const t = useTranslations("contact");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  const subjects = subjectKeys.map((key) => ({
+    key,
+    label: t(`form.subjects.${key}`),
+  }));
 
   const {
     register,
@@ -47,7 +55,7 @@ export const ContactForm: React.FC = () => {
     watch,
     formState: { errors },
   } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(contactSchema(t)),
   });
 
   const subjectValue = watch("subject");
@@ -65,13 +73,13 @@ export const ContactForm: React.FC = () => {
       const result = await response.json();
 
       if (response.ok) {
-        toast.success(result.message || "Message sent successfully!");
+        toast.success(result.message || t("toast.success"));
         reset();
       } else {
-        toast.error(result.error || "Failed to send message");
+        toast.error(result.error || t("toast.error"));
       }
     } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("toast.genericError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -81,42 +89,42 @@ export const ContactForm: React.FC = () => {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="grid sm:grid-cols-2 gap-6">
         <BoxedInput
-          label="Name *"
-          placeholder="Your name"
+          label={t("form.name")}
+          placeholder={t("form.namePlaceholder")}
           error={errors.name?.message}
           {...register("name")}
         />
         <BoxedInput
-          label="Email *"
+          label={t("form.email")}
           type="email"
-          placeholder="your@email.com"
+          placeholder={t("form.emailPlaceholder")}
           error={errors.email?.message}
           {...register("email")}
         />
       </div>
 
       <BoxedInput
-        label="Phone"
+        label={t("form.phone")}
         type="tel"
-        placeholder="+20 xxx xxx xxxx"
+        placeholder={t("form.phonePlaceholder")}
         {...register("phone")}
       />
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Subject *
+          {t("form.subject")}
         </label>
         <Select
           value={subjectValue}
           onValueChange={(value) => setValue("subject", value)}
         >
           <SelectTrigger error={errors.subject?.message}>
-            <SelectValue placeholder="Select a subject" />
+            <SelectValue placeholder={t("form.subjectPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             {subjects.map((subject) => (
-              <SelectItem key={subject} value={subject}>
-                {subject}
+              <SelectItem key={subject.key} value={subject.label}>
+                {subject.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -127,15 +135,15 @@ export const ContactForm: React.FC = () => {
       </div>
 
       <Textarea
-        label="Message *"
-        placeholder="How can we help you?"
+        label={t("form.message")}
+        placeholder={t("form.messagePlaceholder")}
         error={errors.message?.message}
         {...register("message")}
       />
 
       <Button type="submit" isLoading={isSubmitting} size="lg">
         <Send className="w-4 h-4 mr-2" />
-        Send Message
+        {t("form.send")}
       </Button>
     </form>
   );

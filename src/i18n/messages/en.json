@@ -30,7 +30,14 @@
     "viewAllResults": "View all results",
     "noResults": "No results found for \"{query}\"",
     "toOpen": "to open",
-    "toClose": "to close"
+    "toClose": "to close",
+    "closeSearch": "Close search",
+    "popularSearchItems": {
+      "goldNecklace": "Gold necklace",
+      "diamondRing": "Diamond ring",
+      "pearlEarrings": "Pearl earrings",
+      "bracelet": "Bracelet"
+    }
   },
   "userMenu": {
     "user": "User",
@@ -167,7 +174,27 @@
       "clear": "Clear All",
       "apply": "Apply Filters",
       "showFilters": "Show Filters",
-      "hideFilters": "Hide Filters"
+      "hideFilters": "Hide Filters",
+      "allCategories": "All Categories",
+      "allMaterials": "All Materials",
+      "min": "Min",
+      "max": "Max",
+      "showing": "Showing {count} of {total} products",
+      "sortPlaceholder": "Sort by",
+      "materials": {
+        "gold": "Gold",
+        "silver": "Silver",
+        "diamond": "Diamond",
+        "pearl": "Pearl",
+        "platinum": "Platinum"
+      },
+      "filterTags": {
+        "category": "Category: {name}",
+        "min": "Min: E£{value}",
+        "max": "Max: E£{value}",
+        "material": "Material: {name}",
+        "inStock": "In Stock"
+      }
     },
     "products": "{count} products",
     "noProducts": "No products found",
@@ -217,7 +244,9 @@
     "previousImage": "Previous image",
     "nextImage": "Next image",
     "closeLightbox": "Close lightbox",
-    "viewImage": "View image {number}"
+    "viewImage": "View image {number}",
+    "outOfStockMessage": "This item is out of stock",
+    "quickView": "Quick view"
   },
   "checkout": {
     "title": "Checkout",
@@ -267,7 +296,132 @@
       "discount": "Discount"
     },
     "notes": "Order Notes (optional)",
-    "notesPlaceholder": "Any special instructions for your order"
+    "notesPlaceholder": "Any special instructions for your order",
+    "firstNameLabel": "First Name *",
+    "lastNameLabel": "Last Name *",
+    "emailLabel": "Email *",
+    "phoneLabel": "Phone *",
+    "addressLabel": "Address *",
+    "apartmentLabel": "Apartment, suite, etc. (optional)",
+    "cityLabel": "City *",
+    "governorateLabel": "Governorate *",
+    "postalCodeLabel": "Postal Code (optional)",
+    "placeholders": {
+      "firstName": "Your first name",
+      "lastName": "Your last name",
+      "email": "your@email.com",
+      "phone": "+20 xxx xxx xxxx",
+      "address": "Street address",
+      "apartment": "Apt, suite, unit, building, floor",
+      "city": "City",
+      "governorate": "Select governorate",
+      "postalCode": "Postal code",
+      "notes": "Any special instructions for your order..."
+    },
+    "paymentOptions": {
+      "whatsapp": "Order via WhatsApp",
+      "whatsappDesc": "Complete your order through WhatsApp. Our team will confirm your order and arrange payment.",
+      "paymob": "Pay Online",
+      "paymobDesc": "Secure payment via PayMob. Pay with card or mobile wallet.",
+      "cod": "Cash on Delivery",
+      "codDesc": "Pay cash when your order is delivered.",
+      "noMethods": "No payment methods available. Please contact us directly."
+    },
+    "submitWhatsapp": "Complete Order via WhatsApp",
+    "submitPaymob": "Proceed to Payment",
+    "submitCod": "Place Order — Cash on Delivery",
+    "selectPayment": "Select Payment Method",
+    "success": {
+      "title": "Order Placed Successfully!",
+      "codMessage": "Thank you for your order. You will pay in cash when your order is delivered. We'll contact you to confirm your order shortly.",
+      "whatsappMessage": "Thank you for your order. We've opened WhatsApp for you to confirm your order with our team. If the window didn't open, please contact us directly.",
+      "contactWhatsApp": "Contact via WhatsApp"
+    },
+    "emptyBag": "Your bag is empty",
+    "emptyBagDescription": "Add some items to your bag before checking out.",
+    "backToCart": "Back to Cart",
+    "free": "Free",
+    "freeShippingOver": "Free shipping on orders over E£{amount}",
+    "freeShippingCoupon": "Free shipping via coupon (saved {amount})",
+    "secureBadge": "Secure checkout & authentic products",
+    "sizeLabel": "Size: {size}",
+    "discountLabel": "Discount ({code})",
+    "freeShippingApplied": "Free Shipping Applied",
+    "pointsLabel": "Points ({count})",
+    "giftCardLabel": "Gift Card",
+    "toast": {
+      "selectPayment": "Please select a payment method",
+      "giftCardApplied": "Gift card applied!",
+      "couponApplied": "Coupon applied successfully!",
+      "error": "Something went wrong. Please try again.",
+      "giftCardError": "Failed to validate gift card",
+      "enterGiftCardCode": "Please enter a gift card code",
+      "couponError": "Please enter a coupon code",
+      "enterEmailFirst": "Please enter your email first",
+      "couponValidateError": "Failed to validate coupon"
+    },
+    "validation": {
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "invalidEmail": "Please enter a valid email",
+      "invalidPhone": "Please enter a valid phone number",
+      "addressRequired": "Please enter your address",
+      "cityRequired": "Please enter your city",
+      "governorateRequired": "Please select your governorate"
+    }
+  },
+  "contact": {
+    "hero": {
+      "tagline": "Get in Touch",
+      "title": "Contact Us",
+      "description": "We'd love to hear from you. Whether you have a question about our collection, need assistance with an order, or want to discuss a custom piece, we're here to help."
+    },
+    "getInTouch": "Get in Touch",
+    "sendMessage": "Send a Message",
+    "whatsappTitle": "WhatsApp",
+    "whatsappDesc": "Chat with us for quick assistance",
+    "emailTitle": "Email",
+    "emailDesc": "We'll respond within 24 hours",
+    "phoneTitle": "Phone",
+    "phoneDesc": "Call us during business hours",
+    "visitUs": "Visit Us",
+    "showroomDesc": "Our showroom location",
+    "businessHours": "Business Hours",
+    "satThurs": "Saturday - Thursday: 10:00 AM - 9:00 PM",
+    "friday": "Friday: 2:00 PM - 9:00 PM",
+    "followUs": "Follow Us",
+    "form": {
+      "name": "Name *",
+      "email": "Email *",
+      "phone": "Phone",
+      "subject": "Subject *",
+      "message": "Message *",
+      "namePlaceholder": "Your name",
+      "emailPlaceholder": "your@email.com",
+      "phonePlaceholder": "+20 xxx xxx xxxx",
+      "subjectPlaceholder": "Select a subject",
+      "messagePlaceholder": "How can we help you?",
+      "send": "Send Message",
+      "subjects": {
+        "generalInquiry": "General Inquiry",
+        "orderStatus": "Order Status",
+        "productQuestion": "Product Question",
+        "customRequest": "Custom Request",
+        "returnsExchanges": "Returns & Exchanges",
+        "other": "Other"
+      }
+    },
+    "toast": {
+      "success": "Message sent successfully!",
+      "error": "Failed to send message",
+      "genericError": "Something went wrong. Please try again."
+    },
+    "validation": {
+      "nameMin": "Name must be at least 2 characters",
+      "invalidEmail": "Please enter a valid email",
+      "selectSubject": "Please select a subject",
+      "messageMin": "Message must be at least 10 characters"
+    }
   },
   "account": {
     "title": "My Account",

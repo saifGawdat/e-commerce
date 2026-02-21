@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, ShoppingBag, Eye } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { cn, formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -38,6 +39,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onQuickView,
   flashSale,
 }) => {
+  const t = useTranslations("product");
   const [isHovered, setIsHovered] = React.useState(false);
   const addToCart = useCartStore((state) => state.addItem);
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } =
@@ -63,7 +65,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     e.stopPropagation();
 
     if (!product.inStock) {
-      toast.error("This item is out of stock");
+      toast.error(t("outOfStockMessage"));
       return;
     }
 
@@ -75,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       quantity: 1,
       slug: product.slug,
     });
-    toast.success("Added to bag");
+    toast.success(t("addedToBag"));
   };
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
@@ -84,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
     if (inWishlist) {
       removeFromWishlist(product.id);
-      toast.success("Removed from wishlist");
+      toast.success(t("removedFromWishlist"));
     } else {
       addToWishlist({
         productId: product.id,
@@ -93,7 +95,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         image: mainImage,
         slug: product.slug,
       });
-      toast.success("Added to wishlist");
+      toast.success(t("addedToWishlist"));
     }
   };
 
@@ -146,9 +148,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 discountValue={flashSale.discountValue}
               />
             )}
-            {product.isNew && !hasFlashSale && <Badge variant="new">New</Badge>}
-            {isOnSale && !hasFlashSale && <Badge variant="sale">Sale</Badge>}
-            {!product.inStock && <Badge variant="soldOut">Sold Out</Badge>}
+            {product.isNew && !hasFlashSale && <Badge variant="new">{t("new")}</Badge>}
+            {isOnSale && !hasFlashSale && <Badge variant="sale">{t("sale")}</Badge>}
+            {!product.inStock && <Badge variant="soldOut">{t("soldOut")}</Badge>}
           </div>
 
           {/* Action Buttons */}
@@ -166,7 +168,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   ? "text-red-500"
                   : "text-gray-600 hover:text-red-500"
               )}
-              aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
+              aria-label={inWishlist ? t("removeFromWishlist") : t("addToWishlist")}
             >
               <Heart
                 className={cn("w-4 h-4", inWishlist && "fill-current")}
@@ -176,7 +178,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <button
                 onClick={handleQuickView}
                 className="w-9 h-9 bg-white flex items-center justify-center shadow-md text-gray-600 hover:text-black transition-colors"
-                aria-label="Quick view"
+                aria-label={t("quickView")}
               >
                 <Eye className="w-4 h-4" />
               </button>
@@ -201,7 +203,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               )}
             >
               <ShoppingBag className="w-4 h-4" />
-              {product.inStock ? "Add to Bag" : "Sold Out"}
+              {product.inStock ? t("addToBag") : t("soldOut")}
             </button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { ContactForm } from "./contact-form";
 import { Mail, Phone, MapPin, MessageCircle, Clock, Instagram, Facebook } from "lucide-react";
 import { getPageSeo } from "@/lib/get-page-seo";
@@ -31,20 +32,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const t = await getTranslations("contact");
+
   return (
     <div className="pt-24">
       {/* Hero */}
       <section className="bg-champagne-light py-16 md:py-24 text-center">
         <div className="container-luxury">
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
-            Get in Touch
+            {t("hero.tagline")}
           </p>
-          <h1 className="font-heading text-h1 mb-4">Contact Us</h1>
+          <h1 className="font-heading text-h1 mb-4">{t("hero.title")}</h1>
           <p className="text-gray-600 max-w-xl mx-auto">
-            We'd love to hear from you. Whether you have a question about our
-            collection, need assistance with an order, or want to discuss a custom
-            piece, we're here to help.
+            {t("hero.description")}
           </p>
         </div>
       </section>
@@ -55,7 +56,7 @@ export default function ContactPage() {
           <div className="grid lg:grid-cols-2 gap-16">
             {/* Contact Info */}
             <div>
-              <h2 className="font-heading text-h3 mb-8">Get in Touch</h2>
+              <h2 className="font-heading text-h3 mb-8">{t("getInTouch")}</h2>
 
               <div className="space-y-8">
                 {/* WhatsApp */}
@@ -69,9 +70,9 @@ export default function ContactPage() {
                     <MessageCircle className="w-5 h-5 text-gold group-hover:text-black transition-colors" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">WhatsApp</h3>
+                    <h3 className="font-medium mb-1">{t("whatsappTitle")}</h3>
                     <p className="text-gray-600 text-sm">
-                      Chat with us for quick assistance
+                      {t("whatsappDesc")}
                     </p>
                     <p className="text-gold group-hover:underline">
                       +20 123 456 7890
@@ -88,9 +89,9 @@ export default function ContactPage() {
                     <Mail className="w-5 h-5 text-gold group-hover:text-black transition-colors" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Email</h3>
+                    <h3 className="font-medium mb-1">{t("emailTitle")}</h3>
                     <p className="text-gray-600 text-sm">
-                      We'll respond within 24 hours
+                      {t("emailDesc")}
                     </p>
                     <p className="text-gold group-hover:underline">
                       hello@femlura.com
@@ -104,9 +105,9 @@ export default function ContactPage() {
                     <Phone className="w-5 h-5 text-gold group-hover:text-black transition-colors" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Phone</h3>
+                    <h3 className="font-medium mb-1">{t("phoneTitle")}</h3>
                     <p className="text-gray-600 text-sm">
-                      Call us during business hours
+                      {t("phoneDesc")}
                     </p>
                     <p className="text-gold group-hover:underline">
                       +20 123 456 7890
@@ -120,8 +121,8 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5 text-gold" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Visit Us</h3>
-                    <p className="text-gray-600 text-sm">Our showroom location</p>
+                    <h3 className="font-medium mb-1">{t("visitUs")}</h3>
+                    <p className="text-gray-600 text-sm">{t("showroomDesc")}</p>
                     <p className="text-gray-800">
                       123 Luxury Avenue
                       <br />
@@ -136,10 +137,10 @@ export default function ContactPage() {
                     <Clock className="w-5 h-5 text-gold" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Business Hours</h3>
+                    <h3 className="font-medium mb-1">{t("businessHours")}</h3>
                     <div className="text-gray-600 text-sm space-y-1">
-                      <p>Saturday - Thursday: 10:00 AM - 9:00 PM</p>
-                      <p>Friday: 2:00 PM - 9:00 PM</p>
+                      <p>{t("satThurs")}</p>
+                      <p>{t("friday")}</p>
                     </div>
                   </div>
                 </div>
@@ -147,7 +148,7 @@ export default function ContactPage() {
 
               {/* Social Links */}
               <div className="mt-10 pt-8 border-t border-gray-100">
-                <h3 className="font-medium mb-4">Follow Us</h3>
+                <h3 className="font-medium mb-4">{t("followUs")}</h3>
                 <div className="flex items-center gap-3">
                   <a
                     href="https://instagram.com/femlura"
@@ -173,7 +174,7 @@ export default function ContactPage() {
 
             {/* Contact Form */}
             <div>
-              <h2 className="font-heading text-h3 mb-8">Send a Message</h2>
+              <h2 className="font-heading text-h3 mb-8">{t("sendMessage")}</h2>
               <ContactForm />
             </div>
           </div>

@@ -30,7 +30,14 @@
     "viewAllResults": "عرض جميع النتائج",
     "noResults": "لم يتم العثور على نتائج لـ \"{query}\"",
     "toOpen": "للفتح",
-    "toClose": "للإغلاق"
+    "toClose": "للإغلاق",
+    "closeSearch": "إغلاق البحث",
+    "popularSearchItems": {
+      "goldNecklace": "قلادة ذهب",
+      "diamondRing": "خاتم ألماس",
+      "pearlEarrings": "أقراط لؤلؤ",
+      "bracelet": "سوار"
+    }
   },
   "userMenu": {
     "user": "المستخدم",
@@ -167,7 +174,27 @@
       "clear": "مسح الكل",
       "apply": "تطبيق الفلاتر",
       "showFilters": "عرض الفلاتر",
-      "hideFilters": "إخفاء الفلاتر"
+      "hideFilters": "إخفاء الفلاتر",
+      "allCategories": "جميع الفئات",
+      "allMaterials": "جميع المواد",
+      "min": "الحد الأدنى",
+      "max": "الحد الأقصى",
+      "showing": "عرض {count} من {total} منتج",
+      "sortPlaceholder": "ترتيب حسب",
+      "materials": {
+        "gold": "ذهب",
+        "silver": "فضة",
+        "diamond": "ألماس",
+        "pearl": "لؤلؤ",
+        "platinum": "بلاتين"
+      },
+      "filterTags": {
+        "category": "الفئة: {name}",
+        "min": "الحد الأدنى: {value} ج.م",
+        "max": "الحد الأقصى: {value} ج.م",
+        "material": "المادة: {name}",
+        "inStock": "متوفر"
+      }
     },
     "products": "{count} منتج",
     "noProducts": "لم يتم العثور على منتجات",
@@ -217,7 +244,9 @@
     "previousImage": "الصورة السابقة",
     "nextImage": "الصورة التالية",
     "closeLightbox": "إغلاق العرض",
-    "viewImage": "عرض الصورة {number}"
+    "viewImage": "عرض الصورة {number}",
+    "outOfStockMessage": "هذا المنتج غير متوفر حالياً",
+    "quickView": "عرض سريع"
   },
   "checkout": {
     "title": "الدفع",
@@ -267,7 +296,132 @@
       "discount": "الخصم"
     },
     "notes": "ملاحظات الطلب (اختياري)",
-    "notesPlaceholder": "أي تعليمات خاصة لطلبك"
+    "notesPlaceholder": "أي تعليمات خاصة لطلبك",
+    "firstNameLabel": "الاسم الأول *",
+    "lastNameLabel": "اسم العائلة *",
+    "emailLabel": "البريد الإلكتروني *",
+    "phoneLabel": "رقم الهاتف *",
+    "addressLabel": "العنوان *",
+    "apartmentLabel": "شقة، جناح، إلخ (اختياري)",
+    "cityLabel": "المدينة *",
+    "governorateLabel": "المحافظة *",
+    "postalCodeLabel": "الرمز البريدي (اختياري)",
+    "placeholders": {
+      "firstName": "اسمك الأول",
+      "lastName": "اسم عائلتك",
+      "email": "بريدك@الإلكتروني.com",
+      "phone": "+20 xxx xxx xxxx",
+      "address": "عنوان الشارع",
+      "apartment": "شقة، جناح، وحدة، مبنى، طابق",
+      "city": "المدينة",
+      "governorate": "اختر المحافظة",
+      "postalCode": "الرمز البريدي",
+      "notes": "أي تعليمات خاصة لطلبك..."
+    },
+    "paymentOptions": {
+      "whatsapp": "الطلب عبر واتساب",
+      "whatsappDesc": "أكمل طلبك عبر واتساب. سيقوم فريقنا بتأكيد طلبك وترتيب الدفع.",
+      "paymob": "الدفع الإلكتروني",
+      "paymobDesc": "دفع آمن عبر PayMob. ادفع بالبطاقة أو المحفظة الإلكترونية.",
+      "cod": "الدفع عند الاستلام",
+      "codDesc": "ادفع نقداً عند استلام طلبك.",
+      "noMethods": "لا تتوفر طرق دفع. يرجى التواصل معنا مباشرة."
+    },
+    "submitWhatsapp": "إتمام الطلب عبر واتساب",
+    "submitPaymob": "المتابعة للدفع",
+    "submitCod": "تأكيد الطلب — الدفع عند الاستلام",
+    "selectPayment": "اختر طريقة الدفع",
+    "success": {
+      "title": "تم تقديم الطلب بنجاح!",
+      "codMessage": "شكراً لطلبك. ستدفع نقداً عند استلام طلبك. سنتواصل معك لتأكيد طلبك قريباً.",
+      "whatsappMessage": "شكراً لطلبك. تم فتح واتساب لتأكيد طلبك مع فريقنا. إذا لم تُفتح النافذة، يرجى التواصل معنا مباشرة.",
+      "contactWhatsApp": "التواصل عبر واتساب"
+    },
+    "emptyBag": "حقيبتك فارغة",
+    "emptyBagDescription": "أضف بعض المنتجات إلى حقيبتك قبل إتمام الشراء.",
+    "backToCart": "العودة إلى السلة",
+    "free": "مجاني",
+    "freeShippingOver": "شحن مجاني للطلبات فوق {amount} ج.م",
+    "freeShippingCoupon": "شحن مجاني عبر الكوبون (وفرت {amount})",
+    "secureBadge": "دفع آمن ومنتجات أصلية",
+    "sizeLabel": "المقاس: {size}",
+    "discountLabel": "الخصم ({code})",
+    "freeShippingApplied": "تم تطبيق الشحن المجاني",
+    "pointsLabel": "النقاط ({count})",
+    "giftCardLabel": "بطاقة الهدية",
+    "toast": {
+      "selectPayment": "يرجى اختيار طريقة الدفع",
+      "giftCardApplied": "تم تطبيق بطاقة الهدية!",
+      "couponApplied": "تم تطبيق الكوبون بنجاح!",
+      "error": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "giftCardError": "فشل التحقق من بطاقة الهدية",
+      "enterGiftCardCode": "يرجى إدخال كود بطاقة الهدية",
+      "couponError": "يرجى إدخال كود الخصم",
+      "enterEmailFirst": "يرجى إدخال بريدك الإلكتروني أولاً",
+      "couponValidateError": "فشل التحقق من الكوبون"
+    },
+    "validation": {
+      "firstNameRequired": "الاسم الأول مطلوب",
+      "lastNameRequired": "اسم العائلة مطلوب",
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
+      "invalidPhone": "يرجى إدخال رقم هاتف صحيح",
+      "addressRequired": "يرجى إدخال عنوانك",
+      "cityRequired": "يرجى إدخال مدينتك",
+      "governorateRequired": "يرجى اختيار المحافظة"
+    }
+  },
+  "contact": {
+    "hero": {
+      "tagline": "تواصل معنا",
+      "title": "اتصل بنا",
+      "description": "يسعدنا سماع رأيك. سواء كان لديك سؤال حول مجموعتنا، أو تحتاج مساعدة في طلب، أو ترغب في مناقشة قطعة مخصصة، نحن هنا للمساعدة."
+    },
+    "getInTouch": "تواصل معنا",
+    "sendMessage": "أرسل رسالة",
+    "whatsappTitle": "واتساب",
+    "whatsappDesc": "تحدث معنا للحصول على مساعدة سريعة",
+    "emailTitle": "البريد الإلكتروني",
+    "emailDesc": "سنرد خلال 24 ساعة",
+    "phoneTitle": "الهاتف",
+    "phoneDesc": "اتصل بنا خلال ساعات العمل",
+    "visitUs": "زورونا",
+    "showroomDesc": "موقع صالة العرض",
+    "businessHours": "ساعات العمل",
+    "satThurs": "السبت - الخميس: 10:00 صباحاً - 9:00 مساءً",
+    "friday": "الجمعة: 2:00 مساءً - 9:00 مساءً",
+    "followUs": "تابعونا",
+    "form": {
+      "name": "الاسم *",
+      "email": "البريد الإلكتروني *",
+      "phone": "الهاتف",
+      "subject": "الموضوع *",
+      "message": "الرسالة *",
+      "namePlaceholder": "اسمك",
+      "emailPlaceholder": "بريدك@الإلكتروني.com",
+      "phonePlaceholder": "+20 xxx xxx xxxx",
+      "subjectPlaceholder": "اختر موضوعاً",
+      "messagePlaceholder": "كيف يمكننا مساعدتك؟",
+      "send": "إرسال الرسالة",
+      "subjects": {
+        "generalInquiry": "استفسار عام",
+        "orderStatus": "حالة الطلب",
+        "productQuestion": "سؤال عن منتج",
+        "customRequest": "طلب مخصص",
+        "returnsExchanges": "الإرجاع والاستبدال",
+        "other": "أخرى"
+      }
+    },
+    "toast": {
+      "success": "تم إرسال الرسالة بنجاح!",
+      "error": "فشل إرسال الرسالة",
+      "genericError": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "validation": {
+      "nameMin": "يجب أن يكون الاسم حرفين على الأقل",
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
+      "selectSubject": "يرجى اختيار موضوع",
+      "messageMin": "يجب أن تكون الرسالة 10 أحرف على الأقل"
+    }
   },
   "account": {
     "title": "حسابي",

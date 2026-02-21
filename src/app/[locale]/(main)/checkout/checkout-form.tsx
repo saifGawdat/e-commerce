@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -39,20 +40,21 @@ import {
 import { toast } from "sonner";
 import type { DiscountType } from "@prisma/client";
 
-const checkoutSchema = z.object({
-  firstName: z.string().min(2, "First name is required"),
-  lastName: z.string().min(2, "Last name is required"),
-  email: z.string().email("Please enter a valid email"),
-  phone: z.string().min(10, "Please enter a valid phone number"),
-  address: z.string().min(5, "Please enter your address"),
-  apartment: z.string().optional(),
-  city: z.string().min(2, "Please enter your city"),
-  governorate: z.string().min(2, "Please select your governorate"),
-  postalCode: z.string().optional(),
-  notes: z.string().optional(),
-});
+const checkoutSchema = (t: (key: string) => string) =>
+  z.object({
+    firstName: z.string().min(2, t("validation.firstNameRequired")),
+    lastName: z.string().min(2, t("validation.lastNameRequired")),
+    email: z.string().email(t("validation.invalidEmail")),
+    phone: z.string().min(10, t("validation.invalidPhone")),
+    address: z.string().min(5, t("validation.addressRequired")),
+    apartment: z.string().optional(),
+    city: z.string().min(2, t("validation.cityRequired")),
+    governorate: z.string().min(2, t("validation.governorateRequired")),
+    postalCode: z.string().optional(),
+    notes: z.string().optional(),
+  });
 
-type CheckoutFormData = z.infer<typeof checkoutSchema>;
+type CheckoutFormData = z.infer<ReturnType<typeof checkoutSchema>>;
 
 const governorates = [
   "Cairo",
@@ -141,6 +143,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   loyaltyEnabled = false,
   giftCardsEnabled = false,
 }) => {
+  const t = useTranslations("checkout");
   const router = useRouter();
   const { items, getTotal, clearCart } = useCartStore();
   const [paymentMethod, setPaymentMethod] = React.useState<
@@ -223,7 +226,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   // Validate gift card
   const validateGiftCard = async () => {
     if (!giftCardCodeInput.trim()) {
-      setGiftCardError("Please enter a gift card code");
+      setGiftCardError(t("toast.enterGiftCardCode"));
       return;
     }
 
@@ -250,9 +253,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       });
       setGiftCardAmountToUse(Math.min(result.balance, totalBeforeGiftCard));
       setGiftCardError(null);
-      toast.success("Gift card applied!");
+      toast.success(t("toast.giftCardApplied"));
     } catch {
-      setGiftCardError("Failed to validate gift card");
+      setGiftCardError(t("toast.giftCardError"));
     } finally {
       setIsValidatingGiftCard(false);
     }
@@ -309,7 +312,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     watch,
     formState: { errors },
   } = useForm<CheckoutFormData>({
-    resolver: zodResolver(checkoutSchema),
+    resolver: zodResolver(checkoutSchema(t)),
     defaultValues: getDefaultValues(),
   });
 
@@ -363,12 +366,12 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
   const validateAndApplyCoupon = async () => {
     if (!couponCode.trim()) {
-      setCouponError("Please enter a coupon code");
+      setCouponError(t("toast.couponError"));
       return;
     }
 
     if (!emailValue) {
-      setCouponError("Please enter your email first");
+      setCouponError(t("toast.enterEmailFirst"));
       return;
     }
 
@@ -408,9 +411,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
         discountType: result.discountType,
       });
       setCouponError(null);
-      toast.success("Coupon applied successfully!");
+      toast.success(t("toast.couponApplied"));
     } catch {
-      setCouponError("Failed to validate coupon");
+      setCouponError(t("toast.couponValidateError"));
     } finally {
       setIsValidatingCoupon(false);
     }
@@ -428,13 +431,13 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     if (!appliedCoupon) return "";
     switch (appliedCoupon.discountType) {
       case "PERCENTAGE":
-        return `Discount (${appliedCoupon.code})`;
+        return t("discountLabel", { code: appliedCoupon.code });
       case "FIXED_AMOUNT":
-        return `Discount (${appliedCoupon.code})`;
+        return t("discountLabel", { code: appliedCoupon.code });
       case "FREE_SHIPPING":
-        return "Free Shipping Applied";
+        return t("freeShippingApplied");
       default:
-        return "Discount";
+        return t("coupon.discount");
     }
   };
 
@@ -480,7 +483,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
   const onSubmit = async (data: CheckoutFormData) => {
     if (!paymentMethod) {
-      toast.error("Please select a payment method");
+      toast.error(t("toast.selectPayment"));
       return;
     }
 
@@ -572,7 +575,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         setOrderComplete(true);
       }
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("toast.error"));
     } finally {
       setIsProcessing(false);
     }
@@ -585,12 +588,12 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-6">
           <ShoppingBag className="w-8 h-8 text-gray-400" />
         </div>
-        <h2 className="font-heading text-2xl mb-2">Your bag is empty</h2>
+        <h2 className="font-heading text-2xl mb-2">{t("emptyBag")}</h2>
         <p className="text-gray-500 mb-8">
-          Add some items to your bag before checking out.
+          {t("emptyBagDescription")}
         </p>
         <Button asChild>
-          <Link href="/shop">Continue Shopping</Link>
+          <Link href="/shop">{t("backToCart")}</Link>
         </Button>
       </div>
     );
@@ -607,11 +610,11 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
           <Check className="w-10 h-10 text-green-600" />
         </div>
-        <h2 className="font-heading text-2xl mb-4">Order Placed Successfully!</h2>
+        <h2 className="font-heading text-2xl mb-4">{t("success.title")}</h2>
         <p className="text-gray-600 mb-8">
           {completedPaymentMethod === "cod"
-            ? "Thank you for your order. You will pay in cash when your order is delivered. We'll contact you to confirm your order shortly."
-            : "Thank you for your order. We've opened WhatsApp for you to confirm your order with our team. If the window didn't open, please contact us directly."}
+            ? t("success.codMessage")
+            : t("success.whatsappMessage")}
         </p>
         <div className="space-y-3">
           {completedPaymentMethod === "whatsapp" && (
@@ -622,12 +625,12 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                 rel="noopener noreferrer"
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Contact via WhatsApp
+                {t("success.contactWhatsApp")}
               </a>
             </Button>
           )}
           <Button variant="outline" asChild fullWidth>
-            <Link href="/shop">Continue Shopping</Link>
+            <Link href="/shop">{t("backToCart")}</Link>
           </Button>
         </div>
       </motion.div>
@@ -643,39 +646,39 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
           className="inline-flex items-center text-sm text-gray-600 hover:text-black transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Cart
+          {t("backToCart")}
         </Link>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
           {/* Contact Information */}
           <section>
-            <h2 className="font-heading text-xl mb-6">Contact Information</h2>
+            <h2 className="font-heading text-xl mb-6">{t("contactInfo")}</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <BoxedInput
-                label="First Name *"
-                placeholder="Your first name"
+                label={t("firstNameLabel")}
+                placeholder={t("placeholders.firstName")}
                 error={errors.firstName?.message}
                 {...register("firstName")}
               />
               <BoxedInput
-                label="Last Name *"
-                placeholder="Your last name"
+                label={t("lastNameLabel")}
+                placeholder={t("placeholders.lastName")}
                 error={errors.lastName?.message}
                 {...register("lastName")}
               />
             </div>
             <div className="grid sm:grid-cols-2 gap-4 mt-4">
               <BoxedInput
-                label="Email *"
+                label={t("emailLabel")}
                 type="email"
-                placeholder="your@email.com"
+                placeholder={t("placeholders.email")}
                 error={errors.email?.message}
                 {...register("email")}
               />
               <BoxedInput
-                label="Phone *"
+                label={t("phoneLabel")}
                 type="tel"
-                placeholder="+20 xxx xxx xxxx"
+                placeholder={t("placeholders.phone")}
                 error={errors.phone?.message}
                 {...register("phone")}
               />
@@ -684,36 +687,36 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
           {/* Shipping Address */}
           <section>
-            <h2 className="font-heading text-xl mb-6">Shipping Address</h2>
+            <h2 className="font-heading text-xl mb-6">{t("shippingAddress")}</h2>
             <div className="space-y-4">
               <BoxedInput
-                label="Address *"
-                placeholder="Street address"
+                label={t("addressLabel")}
+                placeholder={t("placeholders.address")}
                 error={errors.address?.message}
                 {...register("address")}
               />
               <BoxedInput
-                label="Apartment, suite, etc. (optional)"
-                placeholder="Apt, suite, unit, building, floor"
+                label={t("apartmentLabel")}
+                placeholder={t("placeholders.apartment")}
                 {...register("apartment")}
               />
               <div className="grid sm:grid-cols-2 gap-4">
                 <BoxedInput
-                  label="City *"
-                  placeholder="City"
+                  label={t("cityLabel")}
+                  placeholder={t("placeholders.city")}
                   error={errors.city?.message}
                   {...register("city")}
                 />
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Governorate *
+                    {t("governorateLabel")}
                   </label>
                   <Select
                     value={governorateValue}
                     onValueChange={(value) => setValue("governorate", value)}
                   >
                     <SelectTrigger error={errors.governorate?.message}>
-                      <SelectValue placeholder="Select governorate" />
+                      <SelectValue placeholder={t("placeholders.governorate")} />
                     </SelectTrigger>
                     <SelectContent>
                       {governorates.map((gov) => (
@@ -731,8 +734,8 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                 </div>
               </div>
               <BoxedInput
-                label="Postal Code (optional)"
-                placeholder="Postal code"
+                label={t("postalCodeLabel")}
+                placeholder={t("placeholders.postalCode")}
                 {...register("postalCode")}
               />
             </div>
@@ -741,15 +744,15 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
           {/* Order Notes */}
           <section>
             <Textarea
-              label="Order Notes (optional)"
-              placeholder="Any special instructions for your order..."
+              label={t("notes")}
+              placeholder={t("placeholders.notes")}
               {...register("notes")}
             />
           </section>
 
           {/* Payment Method */}
           <section>
-            <h2 className="font-heading text-xl mb-6">Payment Method</h2>
+            <h2 className="font-heading text-xl mb-6">{t("paymentMethod")}</h2>
             <div className="space-y-3">
               {whatsappEnabled && (
                 <label
@@ -770,11 +773,10 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <MessageCircle className="w-5 h-5 text-green-600" />
-                      <span className="font-medium">Order via WhatsApp</span>
+                      <span className="font-medium">{t("paymentOptions.whatsapp")}</span>
                     </div>
                     <p className="text-sm text-gray-600">
-                      Complete your order through WhatsApp. Our team will
-                      confirm your order and arrange payment.
+                      {t("paymentOptions.whatsappDesc")}
                     </p>
                   </div>
                 </label>
@@ -799,10 +801,10 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <CreditCard className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium">Pay Online</span>
+                      <span className="font-medium">{t("paymentOptions.paymob")}</span>
                     </div>
                     <p className="text-sm text-gray-600">
-                      Secure payment via PayMob. Pay with card or mobile wallet.
+                      {t("paymentOptions.paymobDesc")}
                     </p>
                   </div>
                 </label>
@@ -827,10 +829,10 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <Banknote className="w-5 h-5 text-amber-600" />
-                      <span className="font-medium">Cash on Delivery</span>
+                      <span className="font-medium">{t("paymentOptions.cod")}</span>
                     </div>
                     <p className="text-sm text-gray-600">
-                      Pay cash when your order is delivered.
+                      {t("paymentOptions.codDesc")}
                     </p>
                   </div>
                 </label>
@@ -838,7 +840,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
               {!whatsappEnabled && !paymobEnabled && !codEnabled && (
                 <p className="text-gray-500 italic">
-                  No payment methods available. Please contact us directly.
+                  {t("paymentOptions.noMethods")}
                 </p>
               )}
             </div>
@@ -855,22 +857,22 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             {paymentMethod === "whatsapp" && (
               <>
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Complete Order via WhatsApp
+                {t("submitWhatsapp")}
               </>
             )}
             {paymentMethod === "paymob" && (
               <>
                 <CreditCard className="w-4 h-4 mr-2" />
-                Proceed to Payment
+                {t("submitPaymob")}
               </>
             )}
             {paymentMethod === "cod" && (
               <>
                 <Banknote className="w-4 h-4 mr-2" />
-                Place Order — Cash on Delivery
+                {t("submitCod")}
               </>
             )}
-            {!paymentMethod && "Select Payment Method"}
+            {!paymentMethod && t("selectPayment")}
           </Button>
         </form>
       </div>
@@ -878,7 +880,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
       {/* Order Summary */}
       <div className="lg:col-span-2">
         <div className="bg-gray-50 p-6 lg:p-8 sticky top-32">
-          <h2 className="font-heading text-xl mb-6">Order Summary</h2>
+          <h2 className="font-heading text-xl mb-6">{t("orderSummary")}</h2>
 
           {/* Items */}
           <div className="space-y-4 mb-6">
@@ -912,7 +914,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
           <div className="border-t border-gray-200 pt-6 mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Tag className="w-4 h-4 text-gray-500" />
-              <span className="text-sm font-medium">Coupon Code</span>
+              <span className="text-sm font-medium">{t("coupon.title")}</span>
             </div>
 
             {appliedCoupon ? (
@@ -926,7 +928,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                   </div>
                   <p className="text-xs text-green-600 mt-1">
                     {appliedCoupon.freeShipping
-                      ? "Free shipping applied"
+                      ? t("freeShippingApplied")
                       : `${formatPrice(appliedCoupon.discount)} off`}
                   </p>
                 </div>
@@ -947,7 +949,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                     setCouponCode(e.target.value.toUpperCase());
                     setCouponError(null);
                   }}
-                  placeholder="Enter code"
+                  placeholder={t("coupon.placeholder")}
                   className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gold/50"
                 />
                 <Button
@@ -960,7 +962,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                   {isValidatingCoupon ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    "Apply"
+                    t("coupon.apply")
                   )}
                 </Button>
               </div>
@@ -976,12 +978,12 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             <div className="border-t border-gray-200 pt-6 mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Award className="w-4 h-4 text-amber-500" />
-                <span className="text-sm font-medium">Loyalty Points</span>
+                <span className="text-sm font-medium">{t("loyalty.title")}</span>
               </div>
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-amber-700">Available Points</span>
+                  <span className="text-amber-700">{t("loyalty.available")}</span>
                   <span className="font-semibold text-amber-800">
                     {loyaltyData.balance.toLocaleString()}
                   </span>
@@ -989,7 +991,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
                 <div className="space-y-2">
                   <label className="text-xs text-gray-600">
-                    Points to redeem (max {maxRedeemablePoints.toLocaleString()})
+                    {t("loyalty.toRedeem", { max: maxRedeemablePoints.toLocaleString() })}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1014,14 +1016,14 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                       onClick={() => setPointsToRedeem(maxRedeemablePoints)}
                       className="text-amber-700 border-amber-300 hover:bg-amber-50"
                     >
-                      Max
+                      {t("loyalty.max")}
                     </Button>
                   </div>
                 </div>
 
                 {pointsToRedeem > 0 && (
                   <div className="flex items-center justify-between text-sm pt-2 border-t border-amber-200">
-                    <span className="text-amber-700">Discount</span>
+                    <span className="text-amber-700">{t("loyalty.discount")}</span>
                     <span className="font-semibold text-green-600">
                       -{formatPrice(pointsDiscount)}
                     </span>
@@ -1036,7 +1038,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             <div className="border-t border-gray-200 pt-6 mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Gift className="w-4 h-4 text-purple-500" />
-                <span className="text-sm font-medium">Gift Card</span>
+                <span className="text-sm font-medium">{t("giftCard.title")}</span>
               </div>
 
               {appliedGiftCard ? (
@@ -1058,7 +1060,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-purple-700">Card Balance</span>
+                    <span className="text-purple-700">{t("giftCard.cardBalance")}</span>
                     <span className="font-semibold text-purple-800">
                       {formatPrice(appliedGiftCard.balance)}
                     </span>
@@ -1066,7 +1068,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
                   <div className="space-y-2">
                     <label className="text-xs text-gray-600">
-                      Amount to use
+                      {t("giftCard.amountToUse")}
                     </label>
                     <input
                       type="number"
@@ -1087,7 +1089,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
                   {giftCardDiscount > 0 && (
                     <div className="flex items-center justify-between text-sm pt-2 border-t border-purple-200">
-                      <span className="text-purple-700">Discount</span>
+                      <span className="text-purple-700">{t("giftCard.discount")}</span>
                       <span className="font-semibold text-green-600">
                         -{formatPrice(giftCardDiscount)}
                       </span>
@@ -1103,7 +1105,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                       setGiftCardCodeInput(e.target.value.toUpperCase());
                       setGiftCardError(null);
                     }}
-                    placeholder="Enter gift card code"
+                    placeholder={t("giftCard.placeholder")}
                     className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-purple-500/50"
                   />
                   <Button
@@ -1116,7 +1118,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                     {isValidatingGiftCard ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      "Apply"
+                      t("giftCard.apply")
                     )}
                   </Button>
                 </div>
@@ -1131,7 +1133,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
           {/* Totals */}
           <div className="space-y-3 text-sm border-t border-gray-200 pt-6">
             <div className="flex justify-between">
-              <span className="text-gray-600">Subtotal</span>
+              <span className="text-gray-600">{t("subtotal")}</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
             {appliedCoupon && discountAmount > 0 && (
@@ -1144,16 +1146,16 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
               <div className="flex justify-between text-amber-600">
                 <span className="flex items-center gap-1">
                   <Coins className="w-3 h-3" />
-                  Points ({pointsToRedeem.toLocaleString()})
+                  {t("pointsLabel", { count: pointsToRedeem.toLocaleString() })}
                 </span>
                 <span>-{formatPrice(pointsDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-gray-600">Shipping</span>
+              <span className="text-gray-600">{t("shipping")}</span>
               <span>
                 {shippingFee === 0 ? (
-                  <span className="text-green-600">Free</span>
+                  <span className="text-green-600">{t("free")}</span>
                 ) : (
                   formatPrice(shippingFee)
                 )}
@@ -1161,19 +1163,19 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
             </div>
             {shippingFee > 0 && !appliedCoupon?.freeShipping && (
               <p className="text-xs text-gray-500">
-                Free shipping on orders over E£{freeShippingThreshold.toLocaleString()}
+                {t("freeShippingOver", { amount: freeShippingThreshold.toLocaleString() })}
               </p>
             )}
             {appliedCoupon?.freeShipping && baseShipping > 0 && (
               <p className="text-xs text-green-600">
-                Free shipping via coupon (saved {formatPrice(baseShipping)})
+                {t("freeShippingCoupon", { amount: formatPrice(baseShipping) })}
               </p>
             )}
             {giftCardDiscount > 0 && (
               <div className="flex justify-between text-purple-600">
                 <span className="flex items-center gap-1">
                   <Gift className="w-3 h-3" />
-                  Gift Card
+                  {t("giftCardLabel")}
                 </span>
                 <span>-{formatPrice(giftCardDiscount)}</span>
               </div>
@@ -1182,7 +1184,7 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
 
           <div className="border-t border-gray-200 mt-4 pt-4">
             <div className="flex justify-between text-lg font-medium">
-              <span>Total</span>
+              <span>{t("total")}</span>
               <span>{formatPrice(total)}</span>
             </div>
           </div>
@@ -1191,11 +1193,11 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
           <div className="mt-8 pt-6 border-t border-gray-200 space-y-3">
             <div className="flex items-center gap-3 text-sm text-gray-600">
               <Truck className="w-4 h-4 text-gold" />
-              <span>Free shipping on orders over E£{freeShippingThreshold.toLocaleString()}</span>
+              <span>{t("freeShippingOver", { amount: freeShippingThreshold.toLocaleString() })}</span>
             </div>
             <div className="flex items-center gap-3 text-sm text-gray-600">
               <Shield className="w-4 h-4 text-gold" />
-              <span>Secure checkout & authentic products</span>
+              <span>{t("secureBadge")}</span>
             </div>
           </div>
         </div>

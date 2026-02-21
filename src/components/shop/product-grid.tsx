@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ProductCard } from "./product-card";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
 
@@ -27,6 +28,8 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   isLoading = false,
   onQuickView,
 }) => {
+  const t = useTranslations("shop");
+
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -40,9 +43,9 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   if (products.length === 0) {
     return (
       <div className="text-center py-16">
-        <p className="text-gray-500 text-lg">No products found</p>
+        <p className="text-gray-500 text-lg">{t("noProducts")}</p>
         <p className="text-gray-400 text-sm mt-2">
-          Try adjusting your filters or search criteria
+          {t("noProductsDescription")}
         </p>
       </div>
     );

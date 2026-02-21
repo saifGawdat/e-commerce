@@ -49,6 +49,22 @@ export async function POST(request: Request) {
       });
     }
 
+    // Validate all product IDs exist
+    const productIds = items.map((item: { productId: string }) => item.productId);
+    const existingProducts = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true },
+    });
+    const existingIds = new Set(existingProducts.map((p) => p.id));
+    const missingIds = productIds.filter((id: string) => !existingIds.has(id));
+
+    if (missingIds.length > 0) {
+      return NextResponse.json(
+        { error: "Some products in your cart are no longer available. Please refresh your cart and try again." },
+        { status: 400 }
+      );
+    }
+
     // Generate order number
     const orderNumber = `FML-${Date.now().toString(36).toUpperCase()}-${nanoid(4).toUpperCase()}`;
 

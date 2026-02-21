@@ -32,10 +32,10 @@ export const SearchModal: React.FC = () => {
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const popularSearches = [
-    "Gold necklace",
-    "Diamond ring",
-    "Pearl earrings",
-    "Bracelet",
+    t("popularSearchItems.goldNecklace"),
+    t("popularSearchItems.diamondRing"),
+    t("popularSearchItems.pearlEarrings"),
+    t("popularSearchItems.bracelet"),
   ];
 
   // Focus input when modal opens
@@ -159,7 +159,7 @@ export const SearchModal: React.FC = () => {
                     type="button"
                     onClick={() => setSearchOpen(false)}
                     className="p-2 text-gray-400 hover:text-black transition-colors"
-                    aria-label="Close search"
+                    aria-label={t("closeSearch")}
                   >
                     <X className="w-6 h-6" />
                   </button>
