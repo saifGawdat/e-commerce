@@ -9,6 +9,9 @@ export async function GET() {
         reviewsEnabled: true,
         recentlyViewedEnabled: true,
         newsletterEnabled: true,
+        instagramFeedEnabled: true,
+        flashSalesEnabled: true,
+        blogEnabled: true,
       },
     });
 
@@ -18,6 +21,9 @@ export async function GET() {
         reviewsEnabled: true,
         recentlyViewedEnabled: true,
         newsletterEnabled: true,
+        instagramFeedEnabled: true,
+        flashSalesEnabled: true,
+        blogEnabled: true,
       });
     }
 
@@ -29,6 +35,9 @@ export async function GET() {
       reviewsEnabled: true,
       recentlyViewedEnabled: true,
       newsletterEnabled: true,
+      instagramFeedEnabled: true,
+      flashSalesEnabled: true,
+      blogEnabled: true,
     });
   }
 }

@@ -165,7 +165,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               href={`/api/orders/${order.orderNumber}/invoice`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 transition-colors text-sm font-medium"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold text-black hover:bg-gold-dark transition-all duration-300 text-sm font-medium shadow-sm hover:shadow-md"
             >
               <Download className="w-4 h-4" />
               {t("downloadInvoice")}

@@ -25,6 +25,7 @@ export const Footer: React.FC = () => {
     company: [
       { name: t("links.aboutUs"), href: "/about" },
       { name: t("links.collections"), href: "/collections" },
+      { name: t("links.blog"), href: "/blog" },
       { name: t("links.contact"), href: "/contact" },
     ],
     help: [

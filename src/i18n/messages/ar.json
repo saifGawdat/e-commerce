@@ -2,6 +2,7 @@
   "common": {
     "shop": "المتجر",
     "collections": "المجموعات",
+    "blog": "المدونة",
     "about": "من نحن",
     "contact": "تواصل معنا",
     "home": "الرئيسية",
@@ -121,6 +122,20 @@
       "tagline": "المجموعات",
       "title": "مختارة لك",
       "shopNow": "تسوق الآن"
+    },
+    "flashSales": {
+      "tagline": "عرض لفترة محدودة",
+      "days": "يوم",
+      "hours": "ساعة",
+      "minutes": "دقيقة",
+      "seconds": "ثانية",
+      "addToBag": "أضف للحقيبة",
+      "addedToBag": "تمت الإضافة للحقيبة",
+      "addedToWishlist": "تمت الإضافة للمفضلة",
+      "removedFromWishlist": "تمت الإزالة من المفضلة",
+      "soldOut": "نفذت الكمية",
+      "outOfStock": "هذا المنتج غير متوفر",
+      "endsIn": "ينتهي في"
     }
   },
   "search": {
@@ -236,6 +251,21 @@
       "invalid": "كود خصم غير صالح",
       "discount": "الخصم"
     },
+    "loyalty": {
+      "title": "نقاط الولاء",
+      "available": "النقاط المتاحة",
+      "toRedeem": "نقاط للاستبدال (الحد الأقصى {max})",
+      "max": "الحد الأقصى",
+      "discount": "الخصم"
+    },
+    "giftCard": {
+      "title": "بطاقة الهدية",
+      "placeholder": "أدخل كود بطاقة الهدية",
+      "apply": "تطبيق",
+      "cardBalance": "رصيد البطاقة",
+      "amountToUse": "المبلغ المستخدم",
+      "discount": "الخصم"
+    },
     "notes": "ملاحظات الطلب (اختياري)",
     "notesPlaceholder": "أي تعليمات خاصة لطلبك"
   },
@@ -304,6 +334,57 @@
       "newPassword": "كلمة المرور الجديدة",
       "confirmPassword": "تأكيد كلمة المرور",
       "save": "حفظ التغييرات"
+    },
+    "points": {
+      "title": "نقاط الولاء",
+      "balance": "رصيد نقاطك",
+      "worth": "تعادل {amount} عند الدفع",
+      "totalEarned": "إجمالي المكتسب",
+      "totalRedeemed": "إجمالي المستبدل",
+      "howItWorks": "كيف يعمل",
+      "earnRate": "اكسب نقطة واحدة لكل {amount} ج.م تنفقها",
+      "redeemRate": "{points} نقطة = 1 ج.م خصم",
+      "minRedeem": "الحد الأدنى للاستبدال {points} نقطة",
+      "maxPercent": "يمكن دفع حد أقصى {percent}% من الطلب بالنقاط",
+      "transactionHistory": "سجل المعاملات",
+      "noTransactions": "لا توجد معاملات بعد",
+      "startShopping": "ابدأ التسوق لكسب النقاط!",
+      "earned": "مكتسب",
+      "redeemed": "مستبدل",
+      "manualCredit": "إضافة يدوية",
+      "manualDebit": "خصم يدوي",
+      "refund": "استرداد"
+    },
+    "giftCards": {
+      "title": "بطاقات الهدايا",
+      "addCard": "إضافة بطاقة هدية",
+      "enterCode": "أدخل كود بطاقة الهدية",
+      "claim": "إضافة",
+      "noCards": "لا توجد بطاقات هدايا",
+      "noCardsDescription": "أدخل كود بطاقة الهدية أعلاه لإضافتها إلى حسابك",
+      "balance": "الرصيد",
+      "initialValue": "القيمة الأصلية",
+      "from": "من",
+      "expires": "تنتهي",
+      "active": "نشطة",
+      "empty": "فارغة",
+      "expired": "منتهية"
+    },
+    "notifications": {
+      "title": "إعدادات الإشعارات",
+      "whatToNotify": "ما الذي تريد أن يتم إشعارك به؟",
+      "priceDrops": "انخفاض الأسعار",
+      "priceDropsDesc": "احصل على إشعار عندما تنخفض أسعار منتجات في قائمة أمنياتك",
+      "backInStock": "عودة للمخزون",
+      "backInStockDesc": "احصل على إشعار عندما تعود منتجات قائمة الأمنيات للمخزون",
+      "howToNotify": "كيف تريد أن يتم إشعارك؟",
+      "email": "البريد الإلكتروني",
+      "emailDesc": "استلم الإشعارات عبر البريد الإلكتروني",
+      "preferredEmail": "البريد الإلكتروني المفضل (اختياري)",
+      "whatsapp": "واتساب",
+      "whatsappDesc": "استلم الإشعارات عبر واتساب",
+      "whatsappNumber": "رقم واتساب",
+      "save": "حفظ الإعدادات"
     }
   },
   "footer": {
@@ -332,6 +413,7 @@
       "bracelets": "الأساور",
       "aboutUs": "من نحن",
       "collections": "المجموعات",
+      "blog": "المدونة",
       "contact": "تواصل معنا",
       "shippingReturns": "الشحن والإرجاع",
       "sizeGuide": "دليل المقاسات",
@@ -478,5 +560,82 @@
     "total": "الإجمالي",
     "noResults": "لم يتم العثور على طلب",
     "downloadInvoice": "تحميل الفاتورة"
+  },
+  "blog": {
+    "tagline": "مدونتنا",
+    "title": "المدونة",
+    "description": "اكتشف أحدث صيحات المجوهرات ونصائح التنسيق وقصص من وراء الكواليس من فيملورا.",
+    "allPosts": "جميع المقالات",
+    "featured": "مميز",
+    "readMore": "اقرأ المزيد",
+    "noPosts": "لا توجد مقالات",
+    "noPostsDescription": "تحقق لاحقاً للحصول على مقالات وقصص جديدة.",
+    "categories": "التصنيفات",
+    "newsletterTitle": "ابق ملهماً",
+    "newsletterDescription": "اشترك لتلقي أحدث مقالاتنا وعروضنا الحصرية.",
+    "subscribe": "اشترك",
+    "views": "مشاهدة",
+    "share": "مشاركة",
+    "backToBlog": "العودة للمدونة",
+    "recentPosts": "المقالات الأخيرة",
+    "relatedPosts": "مقالات ذات صلة"
+  },
+  "engagement": {
+    "socialProof": {
+      "justNow": "الآن",
+      "minutesAgo": "منذ {count} {count, plural, one {دقيقة} other {دقائق}}",
+      "hoursAgo": "منذ {count} {count, plural, one {ساعة} other {ساعات}}",
+      "daysAgo": "منذ {count} {count, plural, one {يوم} other {أيام}}",
+      "justPurchased": "اشترى للتو",
+      "from": "من",
+      "close": "إغلاق"
+    },
+    "exitIntent": {
+      "defaultHeadline": "انتظر! لا تغادر خالي اليدين",
+      "description": "أدخل بريدك الإلكتروني للحصول على خصم {discount} على طلبك الأول!",
+      "emailPlaceholder": "أدخل بريدك الإلكتروني",
+      "getDiscount": "احصل على الخصم",
+      "submitting": "يرجى الانتظار...",
+      "disclaimer": "بالاشتراك، توافق على تلقي رسائل تسويقية.",
+      "success": "تحقق من بريدك الإلكتروني للحصول على كود الخصم!",
+      "error": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "couponReady": "خصمك الحصري جاهز!",
+      "couponInstruction": "استخدم هذا الكود عند الدفع",
+      "continueShopping": "متابعة التسوق",
+      "close": "إغلاق"
+    },
+    "liveVisitors": {
+      "viewing": "{count} {count, plural, one {شخص يشاهد} other {أشخاص يشاهدون}} هذا المنتج"
+    },
+    "recommendations": {
+      "title": "العملاء الذين اشتروا هذا أحبوا أيضاً"
+    },
+    "spinWheel": {
+      "title": "أدر العجلة واربح!",
+      "subtitle": "أدخل بريدك الإلكتروني للحصول على فرصة للفوز بخصم",
+      "emailPlaceholder": "أدخل بريدك الإلكتروني",
+      "checking": "جاري التحقق...",
+      "tryLuck": "جرب حظك",
+      "notEligible": "لقد استخدمت دورتك بالفعل. حاول مرة أخرى لاحقاً!",
+      "error": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "spinToWin": "أدر العجلة لتربح جائزتك!",
+      "spinNow": "أدر الآن",
+      "spinning": "جاري الدوران...",
+      "spinError": "فشل الدوران. يرجى المحاولة مرة أخرى.",
+      "congratulations": "مبروك!",
+      "tryAgainTitle": "حظاً أوفر في المرة القادمة!",
+      "noLuckMessage": "لا تقلق، يمكنك المحاولة مرة أخرى لاحقاً.",
+      "youWon": "لقد ربحت {prize}!",
+      "yourCode": "كود الخصم الخاص بك",
+      "continueShopping": "متابعة التسوق",
+      "close": "إغلاق"
+    },
+    "stockAlert": {
+      "onlyLeft": "متبقي {count} فقط!",
+      "lowStock": "مخزون منخفض",
+      "onlyLeftTitle": "متبقي {count} فقط في المخزون!",
+      "lowStockTitle": "مخزون منخفض",
+      "orderSoon": "اطلب قريباً لتأمين طلبك"
+    }
   }
 }

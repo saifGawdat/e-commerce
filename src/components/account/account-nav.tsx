@@ -11,12 +11,18 @@ import {
   MapPin,
   Heart,
   LogOut,
+  Award,
+  Gift,
+  Bell,
 } from "lucide-react";
 
 const navigation = [
   { name: "Profile", href: "/account", icon: User },
   { name: "Orders", href: "/account/orders", icon: Package },
   { name: "Addresses", href: "/account/addresses", icon: MapPin },
+  { name: "Points", href: "/account/points", icon: Award },
+  { name: "Gift Cards", href: "/account/gift-cards", icon: Gift },
+  { name: "Notifications", href: "/account/notifications", icon: Bell },
   { name: "Wishlist", href: "/wishlist", icon: Heart },
 ];
 

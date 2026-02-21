@@ -52,8 +52,102 @@ model Settings {
   reviewsEnabled        Boolean  @default(true)
   recentlyViewedEnabled Boolean  @default(true)
   newsletterEnabled     Boolean  @default(true)
+  instagramFeedEnabled  Boolean  @default(true)
+  instagramHandle       String   @default("@femlura")
+  flashSalesEnabled     Boolean  @default(true)
+  blogEnabled           Boolean  @default(true)
+
+  // Loyalty Points
+  loyaltyEnabled           Boolean  @default(false)
+  loyaltyPointsPerEgp      Decimal  @default(0.1) @db.Decimal(10, 4)  // 1 point per E£10
+  loyaltyRedemptionRate    Decimal  @default(0.5) @db.Decimal(10, 4)  // 2 points = E£1
+  loyaltyMinRedemption     Int      @default(100)
+  loyaltyMaxRedemptionPct  Int      @default(50)
+
+  // Gift Cards
+  giftCardsEnabled         Boolean  @default(false)
+  giftCardMinAmount        Decimal  @default(50) @db.Decimal(10, 2)
+  giftCardMaxAmount        Decimal  @default(5000) @db.Decimal(10, 2)
+  giftCardExpiryDays       Int?     @default(365)
+
+  // Wishlist Reminders
+  wishlistRemindersEnabled   Boolean  @default(false)
+  wishlistPriceDropThreshold Int      @default(10)
+
+  // Email Service
+  emailServiceEnabled        Boolean  @default(false)
+  resendApiKey              String?
+  emailFromAddress          String?  @default("noreply@femlura.com")
+  emailFromName             String?  @default("Femlura")
+
+  // Analytics Settings
+  googleAnalyticsEnabled    Boolean  @default(false)
+  googleAnalyticsId         String?  // G-XXXXXXX
+  facebookPixelEnabled      Boolean  @default(false)
+  facebookPixelId           String?
+  tiktokPixelEnabled        Boolean  @default(false)
+  tiktokPixelId             String?
+  snapchatPixelEnabled      Boolean  @default(false)
+  snapchatPixelId           String?
+  googleTagManagerEnabled   Boolean  @default(false)
+  googleTagManagerId        String?  // GTM-XXXXXXX
+
+  // =====================================================
+  // ENGAGEMENT FEATURES
+  // =====================================================
+
+  // 1. Social Proof Popups
+  socialProofEnabled          Boolean  @default(false)
+  socialProofDisplayDuration  Int      @default(5)       // seconds
+  socialProofIntervalMin      Int      @default(15)      // min seconds between
+  socialProofIntervalMax      Int      @default(45)      // max seconds between
+
+  // 2. Exit Intent Popup
+  exitIntentEnabled           Boolean  @default(false)
+  exitIntentDiscountType      String   @default("PERCENTAGE")
+  exitIntentDiscountValue     Decimal  @default(10) @db.Decimal(10, 2)
+  exitIntentCooldownHours     Int      @default(24)
+  exitIntentHeadlineEn        String?  @default("Wait! Don't leave empty-handed")
+  exitIntentHeadlineAr        String?  @default("انتظر! لا تغادر خالي اليدين")
+
+  // 3. Live Visitors Counter
+  liveVisitorsEnabled         Boolean  @default(false)
+  liveVisitorsMinFake         Int      @default(3)
+  liveVisitorsMaxFake         Int      @default(12)
+
+  // 4. Product Recommendations
+  recommendationsEnabled      Boolean  @default(false)
+  recommendationsLimit        Int      @default(4)
+  recommendationsType         String   @default("purchase_history")
+
+  // 5. WhatsApp Order Updates
+  whatsappUpdatesEnabled      Boolean  @default(false)
+  whatsappUpdateOnConfirm     Boolean  @default(true)
+  whatsappUpdateOnShip        Boolean  @default(true)
+  whatsappUpdateOnDeliver     Boolean  @default(true)
+
+  // 6. Spin-to-Win Wheel
+  spinWheelEnabled            Boolean  @default(false)
+  spinWheelTriggerDelay       Int      @default(10)      // seconds
+  spinWheelCooldownDays       Int      @default(7)
+  spinWheelPrizes             Json?
+
+  // 7. Stock Countdown Alert
+  stockAlertEnabled           Boolean  @default(false)
+  stockAlertThreshold         Int      @default(10)
+  stockAlertShowExact         Boolean  @default(true)
 
   updatedAt             DateTime @updatedAt
+}
+
+// Instagram Feed Images
+model InstagramImage {
+  id        String   @id @default(cuid())
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([order])
 }
 
 // Users (customers + admins)
@@ -74,6 +168,13 @@ model User {
   productClicks  ProductClick[]  @relation("UserProductClicks")
   abandonedCarts AbandonedCart[]
   reviews        Review[]
+  blogPosts      BlogPost[]
+  points              UserPoints?
+  pointsTransactions  PointsTransaction[]
+  giftCardsPurchased  GiftCard[]   @relation("GiftCardPurchaser")
+  giftCardsOwned      GiftCard[]   @relation("GiftCardOwner")
+  notificationPreference NotificationPreference?
+  notificationLogs    NotificationLog[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
@@ -133,6 +234,8 @@ model Product {
   clicks        ProductClick[]
   couponTargets CouponProduct[]
   reviews       Review[]
+  flashSales    FlashSaleProduct[]
+  priceHistory  PriceHistory[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
 
@@ -226,12 +329,15 @@ model CartItem {
 
 // Wishlist
 model WishlistItem {
-  id        String   @id @default(cuid())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  productId String
-  createdAt DateTime @default(now())
+  id               String    @id @default(cuid())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId        String
+  priceAtAdd       Decimal?  @db.Decimal(10, 2)
+  lastNotifiedAt   DateTime?
+  notifiedForPrice Decimal?  @db.Decimal(10, 2)
+  createdAt        DateTime  @default(now())
 
   @@unique([userId, productId])
   @@index([userId])
@@ -264,6 +370,18 @@ model Order {
   shippingCity   String
   shippingGov    String
   notes          String?       @db.Text
+
+  // Loyalty Points
+  pointsEarned       Int?     @default(0)
+  pointsRedeemed     Int?     @default(0)
+  pointsDiscount     Decimal? @default(0) @db.Decimal(10, 2)
+  pointsTransactions PointsTransaction[]
+
+  // Gift Cards
+  giftCardCode         String?
+  giftCardDiscount     Decimal? @default(0) @db.Decimal(10, 2)
+  giftCardTransactions GiftCardTransaction[]
+
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -525,4 +643,323 @@ model Review {
   @@index([userId])
   @@index([isApproved])
   @@index([createdAt])
+}
+
+// Flash Sales
+model FlashSale {
+  id            String              @id @default(cuid())
+  name          String              // Internal name
+  nameAr        String?             // Arabic name
+  title         String              // Display title
+  titleAr       String?             // Arabic display title
+  description   String?             @db.Text
+  descriptionAr String?             @db.Text
+  discountType  DiscountType        // PERCENTAGE or FIXED_AMOUNT
+  discountValue Decimal             @db.Decimal(10, 2)
+  startDate     DateTime
+  endDate       DateTime
+  isActive      Boolean             @default(true)
+  priority      Int                 @default(0)
+  bannerImage   String?
+  products      FlashSaleProduct[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([startDate, endDate])
+  @@index([isActive])
+}
+
+model FlashSaleProduct {
+  id          String    @id @default(cuid())
+  flashSale   FlashSale @relation(fields: [flashSaleId], references: [id], onDelete: Cascade)
+  flashSaleId String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId   String
+  position    Int       @default(0)
+
+  @@unique([flashSaleId, productId])
+  @@index([flashSaleId])
+  @@index([productId])
+}
+
+// Blog System
+model BlogCategory {
+  id            String     @id @default(cuid())
+  name          String
+  nameAr        String?
+  slug          String     @unique
+  description   String?    @db.Text
+  descriptionAr String?    @db.Text
+  image         String?
+  position      Int        @default(0)
+  posts         BlogPost[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([slug])
+  @@index([position])
+}
+
+model BlogPost {
+  id              String        @id @default(cuid())
+  title           String
+  titleAr         String?
+  slug            String        @unique
+  excerpt         String?       @db.Text
+  excerptAr       String?       @db.Text
+  content         String        @db.LongText
+  contentAr       String?       @db.LongText
+  featuredImage   String?
+  category        BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId      String?
+  author          User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId        String?
+  tags            String?       // Comma-separated tags
+  tagsAr          String?       // Arabic tags
+  status          PostStatus    @default(DRAFT)
+  publishedAt     DateTime?
+  featured        Boolean       @default(false)
+  viewCount       Int           @default(0)
+
+  // SEO Fields
+  metaTitle       String?
+  metaTitleAr     String?
+  metaDescription String?       @db.Text
+  metaDescriptionAr String?     @db.Text
+  metaKeywords    String?       @db.Text
+  ogImage         String?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([publishedAt])
+  @@index([featured])
+  @@index([categoryId])
+  @@index([authorId])
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+// =====================================================
+// LOYALTY POINTS SYSTEM
+// =====================================================
+
+model UserPoints {
+  id              String   @id @default(cuid())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String   @unique
+  balance         Int      @default(0)
+  lifetimeEarned  Int      @default(0)
+  lifetimeSpent   Int      @default(0)
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model PointsTransaction {
+  id          String                @id @default(cuid())
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  type        PointsTransactionType
+  amount      Int
+  balance     Int
+  description String?               @db.Text
+  orderId     String?
+  order       Order?                @relation(fields: [orderId], references: [id])
+  adminId     String?
+  createdAt   DateTime              @default(now())
+
+  @@index([userId])
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+enum PointsTransactionType {
+  EARNED
+  REDEEMED
+  MANUAL_CREDIT
+  MANUAL_DEBIT
+  EXPIRED
+  REFUND
+}
+
+// =====================================================
+// GIFT CARDS SYSTEM
+// =====================================================
+
+model GiftCard {
+  id               String              @id @default(cuid())
+  code             String              @unique
+  initialBalance   Decimal             @db.Decimal(10, 2)
+  currentBalance   Decimal             @db.Decimal(10, 2)
+  purchasedById    String?
+  purchasedBy      User?               @relation("GiftCardPurchaser", fields: [purchasedById], references: [id])
+  recipientEmail   String?
+  recipientName    String?
+  senderName       String?
+  personalMessage  String?             @db.Text
+  ownerId          String?
+  owner            User?               @relation("GiftCardOwner", fields: [ownerId], references: [id])
+  status           GiftCardStatus      @default(ACTIVE)
+  expiresAt        DateTime?
+  createdByAdmin   Boolean             @default(false)
+  adminId          String?
+  transactions     GiftCardTransaction[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([code])
+  @@index([status])
+  @@index([ownerId])
+  @@index([purchasedById])
+}
+
+enum GiftCardStatus {
+  PENDING
+  ACTIVE
+  DEPLETED
+  EXPIRED
+  DISABLED
+}
+
+model GiftCardTransaction {
+  id          String                    @id @default(cuid())
+  giftCard    GiftCard                  @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+  giftCardId  String
+  type        GiftCardTransactionType
+  amount      Decimal                   @db.Decimal(10, 2)
+  balance     Decimal                   @db.Decimal(10, 2)
+  orderId     String?
+  order       Order?                    @relation(fields: [orderId], references: [id])
+  description String?
+  createdAt   DateTime                  @default(now())
+
+  @@index([giftCardId])
+  @@index([orderId])
+}
+
+enum GiftCardTransactionType {
+  ISSUED
+  PURCHASED
+  REDEEMED
+  REFUND
+  ADJUSTMENT
+  EXPIRED
+}
+
+// =====================================================
+// WISHLIST REMINDERS & NOTIFICATIONS
+// =====================================================
+
+model PriceHistory {
+  id           String   @id @default(cuid())
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId    String
+  price        Decimal  @db.Decimal(10, 2)
+  comparePrice Decimal? @db.Decimal(10, 2)
+  recordedAt   DateTime @default(now())
+
+  @@index([productId])
+  @@index([recordedAt])
+}
+
+model NotificationPreference {
+  id                    String   @id @default(cuid())
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                String   @unique
+  wishlistPriceDrop     Boolean  @default(true)
+  wishlistBackInStock   Boolean  @default(true)
+  emailNotifications    Boolean  @default(true)
+  whatsappNotifications Boolean  @default(false)
+  preferredEmail        String?
+  preferredPhone        String?
+  updatedAt             DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model NotificationLog {
+  id           String             @id @default(cuid())
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  type         NotificationType
+  channel      NotificationChannel
+  subject      String?
+  content      String?            @db.Text
+  productId    String?
+  status       NotificationStatus @default(PENDING)
+  errorMessage String?            @db.Text
+  sentAt       DateTime?
+  createdAt    DateTime           @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum NotificationType {
+  PRICE_DROP
+  BACK_IN_STOCK
+  FLASH_SALE
+  WISHLIST_REMINDER
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// =====================================================
+// ENGAGEMENT FEATURES
+// =====================================================
+
+// Social Proof Events (real purchases for notifications)
+model SocialProofEvent {
+  id           String   @id @default(cuid())
+  orderId      String?
+  productId    String
+  productName  String
+  productImage String?
+  customerName String
+  customerCity String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Spin Wheel Entries
+model SpinWheelEntry {
+  id         String    @id @default(cuid())
+  email      String
+  prizeWon   String
+  couponCode String?
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+}
+
+// Visitor Sessions (for live counter)
+model ProductVisitorSession {
+  id          String   @id @default(cuid())
+  productId   String
+  sessionId   String
+  lastSeen    DateTime @default(now())
+
+  @@unique([productId, sessionId])
+  @@index([productId])
+  @@index([lastSeen])
 }

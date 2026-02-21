@@ -15,6 +15,9 @@ export const proxy = auth((req) => {
   const isLoggedIn = !!req.auth;
   const userRole = req.auth?.user?.role;
 
+  // Debug logging
+  console.log("[Proxy] pathname:", pathname, "isLoggedIn:", isLoggedIn, "role:", userRole);
+
   // Skip i18n for admin routes, API routes, and static files
   const isAdminRoute = pathname.startsWith("/admin");
   const isApiRoute = pathname.startsWith("/api");

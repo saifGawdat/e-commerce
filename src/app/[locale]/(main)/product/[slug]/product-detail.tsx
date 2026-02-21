@@ -32,6 +32,7 @@ import {
 import { ProductCard } from "@/components/shop/product-card";
 import { RecentlyViewed } from "@/components/shop/recently-viewed";
 import { ReviewSection } from "@/components/reviews";
+import { LiveVisitorsBadge, StockAlertBadge, ProductRecommendations } from "@/components/engagement";
 import { useRecentlyViewedStore } from "@/store/recently-viewed-store";
 import { toast } from "sonner";
 
@@ -280,7 +281,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             <h1 className="font-heading text-h2 mt-2 mb-4">{product.name}</h1>
 
             {/* Price */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-3 mb-4">
               <span
                 className={cn(
                   "text-2xl font-medium",
@@ -294,6 +295,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                   {formatPrice(product.comparePrice!)}
                 </span>
               )}
+            </div>
+
+            {/* Engagement Badges */}
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              <LiveVisitorsBadge productId={product.id} />
+              <StockAlertBadge quantity={product.stockQuantity} variant="compact" />
             </div>
 
             {/* Description */}
@@ -434,6 +441,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
       <div className="container-luxury">
         <ReviewSection productSlug={product.slug} />
       </div>
+
+      {/* Product Recommendations */}
+      <ProductRecommendations
+        productId={product.id}
+        className="container-luxury section-padding-sm border-t border-gray-100"
+      />
 
       {/* Recently Viewed */}
       <div className="container-luxury">

@@ -3,12 +3,14 @@ import { Playfair_Display, DM_Sans, Cormorant_Garamond, Cairo } from "next/font/
 import { Toaster } from "sonner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SessionProvider } from "@/components/providers/session-provider";
+import { AnalyticsProvider } from "@/providers/analytics-provider";
 import {
   getSeoSettings,
   generateOrganizationSchema,
   generateWebsiteSchema,
   generateLocalBusinessSchema,
 } from "@/lib/get-seo-settings";
+import { getAnalyticsSettings } from "@/lib/get-analytics-settings";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -149,6 +151,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const seo = await getSeoSettings();
+  const analyticsSettings = await getAnalyticsSettings();
 
   const organizationSchema = generateOrganizationSchema(seo);
   const websiteSchema = generateWebsiteSchema(seo);
@@ -163,7 +166,9 @@ export default async function RootLayout({
       </head>
       <body className="font-body antialiased">
         <SessionProvider>
-          {children}
+          <AnalyticsProvider initialSettings={analyticsSettings}>
+            {children}
+          </AnalyticsProvider>
           <Toaster
             position="bottom-right"
             toastOptions={{

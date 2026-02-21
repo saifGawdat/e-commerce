@@ -6,6 +6,9 @@ interface FeatureSettings {
   reviewsEnabled: boolean;
   recentlyViewedEnabled: boolean;
   newsletterEnabled: boolean;
+  instagramFeedEnabled: boolean;
+  flashSalesEnabled: boolean;
+  blogEnabled: boolean;
 }
 
 interface SettingsContextType {
@@ -17,6 +20,9 @@ const defaultSettings: FeatureSettings = {
   reviewsEnabled: true,
   recentlyViewedEnabled: true,
   newsletterEnabled: true,
+  instagramFeedEnabled: true,
+  flashSalesEnabled: true,
+  blogEnabled: true,
 };
 
 const SettingsContext = React.createContext<SettingsContextType>({

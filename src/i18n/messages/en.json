@@ -2,6 +2,7 @@
   "common": {
     "shop": "Shop",
     "collections": "Collections",
+    "blog": "Blog",
     "about": "About",
     "contact": "Contact",
     "home": "Home",
@@ -121,6 +122,20 @@
       "tagline": "Collections",
       "title": "Curated for You",
       "shopNow": "Shop Now"
+    },
+    "flashSales": {
+      "tagline": "Limited Time Offer",
+      "days": "Days",
+      "hours": "Hrs",
+      "minutes": "Min",
+      "seconds": "Sec",
+      "addToBag": "Add to Bag",
+      "addedToBag": "Added to bag",
+      "addedToWishlist": "Added to wishlist",
+      "removedFromWishlist": "Removed from wishlist",
+      "soldOut": "Sold Out",
+      "outOfStock": "This item is out of stock",
+      "endsIn": "Ends in"
     }
   },
   "search": {
@@ -236,6 +251,21 @@
       "invalid": "Invalid coupon code",
       "discount": "Discount"
     },
+    "loyalty": {
+      "title": "Loyalty Points",
+      "available": "Available Points",
+      "toRedeem": "Points to redeem (max {max})",
+      "max": "Max",
+      "discount": "Discount"
+    },
+    "giftCard": {
+      "title": "Gift Card",
+      "placeholder": "Enter gift card code",
+      "apply": "Apply",
+      "cardBalance": "Card Balance",
+      "amountToUse": "Amount to use",
+      "discount": "Discount"
+    },
     "notes": "Order Notes (optional)",
     "notesPlaceholder": "Any special instructions for your order"
   },
@@ -304,6 +334,57 @@
       "newPassword": "New Password",
       "confirmPassword": "Confirm Password",
       "save": "Save Changes"
+    },
+    "points": {
+      "title": "Loyalty Points",
+      "balance": "Your Points Balance",
+      "worth": "Worth {amount} at checkout",
+      "totalEarned": "Total Earned",
+      "totalRedeemed": "Total Redeemed",
+      "howItWorks": "How It Works",
+      "earnRate": "Earn 1 point for every E£{amount} spent",
+      "redeemRate": "{points} points = E£1 discount",
+      "minRedeem": "Minimum {points} points to redeem",
+      "maxPercent": "Max {percent}% of order can be paid with points",
+      "transactionHistory": "Transaction History",
+      "noTransactions": "No transactions yet",
+      "startShopping": "Start shopping to earn points!",
+      "earned": "Earned",
+      "redeemed": "Redeemed",
+      "manualCredit": "Manual Credit",
+      "manualDebit": "Manual Debit",
+      "refund": "Refund"
+    },
+    "giftCards": {
+      "title": "My Gift Cards",
+      "addCard": "Add a Gift Card",
+      "enterCode": "Enter gift card code",
+      "claim": "Claim",
+      "noCards": "No gift cards yet",
+      "noCardsDescription": "Enter a gift card code above to add it to your account",
+      "balance": "Balance",
+      "initialValue": "Initial Value",
+      "from": "From",
+      "expires": "Expires",
+      "active": "Active",
+      "empty": "Empty",
+      "expired": "Expired"
+    },
+    "notifications": {
+      "title": "Notification Preferences",
+      "whatToNotify": "What would you like to be notified about?",
+      "priceDrops": "Price Drops",
+      "priceDropsDesc": "Get notified when items in your wishlist go on sale",
+      "backInStock": "Back in Stock",
+      "backInStockDesc": "Get notified when wishlist items are back in stock",
+      "howToNotify": "How would you like to be notified?",
+      "email": "Email",
+      "emailDesc": "Receive notifications via email",
+      "preferredEmail": "Preferred Email (optional)",
+      "whatsapp": "WhatsApp",
+      "whatsappDesc": "Receive notifications via WhatsApp",
+      "whatsappNumber": "WhatsApp Number",
+      "save": "Save Preferences"
     }
   },
   "footer": {
@@ -332,6 +413,7 @@
       "bracelets": "Bracelets",
       "aboutUs": "About Us",
       "collections": "Collections",
+      "blog": "Blog",
       "contact": "Contact",
       "shippingReturns": "Shipping & Returns",
       "sizeGuide": "Size Guide",
@@ -478,5 +560,82 @@
     "total": "Total",
     "noResults": "No order found",
     "downloadInvoice": "Download Invoice"
+  },
+  "blog": {
+    "tagline": "Our Journal",
+    "title": "Blog",
+    "description": "Discover jewelry trends, styling tips, and behind-the-scenes stories from Femlura.",
+    "allPosts": "All Posts",
+    "featured": "Featured",
+    "readMore": "Read More",
+    "noPosts": "No posts found",
+    "noPostsDescription": "Check back soon for new articles and stories.",
+    "categories": "Categories",
+    "newsletterTitle": "Stay Inspired",
+    "newsletterDescription": "Subscribe to receive our latest articles and exclusive offers.",
+    "subscribe": "Subscribe",
+    "views": "views",
+    "share": "Share",
+    "backToBlog": "Back to Blog",
+    "recentPosts": "Recent Posts",
+    "relatedPosts": "Related Posts"
+  },
+  "engagement": {
+    "socialProof": {
+      "justNow": "Just now",
+      "minutesAgo": "{count} {count, plural, one {minute} other {minutes}} ago",
+      "hoursAgo": "{count} {count, plural, one {hour} other {hours}} ago",
+      "daysAgo": "{count} {count, plural, one {day} other {days}} ago",
+      "justPurchased": "just purchased",
+      "from": "from",
+      "close": "Close"
+    },
+    "exitIntent": {
+      "defaultHeadline": "Wait! Don't leave empty-handed",
+      "description": "Enter your email to get {discount} off your first order!",
+      "emailPlaceholder": "Enter your email",
+      "getDiscount": "Get My Discount",
+      "submitting": "Please wait...",
+      "disclaimer": "By subscribing, you agree to receive marketing emails.",
+      "success": "Check your email for your discount code!",
+      "error": "Something went wrong. Please try again.",
+      "couponReady": "Your exclusive discount is ready!",
+      "couponInstruction": "Use this code at checkout",
+      "continueShopping": "Continue Shopping",
+      "close": "Close"
+    },
+    "liveVisitors": {
+      "viewing": "{count} {count, plural, one {person} other {people}} viewing this"
+    },
+    "recommendations": {
+      "title": "Customers Who Bought This Also Loved"
+    },
+    "spinWheel": {
+      "title": "Spin to Win!",
+      "subtitle": "Enter your email for a chance to win a discount",
+      "emailPlaceholder": "Enter your email",
+      "checking": "Checking...",
+      "tryLuck": "Try My Luck",
+      "notEligible": "You've already used your spin. Try again later!",
+      "error": "Something went wrong. Please try again.",
+      "spinToWin": "Spin the wheel to win your prize!",
+      "spinNow": "SPIN NOW",
+      "spinning": "Spinning...",
+      "spinError": "Failed to spin. Please try again.",
+      "congratulations": "Congratulations!",
+      "tryAgainTitle": "Better luck next time!",
+      "noLuckMessage": "Don't worry, you can try again later.",
+      "youWon": "You won {prize}!",
+      "yourCode": "Your coupon code",
+      "continueShopping": "Continue Shopping",
+      "close": "Close"
+    },
+    "stockAlert": {
+      "onlyLeft": "Only {count} left!",
+      "lowStock": "Low Stock",
+      "onlyLeftTitle": "Only {count} left in stock!",
+      "lowStockTitle": "Low Stock",
+      "orderSoon": "Order soon to secure yours"
+    }
   }
 }

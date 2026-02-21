@@ -32,6 +32,7 @@ export const Header: React.FC = () => {
   const navigation = [
     { name: t("shop"), href: "/shop" },
     { name: t("collections"), href: "/collections" },
+    { name: t("blog"), href: "/blog" },
     { name: t("about"), href: "/about" },
     { name: t("contact"), href: "/contact" },
   ];
