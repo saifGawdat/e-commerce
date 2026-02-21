@@ -613,7 +613,10 @@
     "spinWheel": {
       "title": "Spin to Win!",
       "subtitle": "Enter your email for a chance to win a discount",
+      "subtitlePhone": "Enter your phone number for a chance to win a discount",
+      "subtitleBoth": "Enter your details for a chance to win a discount",
       "emailPlaceholder": "Enter your email",
+      "phonePlaceholder": "Enter your phone number",
       "checking": "Checking...",
       "tryLuck": "Try My Luck",
       "notEligible": "You've already used your spin. Try again later!",

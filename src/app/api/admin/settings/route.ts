@@ -128,6 +128,7 @@ export async function PUT(request: Request) {
     if (data.spinWheelTriggerDelay !== undefined) updateData.spinWheelTriggerDelay = data.spinWheelTriggerDelay;
     if (data.spinWheelCooldownDays !== undefined) updateData.spinWheelCooldownDays = data.spinWheelCooldownDays;
     if (data.spinWheelPrizes !== undefined) updateData.spinWheelPrizes = data.spinWheelPrizes;
+    if (data.spinWheelCaptureField !== undefined) updateData.spinWheelCaptureField = data.spinWheelCaptureField;
 
     // Stock Alert
     if (data.stockAlertEnabled !== undefined) updateData.stockAlertEnabled = data.stockAlertEnabled;

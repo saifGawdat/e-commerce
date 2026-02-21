@@ -119,6 +119,7 @@ async function getSettings() {
     spinWheelEnabled: settings.spinWheelEnabled,
     spinWheelTriggerDelay: settings.spinWheelTriggerDelay,
     spinWheelCooldownDays: settings.spinWheelCooldownDays,
+    spinWheelCaptureField: settings.spinWheelCaptureField,
     stockAlertEnabled: settings.stockAlertEnabled,
     stockAlertThreshold: settings.stockAlertThreshold,
     stockAlertShowExact: settings.stockAlertShowExact,

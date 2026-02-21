@@ -14,30 +14,24 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
 
   return {
-    title: seo.metaTitle || "Blog | Femlura",
-    description:
-      seo.metaDescription ||
-      "Discover jewelry trends, styling tips, and behind-the-scenes stories from Femlura.",
+    title: seo.metaTitle,
+    description: seo.metaDescription,
     keywords: seo.metaKeywords,
     alternates: {
       canonical: `${siteUrl}/blog`,
     },
     openGraph: {
       type: "website",
-      title: `${seo.metaTitle || "Blog"} | Femlura`,
-      description:
-        seo.metaDescription ||
-        "Discover jewelry trends, styling tips, and behind-the-scenes stories from Femlura.",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
       url: `${siteUrl}/blog`,
       siteName: "Femlura",
       images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${seo.metaTitle || "Blog"} | Femlura`,
-      description:
-        seo.metaDescription ||
-        "Discover jewelry trends, styling tips, and behind-the-scenes stories from Femlura.",
+      title: `${seo.metaTitle} | Femlura`,
+      description: seo.metaDescription,
     },
   };
 }

@@ -40,6 +40,7 @@ export async function GET() {
         spinWheelTriggerDelay: true,
         spinWheelCooldownDays: true,
         spinWheelPrizes: true,
+        spinWheelCaptureField: true,
 
         // Stock Alert
         stockAlertEnabled: true,

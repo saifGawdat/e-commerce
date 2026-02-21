@@ -11,6 +11,7 @@ interface TrackOrderPageProps {
 export const metadata: Metadata = {
   title: "Track Your Order",
   description: "Track your Femlura order status and delivery progress.",
+  robots: { index: false, follow: false },
 };
 
 function TrackOrderLoading() {

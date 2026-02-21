@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import {
   Hero,
@@ -8,6 +9,34 @@ import {
   InstagramFeed,
   FlashSalesSection,
 } from "@/components/home";
+import { getPageSeo } from "@/lib/get-page-seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getPageSeo("home");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
+
+  return {
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    keywords: seo.metaKeywords,
+    alternates: {
+      canonical: siteUrl,
+    },
+    openGraph: {
+      type: "website",
+      title: seo.metaTitle,
+      description: seo.metaDescription,
+      url: siteUrl,
+      siteName: "Femlura",
+      images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.metaTitle,
+      description: seo.metaDescription,
+    },
+  };
+}
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;

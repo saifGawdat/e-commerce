@@ -34,13 +34,18 @@ export const SpinWheelPopup: React.FC = () => {
   const { settings, activePopup, setActivePopup } = useEngagement();
   const [isVisible, setIsVisible] = React.useState(false);
   const [email, setEmail] = React.useState("");
-  const [hasSubmittedEmail, setHasSubmittedEmail] = React.useState(false);
+  const [phone, setPhone] = React.useState("");
+  const [hasSubmittedInfo, setHasSubmittedInfo] = React.useState(false);
   const [isSpinning, setIsSpinning] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [winningIndex, setWinningIndex] = React.useState<number | null>(null);
   const [wonPrize, setWonPrize] = React.useState<Prize | null>(null);
   const [couponCode, setCouponCode] = React.useState<string | null>(null);
   const [prizes, setPrizes] = React.useState<Prize[]>(DEFAULT_PRIZES);
+
+  const captureField = settings.spinWheelCaptureField || "email";
+  const showEmail = captureField === "email" || captureField === "both";
+  const showPhone = captureField === "phone" || captureField === "both";
 
   // Check cooldown and trigger popup
   React.useEffect(() => {
@@ -88,9 +93,11 @@ export const SpinWheelPopup: React.FC = () => {
     localStorage.setItem(COOLDOWN_KEY, Date.now().toString());
   };
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  const handleInfoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || isSubmitting) return;
+    if (isSubmitting) return;
+    if (showEmail && !email) return;
+    if (showPhone && !phone) return;
 
     setIsSubmitting(true);
 
@@ -99,7 +106,10 @@ export const SpinWheelPopup: React.FC = () => {
       const response = await fetch("/api/engagement/spin-wheel/eligibility", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          ...(showEmail && email ? { email } : {}),
+          ...(showPhone && phone ? { phone } : {}),
+        }),
       });
 
       if (!response.ok) {
@@ -108,7 +118,7 @@ export const SpinWheelPopup: React.FC = () => {
         return;
       }
 
-      setHasSubmittedEmail(true);
+      setHasSubmittedInfo(true);
     } catch (error) {
       toast.error(t("error"));
     } finally {
@@ -125,7 +135,11 @@ export const SpinWheelPopup: React.FC = () => {
       const response = await fetch("/api/engagement/spin-wheel/spin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, prizes }),
+        body: JSON.stringify({
+          ...(showEmail && email ? { email } : {}),
+          ...(showPhone && phone ? { phone } : {}),
+          prizes,
+        }),
       });
 
       if (response.ok) {
@@ -185,28 +199,44 @@ export const SpinWheelPopup: React.FC = () => {
             </button>
 
             <div className="p-6 text-center">
-              {!hasSubmittedEmail ? (
+              {!hasSubmittedInfo ? (
                 <>
-                  {/* Email capture step */}
+                  {/* Info capture step */}
                   <div className="mb-6">
                     <Gift className="w-12 h-12 text-gold mx-auto mb-4" />
                     <h2 className="text-2xl font-heading text-white mb-2">
                       {t("title")}
                     </h2>
                     <p className="text-gray-400">
-                      {t("subtitle")}
+                      {showEmail && showPhone
+                        ? t("subtitleBoth")
+                        : showPhone
+                          ? t("subtitlePhone")
+                          : t("subtitle")}
                     </p>
                   </div>
 
-                  <form onSubmit={handleEmailSubmit} className="space-y-4">
-                    <BoxedInput
-                      type="email"
-                      placeholder={t("emailPlaceholder")}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="bg-white/10 border-white/20 text-white placeholder:text-gray-500"
-                    />
+                  <form onSubmit={handleInfoSubmit} className="space-y-4">
+                    {showEmail && (
+                      <BoxedInput
+                        type="email"
+                        placeholder={t("emailPlaceholder")}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        className="bg-white/10 border-white/20 text-white placeholder:text-gray-500"
+                      />
+                    )}
+                    {showPhone && (
+                      <BoxedInput
+                        type="tel"
+                        placeholder={t("phonePlaceholder")}
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        required
+                        className="bg-white/10 border-white/20 text-white placeholder:text-gray-500"
+                      />
+                    )}
                     <Button
                       type="submit"
                       className="w-full bg-gold hover:bg-gold/90"

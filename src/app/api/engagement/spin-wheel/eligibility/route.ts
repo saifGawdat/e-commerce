@@ -4,9 +4,16 @@ import prisma from "@/lib/prisma";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { email } = body;
+    const { email, phone } = body;
 
-    if (!email || !email.includes("@")) {
+    if (!email && !phone) {
+      return NextResponse.json(
+        { error: "Email or phone is required" },
+        { status: 400 }
+      );
+    }
+
+    if (email && !email.includes("@")) {
       return NextResponse.json(
         { error: "Valid email is required" },
         { status: 400 }
@@ -28,15 +35,20 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if email has spun recently
+    // Check if email or phone has spun recently
     const cooldownDays = settings.spinWheelCooldownDays || 7;
     const cooldownDate = new Date(Date.now() - cooldownDays * 24 * 60 * 60 * 1000);
 
+    const conditions = [];
+    if (email) {
+      conditions.push({ email: email.toLowerCase(), createdAt: { gte: cooldownDate } });
+    }
+    if (phone) {
+      conditions.push({ phone, createdAt: { gte: cooldownDate } });
+    }
+
     const recentSpin = await prisma.spinWheelEntry.findFirst({
-      where: {
-        email: email.toLowerCase(),
-        createdAt: { gte: cooldownDate },
-      },
+      where: { OR: conditions },
     });
 
     if (recentSpin) {

@@ -32,9 +32,16 @@ function selectPrize(prizes: Prize[]): { prize: Prize; index: number } {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { email, prizes } = body;
+    const { email, phone, prizes } = body;
 
-    if (!email || !email.includes("@")) {
+    if (!email && !phone) {
+      return NextResponse.json(
+        { error: "Email or phone is required" },
+        { status: 400 }
+      );
+    }
+
+    if (email && !email.includes("@")) {
       return NextResponse.json(
         { error: "Valid email is required" },
         { status: 400 }
@@ -66,11 +73,16 @@ export async function POST(request: Request) {
     const cooldownDays = settings.spinWheelCooldownDays || 7;
     const cooldownDate = new Date(Date.now() - cooldownDays * 24 * 60 * 60 * 1000);
 
+    const conditions = [];
+    if (email) {
+      conditions.push({ email: email.toLowerCase(), createdAt: { gte: cooldownDate } });
+    }
+    if (phone) {
+      conditions.push({ phone, createdAt: { gte: cooldownDate } });
+    }
+
     const recentSpin = await prisma.spinWheelEntry.findFirst({
-      where: {
-        email: email.toLowerCase(),
-        createdAt: { gte: cooldownDate },
-      },
+      where: { OR: conditions },
     });
 
     if (recentSpin) {
@@ -95,8 +107,8 @@ export async function POST(request: Request) {
       await prisma.coupon.create({
         data: {
           code: couponCode,
-          name: `Spin Wheel Prize - ${email}`,
-          description: `Spin wheel prize "${prize.label}" for ${email.toLowerCase()}`,
+          name: `Spin Wheel Prize - ${email || phone}`,
+          description: `Spin wheel prize "${prize.label}" for ${email ? email.toLowerCase() : phone}`,
           discountType,
           discountValue,
           maxUsageTotal: 1,
@@ -111,7 +123,8 @@ export async function POST(request: Request) {
     // Record the spin
     await prisma.spinWheelEntry.create({
       data: {
-        email: email.toLowerCase(),
+        email: email ? email.toLowerCase() : null,
+        phone: phone || null,
         prizeWon: prize.label,
         couponCode,
         expiresAt: couponCode
@@ -120,15 +133,17 @@ export async function POST(request: Request) {
       },
     });
 
-    // Add to newsletter
-    try {
-      await prisma.newsletterSubscriber.upsert({
-        where: { email: email.toLowerCase() },
-        create: { email: email.toLowerCase() },
-        update: {},
-      });
-    } catch (e) {
-      // Ignore newsletter errors
+    // Add to newsletter (only if email provided)
+    if (email) {
+      try {
+        await prisma.newsletterSubscriber.upsert({
+          where: { email: email.toLowerCase() },
+          create: { email: email.toLowerCase() },
+          update: {},
+        });
+      } catch (e) {
+        // Ignore newsletter errors
+      }
     }
 
     return NextResponse.json({

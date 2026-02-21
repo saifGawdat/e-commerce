@@ -20,9 +20,6 @@ export const MobileMenu: React.FC = () => {
     { name: t("home"), href: "/" },
     { name: t("shop"), href: "/shop" },
     { name: t("collections"), href: "/collections" },
-    { name: t("blog"), href: "/blog" },
-    { name: t("about"), href: "/about" },
-    { name: t("contact"), href: "/contact" },
   ];
 
   const categories = [

@@ -38,6 +38,7 @@ interface EngagementSettings {
   spinWheelTriggerDelay: number;
   spinWheelCooldownDays: number;
   spinWheelPrizes: unknown;
+  spinWheelCaptureField: string;
 
   // Stock Alert
   stockAlertEnabled: boolean;
@@ -79,6 +80,7 @@ const defaultSettings: EngagementSettings = {
   spinWheelTriggerDelay: 10,
   spinWheelCooldownDays: 7,
   spinWheelPrizes: null,
+  spinWheelCaptureField: "email",
   stockAlertEnabled: false,
   stockAlertThreshold: 10,
   stockAlertShowExact: true,

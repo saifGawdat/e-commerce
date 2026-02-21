@@ -11,6 +11,7 @@ import { motion } from "framer-motion";
 import {
   MessageCircle,
   CreditCard,
+  Banknote,
   ShoppingBag,
   ArrowLeft,
   Check,
@@ -121,6 +122,7 @@ interface CheckoutFormProps {
   whatsappEnabled: boolean;
   whatsappNumber: string;
   paymobEnabled: boolean;
+  codEnabled: boolean;
   userData?: UserData | null;
   shippingFeeBase?: number;
   freeShippingThreshold?: number;
@@ -132,6 +134,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   whatsappEnabled,
   whatsappNumber,
   paymobEnabled,
+  codEnabled,
   userData,
   shippingFeeBase = 50,
   freeShippingThreshold = 5000,
@@ -141,10 +144,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const router = useRouter();
   const { items, getTotal, clearCart } = useCartStore();
   const [paymentMethod, setPaymentMethod] = React.useState<
-    "whatsapp" | "paymob" | null
-  >(whatsappEnabled ? "whatsapp" : paymobEnabled ? "paymob" : null);
+    "whatsapp" | "paymob" | "cod" | null
+  >(whatsappEnabled ? "whatsapp" : paymobEnabled ? "paymob" : codEnabled ? "cod" : null);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [orderComplete, setOrderComplete] = React.useState(false);
+  const [completedPaymentMethod, setCompletedPaymentMethod] = React.useState<string | null>(null);
   const [hasTrackedAbandoned, setHasTrackedAbandoned] = React.useState(false);
 
   // Coupon state
@@ -525,10 +529,47 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         sessionStorage.removeItem("recoveryCoupon");
 
         clearCart();
+        setCompletedPaymentMethod("whatsapp");
         setOrderComplete(true);
       } else if (paymentMethod === "paymob") {
         // PayMob integration placeholder
         toast.error("PayMob integration coming soon");
+      } else if (paymentMethod === "cod") {
+        // Create order with Cash on Delivery
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...data,
+            items: items.map((item) => ({
+              productId: item.productId,
+              name: item.name,
+              price: item.price,
+              quantity: item.quantity,
+              size: item.size,
+            })),
+            subtotal,
+            shippingFee,
+            total,
+            discountAmount: discountAmount > 0 ? discountAmount : 0,
+            couponCode: appliedCoupon?.code || null,
+            pointsToRedeem: pointsToRedeem > 0 ? pointsToRedeem : undefined,
+            pointsDiscount: pointsDiscount > 0 ? pointsDiscount : undefined,
+            giftCardCode: appliedGiftCard?.code || undefined,
+            giftCardDiscount: giftCardDiscount > 0 ? giftCardDiscount : undefined,
+            paymentMethod: "cod",
+            status: "pending",
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to create order");
+        }
+
+        sessionStorage.removeItem("recoveryCoupon");
+        clearCart();
+        setCompletedPaymentMethod("cod");
+        setOrderComplete(true);
       }
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -568,21 +609,23 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         </div>
         <h2 className="font-heading text-2xl mb-4">Order Placed Successfully!</h2>
         <p className="text-gray-600 mb-8">
-          Thank you for your order. We've opened WhatsApp for you to confirm
-          your order with our team. If the window didn't open, please contact us
-          directly.
+          {completedPaymentMethod === "cod"
+            ? "Thank you for your order. You will pay in cash when your order is delivered. We'll contact you to confirm your order shortly."
+            : "Thank you for your order. We've opened WhatsApp for you to confirm your order with our team. If the window didn't open, please contact us directly."}
         </p>
         <div className="space-y-3">
-          <Button asChild fullWidth>
-            <a
-              href={`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle className="w-4 h-4 mr-2" />
-              Contact via WhatsApp
-            </a>
-          </Button>
+          {completedPaymentMethod === "whatsapp" && (
+            <Button asChild fullWidth>
+              <a
+                href={`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Contact via WhatsApp
+              </a>
+            </Button>
+          )}
           <Button variant="outline" asChild fullWidth>
             <Link href="/shop">Continue Shopping</Link>
           </Button>
@@ -765,7 +808,35 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
                 </label>
               )}
 
-              {!whatsappEnabled && !paymobEnabled && (
+              {codEnabled && (
+                <label
+                  className={`flex items-start gap-4 p-4 border cursor-pointer transition-colors ${
+                    paymentMethod === "cod"
+                      ? "border-gold bg-champagne-light/50"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={() => setPaymentMethod("cod")}
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Banknote className="w-5 h-5 text-amber-600" />
+                      <span className="font-medium">Cash on Delivery</span>
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Pay cash when your order is delivered.
+                    </p>
+                  </div>
+                </label>
+              )}
+
+              {!whatsappEnabled && !paymobEnabled && !codEnabled && (
                 <p className="text-gray-500 italic">
                   No payment methods available. Please contact us directly.
                 </p>
@@ -791,6 +862,12 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
               <>
                 <CreditCard className="w-4 h-4 mr-2" />
                 Proceed to Payment
+              </>
+            )}
+            {paymentMethod === "cod" && (
+              <>
+                <Banknote className="w-4 h-4 mr-2" />
+                Place Order — Cash on Delivery
               </>
             )}
             {!paymentMethod && "Select Payment Method"}

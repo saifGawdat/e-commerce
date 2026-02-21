@@ -64,6 +64,13 @@ export const defaultPageSeo: Record<
       "Complete your luxury jewelry order securely. Multiple payment options available including PayMob and Cash on Delivery.",
     metaKeywords: "checkout, payment, secure order",
   },
+  blog: {
+    metaTitle: "Blog - Jewelry Trends & Styling Tips",
+    metaDescription:
+      "Discover jewelry trends, styling tips, care guides, and behind-the-scenes stories from Femlura. Stay inspired with our latest articles.",
+    metaKeywords:
+      "jewelry blog, jewelry trends, styling tips, jewelry care, Femlura blog, fashion jewelry, jewelry guide",
+  },
 };
 
 export interface PageSeoData {

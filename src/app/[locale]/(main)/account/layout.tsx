@@ -4,6 +4,7 @@ import { AccountNav } from "@/components/account/account-nav";
 export const metadata = {
   title: "My Account",
   description: "Manage your Femlura account, orders, addresses, and profile.",
+  robots: { index: false, follow: false },
 };
 
 export default async function AccountLayout({

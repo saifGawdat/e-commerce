@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { SettingsProvider } from "@/providers/settings-provider";
 import { EngagementProvider } from "@/providers/engagement-provider";
 import { SocialProofPopup, ExitIntentPopup, SpinWheelPopup } from "@/components/engagement";
@@ -21,6 +22,8 @@ async function getFeatureSettings() {
         instagramFeedEnabled: true,
         flashSalesEnabled: true,
         blogEnabled: true,
+        whatsappEnabled: true,
+        whatsappNumber: true,
       },
     });
     return settings || {
@@ -30,6 +33,8 @@ async function getFeatureSettings() {
       instagramFeedEnabled: true,
       flashSalesEnabled: true,
       blogEnabled: true,
+      whatsappEnabled: true,
+      whatsappNumber: "+201234567890",
     };
   } catch {
     return {
@@ -39,6 +44,8 @@ async function getFeatureSettings() {
       instagramFeedEnabled: true,
       flashSalesEnabled: true,
       blogEnabled: true,
+      whatsappEnabled: true,
+      whatsappNumber: "+201234567890",
     };
   }
 }
@@ -71,6 +78,7 @@ async function getEngagementSettings() {
         spinWheelTriggerDelay: true,
         spinWheelCooldownDays: true,
         spinWheelPrizes: true,
+        spinWheelCaptureField: true,
         stockAlertEnabled: true,
         stockAlertThreshold: true,
         stockAlertShowExact: true,
@@ -108,6 +116,11 @@ export default async function MainLayout({
         <Header />
         <main className="min-h-screen">{children}</main>
         <Footer />
+        {featureSettings.whatsappEnabled && (
+          <WhatsAppButton
+            whatsappNumber={featureSettings.whatsappNumber || "+201234567890"}
+          />
+        )}
         <SocialProofPopup />
         <ExitIntentPopup />
         <SpinWheelPopup />

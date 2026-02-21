@@ -33,6 +33,7 @@ async function getSettings() {
       whatsappNumber: "+201234567890",
       paymobEnabled: false,
       paymobApiKey: null,
+      codEnabled: true,
       shippingFee: 50,
       freeShippingThreshold: 5000,
       loyaltyEnabled: false,
@@ -44,6 +45,7 @@ async function getSettings() {
       whatsappNumber: "+201234567890",
       paymobEnabled: false,
       paymobApiKey: null,
+      codEnabled: true,
       shippingFee: 50,
       freeShippingThreshold: 5000,
       loyaltyEnabled: false,
@@ -98,6 +100,7 @@ export default async function CheckoutPage() {
           whatsappEnabled={settings.whatsappEnabled}
           whatsappNumber={settings.whatsappNumber || "+201234567890"}
           paymobEnabled={settings.paymobEnabled}
+          codEnabled={settings.codEnabled}
           userData={userData}
           shippingFeeBase={Number(settings.shippingFee) || 50}
           freeShippingThreshold={settings.freeShippingThreshold ? Number(settings.freeShippingThreshold) : 5000}

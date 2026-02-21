@@ -117,6 +117,7 @@ const settingsSchema = z.object({
   spinWheelEnabled: z.boolean(),
   spinWheelTriggerDelay: z.number().min(0).max(120),
   spinWheelCooldownDays: z.number().min(1).max(30),
+  spinWheelCaptureField: z.string(),
   stockAlertEnabled: z.boolean(),
   stockAlertThreshold: z.number().min(1).max(100),
   stockAlertShowExact: z.boolean(),
@@ -1205,21 +1206,35 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({
               </label>
             </div>
             {spinWheelEnabled && (
-              <div className="grid sm:grid-cols-2 gap-4">
-                <BoxedInput
-                  label="Trigger Delay (sec)"
-                  type="number"
-                  min={0}
-                  max={120}
-                  {...register("spinWheelTriggerDelay", { valueAsNumber: true })}
-                />
-                <BoxedInput
-                  label="Cooldown (days)"
-                  type="number"
-                  min={1}
-                  max={30}
-                  {...register("spinWheelCooldownDays", { valueAsNumber: true })}
-                />
+              <div className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <BoxedInput
+                    label="Trigger Delay (sec)"
+                    type="number"
+                    min={0}
+                    max={120}
+                    {...register("spinWheelTriggerDelay", { valueAsNumber: true })}
+                  />
+                  <BoxedInput
+                    label="Cooldown (days)"
+                    type="number"
+                    min={1}
+                    max={30}
+                    {...register("spinWheelCooldownDays", { valueAsNumber: true })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Capture Field</label>
+                  <select
+                    className="w-full border border-gray-200 px-4 py-3 text-sm focus:border-gold focus:outline-none"
+                    {...register("spinWheelCaptureField")}
+                  >
+                    <option value="email">Email Only</option>
+                    <option value="phone">Phone Only</option>
+                    <option value="both">Email & Phone</option>
+                  </select>
+                  <p className="text-xs text-gray-500 mt-1">What information to collect before spinning</p>
+                </div>
               </div>
             )}
           </div>

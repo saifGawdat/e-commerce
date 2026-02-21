@@ -32,9 +32,6 @@ export const Header: React.FC = () => {
   const navigation = [
     { name: t("shop"), href: "/shop" },
     { name: t("collections"), href: "/collections" },
-    { name: t("blog"), href: "/blog" },
-    { name: t("about"), href: "/about" },
-    { name: t("contact"), href: "/contact" },
   ];
 
   // Check if we're on the home page
@@ -96,9 +93,9 @@ export const Header: React.FC = () => {
                 <Menu className="w-6 h-6" />
               </button>
 
-              {/* Navigation - Desktop Left */}
+              {/* Navigation - Desktop */}
               <nav className="hidden lg:flex items-center gap-8">
-                {navigation.slice(0, 2).map((item) => (
+                {navigation.map((item) => (
                   <Link
                     key={item.name}
                     href={item.href}
@@ -122,28 +119,14 @@ export const Header: React.FC = () => {
               </Link>
             </div>
 
-            {/* Right Section - Desktop Nav + Actions */}
+            {/* Right Section - Actions */}
             <div className="flex-1 flex items-center justify-end gap-4 lg:gap-8">
-              {/* Navigation - Desktop Right */}
-              <nav className="hidden lg:flex items-center gap-8">
-                {navigation.slice(2).map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={cn(
-                      "text-sm uppercase tracking-widest luxury-underline",
-                      pathname === item.href && "font-medium"
-                    )}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
-              </nav>
-
               {/* Actions */}
               <div className="flex items-center gap-1 lg:gap-2">
-                {/* Language Switcher */}
-                <LanguageSwitcher />
+                {/* Language Switcher - desktop only (available in mobile menu) */}
+                <div className="hidden lg:block">
+                  <LanguageSwitcher />
+                </div>
 
                 {/* Search */}
                 <button

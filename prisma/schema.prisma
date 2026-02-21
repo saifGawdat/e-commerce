@@ -131,6 +131,7 @@ model Settings {
   spinWheelTriggerDelay       Int      @default(10)      // seconds
   spinWheelCooldownDays       Int      @default(7)
   spinWheelPrizes             Json?
+  spinWheelCaptureField       String   @default("email") // "email" | "phone" | "both"
 
   // 7. Stock Countdown Alert
   stockAlertEnabled           Boolean  @default(false)
@@ -943,13 +944,15 @@ model SocialProofEvent {
 // Spin Wheel Entries
 model SpinWheelEntry {
   id         String    @id @default(cuid())
-  email      String
+  email      String?
+  phone      String?
   prizeWon   String
   couponCode String?
   expiresAt  DateTime?
   createdAt  DateTime  @default(now())
 
   @@index([email])
+  @@index([phone])
 }
 
 // Visitor Sessions (for live counter)

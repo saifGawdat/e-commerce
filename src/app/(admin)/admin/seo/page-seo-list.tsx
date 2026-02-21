@@ -25,6 +25,7 @@ const pageLabels: Record<string, string> = {
   about: "About Us",
   contact: "Contact Page",
   collections: "Collections Page",
+  blog: "Blog Page",
   cart: "Shopping Cart",
   wishlist: "Wishlist",
   checkout: "Checkout",
