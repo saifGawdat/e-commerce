@@ -26,45 +26,63 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function getSettings() {
-  const settings = await prisma.settings.findFirst();
-  return settings || {
-    whatsappEnabled: true,
-    whatsappNumber: "+201234567890",
-    paymobEnabled: false,
-    paymobApiKey: null,
-    shippingFee: 50,
-    freeShippingThreshold: 5000,
-    loyaltyEnabled: false,
-    giftCardsEnabled: false,
-  };
+  try {
+    const settings = await prisma.settings.findFirst();
+    return settings || {
+      whatsappEnabled: true,
+      whatsappNumber: "+201234567890",
+      paymobEnabled: false,
+      paymobApiKey: null,
+      shippingFee: 50,
+      freeShippingThreshold: 5000,
+      loyaltyEnabled: false,
+      giftCardsEnabled: false,
+    };
+  } catch {
+    return {
+      whatsappEnabled: true,
+      whatsappNumber: "+201234567890",
+      paymobEnabled: false,
+      paymobApiKey: null,
+      shippingFee: 50,
+      freeShippingThreshold: 5000,
+      loyaltyEnabled: false,
+      giftCardsEnabled: false,
+    };
+  }
 }
 
 export default async function CheckoutPage() {
   const settings = await getSettings();
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch {}
 
   // Get user data with default address if logged in
   let userData = null;
-  if (session?.user?.id) {
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      include: {
-        addresses: {
-          where: { isDefault: true },
-          take: 1,
+  try {
+    if (session?.user?.id) {
+      const user = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        include: {
+          addresses: {
+            where: { isDefault: true },
+            take: 1,
+          },
         },
-      },
-    });
-    if (user) {
-      const defaultAddress = user.addresses[0];
-      userData = {
-        email: user.email,
-        name: user.name,
-        phone: user.phone,
-        address: defaultAddress,
-      };
+      });
+      if (user) {
+        const defaultAddress = user.addresses[0];
+        userData = {
+          email: user.email,
+          name: user.name,
+          phone: user.phone,
+          address: defaultAddress,
+        };
+      }
     }
-  }
+  } catch {}
 
   return (
     <div className="pt-24">

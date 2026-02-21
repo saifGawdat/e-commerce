@@ -35,24 +35,28 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function getCollections() {
-  return prisma.collection.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      products: {
-        include: {
-          product: {
-            include: {
-              images: {
-                take: 1,
-                orderBy: { position: "asc" },
+  try {
+    return await prisma.collection.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        products: {
+          include: {
+            product: {
+              include: {
+                images: {
+                  take: 1,
+                  orderBy: { position: "asc" },
+                },
               },
             },
           },
+          take: 4,
         },
-        take: 4,
       },
-    },
-  });
+    });
+  } catch {
+    return [];
+  }
 }
 
 export default async function CollectionsPage() {
