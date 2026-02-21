@@ -1,9 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { getServerSession } from "next-auth";
 import prisma from "@/lib/prisma";
 import { PostForm } from "../post-form";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 
 async function getCategories() {
   return prisma.blogCategory.findMany({
@@ -15,7 +14,7 @@ async function getCategories() {
 export default async function NewBlogPostPage() {
   const [categories, session] = await Promise.all([
     getCategories(),
-    getServerSession(authOptions),
+    auth(),
   ]);
 
   return (
