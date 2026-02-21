@@ -366,7 +366,7 @@ export default function GiftCardDetailPage() {
                   <div className="flex gap-2">
                     <Button
                       type="button"
-                      variant={adjustType === "credit" ? "default" : "outline"}
+                      variant={adjustType === "credit" ? "primary" : "outline"}
                       onClick={() => setAdjustType("credit")}
                       className="flex-1 gap-2"
                     >
@@ -375,7 +375,7 @@ export default function GiftCardDetailPage() {
                     </Button>
                     <Button
                       type="button"
-                      variant={adjustType === "debit" ? "default" : "outline"}
+                      variant={adjustType === "debit" ? "primary" : "outline"}
                       onClick={() => setAdjustType("debit")}
                       className="flex-1 gap-2"
                     >
