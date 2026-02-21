@@ -3,8 +3,9 @@ import { ContactForm } from "./contact-form";
 import { Mail, Phone, MapPin, MessageCircle, Clock, Instagram, Facebook } from "lucide-react";
 import { getPageSeo } from "@/lib/get-page-seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("contact");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const seo = await getPageSeo("contact", locale);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
 
   return {

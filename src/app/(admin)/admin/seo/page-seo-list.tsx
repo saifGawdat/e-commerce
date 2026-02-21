@@ -4,13 +4,18 @@ import * as React from "react";
 import { Search, Edit2, Check, X, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoxedInput } from "@/components/ui/input";
+import { MediaPicker } from "@/components/admin/media-picker";
 import { toast } from "sonner";
+import Image from "next/image";
 
 interface PageSeoItem {
   page: string;
   metaTitle: string;
   metaDescription: string;
   metaKeywords: string;
+  metaTitleAr: string;
+  metaDescriptionAr: string;
+  metaKeywordsAr: string;
   ogImage: string | null;
   isCustomized: boolean;
 }
@@ -146,6 +151,18 @@ export const PageSeoList: React.FC<PageSeoListProps> = ({ initialData }) => {
                 placeholder="Page title for search engines"
               />
 
+              <BoxedInput
+                label="Meta Title (Arabic)"
+                value={formData?.metaTitleAr || ""}
+                onChange={(e) =>
+                  setFormData((prev) =>
+                    prev ? { ...prev, metaTitleAr: e.target.value } : null
+                  )
+                }
+                placeholder="عنوان الصفحة لمحركات البحث"
+                dir="rtl"
+              />
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Meta Description
@@ -169,6 +186,30 @@ export const PageSeoList: React.FC<PageSeoListProps> = ({ initialData }) => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Meta Description (Arabic)
+                </label>
+                <textarea
+                  className="w-full border border-gray-200 px-4 py-3 text-sm focus:border-gold focus:outline-none"
+                  rows={3}
+                  dir="rtl"
+                  value={formData?.metaDescriptionAr || ""}
+                  onChange={(e) =>
+                    setFormData((prev) =>
+                      prev
+                        ? { ...prev, metaDescriptionAr: e.target.value }
+                        : null
+                    )
+                  }
+                  placeholder="وصف يظهر في نتائج البحث (١٥٠-١٦٠ حرف)"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  {formData?.metaDescriptionAr?.length || 0} characters
+                  (recommended: 150-160)
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Keywords
                 </label>
                 <textarea
@@ -184,15 +225,33 @@ export const PageSeoList: React.FC<PageSeoListProps> = ({ initialData }) => {
                 />
               </div>
 
-              <BoxedInput
-                label="OG Image URL (optional)"
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Keywords (Arabic)
+                </label>
+                <textarea
+                  className="w-full border border-gray-200 px-4 py-3 text-sm focus:border-gold focus:outline-none"
+                  rows={2}
+                  dir="rtl"
+                  value={formData?.metaKeywordsAr || ""}
+                  onChange={(e) =>
+                    setFormData((prev) =>
+                      prev ? { ...prev, metaKeywordsAr: e.target.value } : null
+                    )
+                  }
+                  placeholder="كلمات مفتاحية مفصولة بفواصل"
+                />
+              </div>
+
+              <MediaPicker
+                label="OG Image (optional)"
                 value={formData?.ogImage || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setFormData((prev) =>
-                    prev ? { ...prev, ogImage: e.target.value } : null
+                    prev ? { ...prev, ogImage: url } : null
                   )
                 }
-                placeholder="/og-image.jpg or https://..."
+                placeholder="Select or upload an OG image"
               />
             </div>
           ) : (
@@ -235,18 +294,56 @@ export const PageSeoList: React.FC<PageSeoListProps> = ({ initialData }) => {
                   <span className="text-gray-500">Title:</span>
                   <p className="text-gray-900">{item.metaTitle}</p>
                 </div>
+                {item.metaTitleAr && (
+                  <div>
+                    <span className="text-gray-500">Title (AR):</span>
+                    <p className="text-gray-900" dir="rtl">
+                      {item.metaTitleAr}
+                    </p>
+                  </div>
+                )}
                 <div>
                   <span className="text-gray-500">Description:</span>
                   <p className="text-gray-700 line-clamp-2">
                     {item.metaDescription}
                   </p>
                 </div>
+                {item.metaDescriptionAr && (
+                  <div>
+                    <span className="text-gray-500">Description (AR):</span>
+                    <p className="text-gray-700 line-clamp-2" dir="rtl">
+                      {item.metaDescriptionAr}
+                    </p>
+                  </div>
+                )}
                 <div>
                   <span className="text-gray-500">Keywords:</span>
                   <p className="text-gray-600 text-xs line-clamp-1">
                     {item.metaKeywords}
                   </p>
                 </div>
+                {item.metaKeywordsAr && (
+                  <div>
+                    <span className="text-gray-500">Keywords (AR):</span>
+                    <p className="text-gray-600 text-xs line-clamp-1" dir="rtl">
+                      {item.metaKeywordsAr}
+                    </p>
+                  </div>
+                )}
+                {item.ogImage && (
+                  <div>
+                    <span className="text-gray-500">OG Image:</span>
+                    <div className="mt-1 relative h-20 w-36 border border-gray-100 bg-gray-50">
+                      <Image
+                        src={item.ogImage}
+                        alt="OG Image"
+                        fill
+                        className="object-cover"
+                        unoptimized
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

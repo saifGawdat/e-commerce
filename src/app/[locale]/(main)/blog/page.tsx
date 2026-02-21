@@ -9,8 +9,9 @@ interface BlogPageProps {
   searchParams: Promise<{ category?: string; page?: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("blog");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const seo = await getPageSeo("blog", locale);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
 
   return {

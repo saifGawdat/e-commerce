@@ -4,7 +4,16 @@ import prisma from "@/lib/prisma";
 export async function PUT(request: Request) {
   try {
     const body = await request.json();
-    const { page, metaTitle, metaDescription, metaKeywords, ogImage } = body;
+    const {
+      page,
+      metaTitle,
+      metaDescription,
+      metaKeywords,
+      metaTitleAr,
+      metaDescriptionAr,
+      metaKeywordsAr,
+      ogImage,
+    } = body;
 
     if (!page) {
       return NextResponse.json(
@@ -19,6 +28,9 @@ export async function PUT(request: Request) {
         metaTitle,
         metaDescription,
         metaKeywords,
+        metaTitleAr: metaTitleAr || null,
+        metaDescriptionAr: metaDescriptionAr || null,
+        metaKeywordsAr: metaKeywordsAr || null,
         ogImage: ogImage || null,
       },
       create: {
@@ -26,6 +38,9 @@ export async function PUT(request: Request) {
         metaTitle,
         metaDescription,
         metaKeywords,
+        metaTitleAr: metaTitleAr || null,
+        metaDescriptionAr: metaDescriptionAr || null,
+        metaKeywordsAr: metaKeywordsAr || null,
         ogImage: ogImage || null,
       },
     });

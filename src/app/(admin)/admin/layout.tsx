@@ -30,6 +30,7 @@ import {
   Award,
   Gift,
   Bell,
+  ImageIcon,
 } from "lucide-react";
 
 const navigation = [
@@ -50,6 +51,7 @@ const navigation = [
   { name: "Abandoned Carts", href: "/admin/abandoned-carts", icon: ShoppingBag },
   { name: "Messages", href: "/admin/messages", icon: MessageSquare },
   { name: "Newsletter", href: "/admin/newsletter", icon: Mail },
+  { name: "Media Library", href: "/admin/media", icon: ImageIcon },
   { name: "Instagram Feed", href: "/admin/instagram", icon: Instagram },
   { name: "SEO", href: "/admin/seo", icon: Search },
   { name: "Settings", href: "/admin/settings", icon: Settings },

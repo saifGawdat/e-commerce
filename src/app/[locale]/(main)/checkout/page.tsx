@@ -6,8 +6,9 @@ import { auth } from "@/lib/auth";
 import { CheckoutForm } from "./checkout-form";
 import { getPageSeo } from "@/lib/get-page-seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("checkout");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const seo = await getPageSeo("checkout", locale);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
 
   return {

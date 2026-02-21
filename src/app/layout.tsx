@@ -164,7 +164,7 @@ export default async function RootLayout({
         <JsonLd data={websiteSchema} />
         <JsonLd data={localBusinessSchema} />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-body antialiased" suppressHydrationWarning>
         <SessionProvider>
           <AnalyticsProvider initialSettings={analyticsSettings}>
             {children}

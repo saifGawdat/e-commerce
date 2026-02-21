@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Gem, Heart, Award, Shield } from "lucide-react";
 import { getPageSeo } from "@/lib/get-page-seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo("about");
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const seo = await getPageSeo("about", locale);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
 
   return {

@@ -20,7 +20,8 @@ interface ShopPageProps {
   }>;
 }
 
-export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: ShopPageProps): Promise<Metadata> {
+  const { locale } = await params;
   const resolvedParams = await searchParams;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
 
@@ -63,7 +64,7 @@ export async function generateMetadata({ searchParams }: ShopPageProps): Promise
   }
 
   // Default shop page SEO
-  const seo = await getPageSeo("shop");
+  const seo = await getPageSeo("shop", locale);
 
   return {
     title: seo.metaTitle,

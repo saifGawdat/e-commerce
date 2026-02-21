@@ -456,11 +456,14 @@ model ContactMessage {
 model PageSeo {
   id              String   @id @default(cuid())
   page            String   @unique // home, about, contact, shop, collections, cart, wishlist, checkout
-  metaTitle       String?
-  metaDescription String?  @db.Text
-  metaKeywords    String?  @db.Text
-  ogImage         String?
-  updatedAt       DateTime @updatedAt
+  metaTitle         String?
+  metaDescription   String?  @db.Text
+  metaKeywords      String?  @db.Text
+  metaTitleAr       String?
+  metaDescriptionAr String?  @db.Text
+  metaKeywordsAr    String?  @db.Text
+  ogImage           String?
+  updatedAt         DateTime @updatedAt
 
   @@index([page])
 }
