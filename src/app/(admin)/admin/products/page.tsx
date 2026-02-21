@@ -1,39 +1,92 @@
-export const dynamic = "force-dynamic";
+"use client";
 
+import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import prisma from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
-import { Plus, Package, Edit, Trash2 } from "lucide-react";
+import { Plus, Package, Edit, Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DeleteProductButton } from "./delete-button";
+import { toast } from "sonner";
 
-async function getProducts() {
-  return prisma.product.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      images: {
-        take: 1,
-        orderBy: { position: "asc" },
-      },
-      category: {
-        select: { name: true },
-      },
-    },
-  });
+interface Product {
+  id: string;
+  name: string;
+  nameAr: string | null;
+  slug: string;
+  sku: string | null;
+  price: number;
+  comparePrice: number | null;
+  stockQuantity: number;
+  inStock: boolean;
+  featured: boolean;
+  isNew: boolean;
+  createdAt: string;
+  images: { id: string; url: string; alt: string | null }[];
+  category: { name: string };
+  _count: { orderItems: number };
 }
 
-export default async function ProductsPage() {
-  const products = await getProducts();
+export default function ProductsPage() {
+  const [products, setProducts] = React.useState<Product[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [search, setSearch] = React.useState("");
+  const [sortBy, setSortBy] = React.useState("createdAt");
+  const [page, setPage] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
+  const [total, setTotal] = React.useState(0);
+
+  const fetchData = React.useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: "20",
+        sortBy,
+        sortOrder: "desc",
+      });
+      if (search) params.append("search", search);
+
+      const response = await fetch(`/api/admin/products?${params}`);
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.error);
+
+      setProducts(data.products);
+      setTotalPages(data.pagination.totalPages);
+      setTotal(data.pagination.total);
+    } catch {
+      toast.error("Failed to fetch products");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [page, search, sortBy]);
+
+  React.useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPage(1);
+    fetchData();
+  };
 
   return (
-    <div>
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-heading">Products</h1>
           <p className="text-gray-500 mt-1">
-            Manage your product catalog ({products.length} products)
+            Manage your product catalog ({total} products)
           </p>
         </div>
         <Button asChild>
@@ -44,8 +97,41 @@ export default async function ProductsPage() {
         </Button>
       </div>
 
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <form onSubmit={handleSearch} className="flex-1 min-w-0">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              placeholder="Search by product name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-12 border border-gray-200 bg-white pl-10 pr-4 text-sm text-black placeholder:text-gray-400 rounded-lg transition-colors focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
+            />
+          </div>
+        </form>
+
+        <div className="w-auto shrink-0">
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="createdAt">Date (Newest)</SelectItem>
+              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="price">Price</SelectItem>
+              <SelectItem value="stock">Stock</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       {/* Products Table */}
-      {products.length > 0 ? (
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+        </div>
+      ) : products.length > 0 ? (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
@@ -156,15 +242,42 @@ export default async function ProductsPage() {
       ) : (
         <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
           <Package className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium mb-2">No products yet</h3>
+          <h3 className="text-lg font-medium mb-2">No products found</h3>
           <p className="text-gray-500 mb-6">
-            Add your first product to start selling.
+            {search ? "Try a different search term." : "Add your first product to start selling."}
           </p>
-          <Button asChild>
-            <Link href="/admin/products/new">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Product
-            </Link>
+          {!search && (
+            <Button asChild>
+              <Link href="/admin/products/new">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Product
+              </Link>
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+          >
+            Previous
+          </Button>
+          <span className="flex items-center px-4 text-sm text-gray-500">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+          >
+            Next
           </Button>
         </div>
       )}

@@ -1,6 +1,82 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+
+// GET all products with pagination and search (admin)
+export async function GET(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const searchParams = request.nextUrl.searchParams;
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const search = searchParams.get("search") || "";
+    const sortBy = searchParams.get("sortBy") || "createdAt";
+    const sortOrder = searchParams.get("sortOrder") || "desc";
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search } },
+        { nameAr: { contains: search } },
+      ];
+    }
+
+    const orderBy: any = {};
+    if (sortBy === "name") {
+      orderBy.name = sortOrder;
+    } else if (sortBy === "price") {
+      orderBy.price = sortOrder;
+    } else if (sortBy === "stock") {
+      orderBy.stockQuantity = sortOrder;
+    } else {
+      orderBy.createdAt = sortOrder;
+    }
+
+    const [products, total] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        orderBy,
+        skip,
+        take: limit,
+        include: {
+          images: {
+            take: 1,
+            orderBy: { position: "asc" },
+          },
+          category: {
+            select: { name: true },
+          },
+          _count: {
+            select: { orderItems: true },
+          },
+        },
+      }),
+      prisma.product.count({ where }),
+    ]);
+
+    return NextResponse.json({
+      products,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch products" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {
