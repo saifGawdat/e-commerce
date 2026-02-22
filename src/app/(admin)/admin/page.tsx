@@ -4,43 +4,55 @@ import prisma from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import {
   Package,
-  ShoppingCart,
   Users,
   DollarSign,
-  TrendingUp,
   Clock,
+  CheckCircle,
+  Truck,
+  XCircle,
 } from "lucide-react";
 
 async function getStats() {
   const [
     productsCount,
-    ordersCount,
+    completedOrders,
+    pendingOrders,
+    shippedOrders,
+    cancelledOrders,
     customersCount,
     recentOrders,
-    pendingOrders,
     totalRevenue,
   ] = await Promise.all([
     prisma.product.count(),
-    prisma.order.count(),
+    prisma.order.count({ where: { status: "DELIVERED" } }),
+    prisma.order.count({
+      where: {
+        status: { in: ["PENDING", "CONFIRMED", "PROCESSING"] },
+      },
+    }),
+    prisma.order.count({ where: { status: "SHIPPED" } }),
+    prisma.order.count({ where: { status: "CANCELLED" } }),
     prisma.user.count({ where: { role: "CUSTOMER" } }),
     prisma.order.findMany({
       take: 5,
       orderBy: { createdAt: "desc" },
       include: { items: true },
+      where: { status: { not: "CANCELLED" } },
     }),
-    prisma.order.count({ where: { status: "PENDING" } }),
     prisma.order.aggregate({
       _sum: { total: true },
-      where: { paymentStatus: "PAID" },
+      where: { paymentStatus: "PAID", status: { not: "CANCELLED" } },
     }),
   ]);
 
   return {
     productsCount,
-    ordersCount,
+    completedOrders,
+    pendingOrders,
+    shippedOrders,
+    cancelledOrders,
     customersCount,
     recentOrders,
-    pendingOrders,
     totalRevenue: totalRevenue._sum.total
       ? Number(totalRevenue._sum.total)
       : 0,
@@ -50,18 +62,12 @@ async function getStats() {
 export default async function AdminDashboard() {
   const stats = await getStats();
 
-  const statCards = [
-    {
-      title: "Total Products",
-      value: stats.productsCount.toString(),
-      icon: Package,
-      color: "bg-blue-500",
-    },
+  const overviewCards = [
     {
       title: "Total Orders",
-      value: stats.ordersCount.toString(),
-      icon: ShoppingCart,
-      color: "bg-green-500",
+      value: stats.completedOrders + stats.pendingOrders + stats.shippedOrders + stats.cancelledOrders,
+      icon: Package,
+      color: "bg-blue-500",
     },
     {
       title: "Customers",
@@ -77,28 +83,70 @@ export default async function AdminDashboard() {
     },
   ];
 
+  const orderStatusCards = [
+    {
+      title: "Completed",
+      value: stats.completedOrders.toString(),
+      icon: CheckCircle,
+      color: "bg-green-500",
+    },
+    {
+      title: "Pending",
+      value: stats.pendingOrders.toString(),
+      icon: Clock,
+      color: "bg-amber-500",
+    },
+    {
+      title: "Shipped",
+      value: stats.shippedOrders.toString(),
+      icon: Truck,
+      color: "bg-indigo-500",
+    },
+    {
+      title: "Cancelled",
+      value: stats.cancelledOrders.toString(),
+      icon: XCircle,
+      color: "bg-red-500",
+    },
+  ];
+
+  const StatCard = ({
+    stat,
+  }: {
+    stat: (typeof overviewCards)[0] | (typeof orderStatusCards)[0];
+  }) => (
+    <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="flex items-center gap-4">
+        <div
+          className={`w-12 h-12 ${stat.color} rounded-lg flex items-center justify-center`}
+        >
+          <stat.icon className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <p className="text-sm text-gray-500">{stat.title}</p>
+          <p className="text-2xl font-semibold">{stat.value}</p>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-8">
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {statCards.map((stat) => (
-          <div
-            key={stat.title}
-            className="bg-white rounded-lg border border-gray-200 p-6"
-          >
-            <div className="flex items-center gap-4">
-              <div
-                className={`w-12 h-12 ${stat.color} rounded-lg flex items-center justify-center`}
-              >
-                <stat.icon className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">{stat.title}</p>
-                <p className="text-2xl font-semibold">{stat.value}</p>
-              </div>
-            </div>
-          </div>
+      {/* Overview Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        {overviewCards.map((stat) => (
+          <StatCard key={stat.title} stat={stat} />
         ))}
+      </div>
+
+      {/* Order Status Stats */}
+      <div>
+        <h2 className="text-sm font-medium text-gray-500 mb-4">Order Status</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {orderStatusCards.map((stat) => (
+            <StatCard key={stat.title} stat={stat} />
+          ))}
+        </div>
       </div>
 
       {/* Quick Stats */}
@@ -148,11 +196,15 @@ export default async function AdminDashboard() {
                         ? "bg-yellow-100 text-yellow-800"
                         : order.status === "CONFIRMED"
                           ? "bg-blue-100 text-blue-800"
-                          : order.status === "SHIPPED"
+                          : order.status === "PROCESSING"
                             ? "bg-purple-100 text-purple-800"
-                            : order.status === "DELIVERED"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-gray-100 text-gray-800"
+                            : order.status === "SHIPPED"
+                              ? "bg-indigo-100 text-indigo-800"
+                              : order.status === "DELIVERED"
+                                ? "bg-green-100 text-green-800"
+                                : order.status === "CANCELLED"
+                                  ? "bg-red-100 text-red-800"
+                                  : "bg-gray-100 text-gray-800"
                     }`}
                   >
                     {order.status}

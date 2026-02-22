@@ -12,7 +12,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-gold text-black hover:bg-gold-dark active:scale-[0.98]",
+          "bg-gold text-white hover:bg-gold-dark active:scale-[0.98]",
         secondary:
           "bg-black text-white hover:bg-gray-800 active:scale-[0.98]",
         outline:

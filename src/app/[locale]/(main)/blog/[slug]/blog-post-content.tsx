@@ -135,7 +135,7 @@ export const BlogPostContent: React.FC<BlogPostContentProps> = ({
                 {post.category && (
                   <Link
                     href={`/blog?category=${post.category.slug}`}
-                    className="inline-block px-3 py-1 bg-gold text-black text-xs uppercase tracking-wider mb-4"
+                    className="inline-block px-3 py-1 bg-gold text-white text-xs uppercase tracking-wider mb-4"
                   >
                     {categoryName}
                   </Link>
@@ -152,7 +152,7 @@ export const BlogPostContent: React.FC<BlogPostContentProps> = ({
               {post.category && (
                 <Link
                   href={`/blog?category=${post.category.slug}`}
-                  className="inline-block px-3 py-1 bg-gold text-black text-xs uppercase tracking-wider mb-4"
+                  className="inline-block px-3 py-1 bg-gold text-white text-xs uppercase tracking-wider mb-4"
                 >
                   {categoryName}
                 </Link>

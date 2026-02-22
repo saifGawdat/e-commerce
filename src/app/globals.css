@@ -76,14 +76,16 @@
 /* Luxury Design System for Femlura */
 
 @theme inline {
-  /* Colors */
+  /* Colors - Green & White theme */
   --color-black: #000000;
   --color-white: #FFFFFF;
-  --color-gold: #D4AF37;
-  --color-gold-light: #E5C76B;
-  --color-gold-dark: #B8962E;
-  --color-champagne: #F7E7CE;
-  --color-champagne-light: #FBF3E8;
+  /* Primary green (replaces gold in utilities: bg-gold, text-gold, etc.) */
+  --color-gold: #16a34a;
+  --color-gold-light: #22c55e;
+  --color-gold-dark: #15803d;
+  /* Light green / white tints (replaces champagne) */
+  --color-champagne: #dcfce7;
+  --color-champagne-light: #f0fdf4;
   --color-gray-50: #FAFAFA;
   --color-gray-100: #F5F5F5;
   --color-gray-200: #E5E5E5;
@@ -99,7 +101,7 @@
   --color-background: var(--color-white);
   --color-foreground: var(--color-black);
   --color-primary: var(--color-gold);
-  --color-primary-foreground: var(--color-black);
+  --color-primary-foreground: var(--color-white);
   --color-secondary: var(--color-black);
   --color-secondary-foreground: var(--color-white);
   --color-muted: var(--color-gray-100);
@@ -184,7 +186,7 @@
 /* Selection */
 ::selection {
   background-color: var(--color-gold);
-  color: var(--color-black);
+  color: var(--color-white);
 }
 
 /* Scrollbar - Elegant Thin */
@@ -266,7 +268,7 @@
   width: 100%;
 }
 
-/* Gold Gradient Text */
+/* Green Gradient Text */
 .text-gold-gradient {
   background: linear-gradient(135deg, var(--color-gold-light) 0%, var(--color-gold) 50%, var(--color-gold-dark) 100%);
   -webkit-background-clip: text;

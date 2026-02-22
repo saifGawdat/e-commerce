@@ -76,6 +76,17 @@ export async function POST(request: NextRequest) {
 // Get abandoned cart by recovery code
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth();
+    if (session?.user?.role === "ADMIN") {
+      return NextResponse.json(
+        {
+          error:
+            "This recovery link is for the customer. Open it in a private window or when logged out to restore the cart.",
+        },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const code = searchParams.get("code");
 

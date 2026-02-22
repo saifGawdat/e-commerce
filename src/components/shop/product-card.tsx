@@ -198,7 +198,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               className={cn(
                 "w-full py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors",
                 product.inStock
-                  ? "bg-black text-white hover:bg-gold hover:text-black"
+                  ? "bg-black text-white hover:bg-gold hover:text-white"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               )}
             >

@@ -258,7 +258,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-heading">{t("filters.title")}</h3>
             {activeFiltersCount > 0 && (
-              <span className="text-xs bg-gold text-black px-2 py-1">
+              <span className="text-xs bg-gold text-white px-2 py-1">
                 {activeFiltersCount}
               </span>
             )}
@@ -280,7 +280,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
             <SlidersHorizontal className="w-4 h-4 mr-2" />
             {t("filters.title")}
             {activeFiltersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 bg-gold text-black text-xs">
+              <span className="ml-2 px-2 py-0.5 bg-gold text-white text-xs">
                 {activeFiltersCount}
               </span>
             )}

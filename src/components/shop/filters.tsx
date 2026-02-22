@@ -332,7 +332,7 @@ export const Filters: React.FC<FiltersProps> = ({
           <SlidersHorizontal className="w-4 h-4 mr-2" />
           Filters
           {activeFiltersCount > 0 && (
-            <span className="ml-2 px-2 py-0.5 bg-gold text-black text-xs">
+            <span className="ml-2 px-2 py-0.5 bg-gold text-white text-xs">
               {activeFiltersCount}
             </span>
           )}

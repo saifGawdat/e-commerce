@@ -61,7 +61,7 @@ export default async function CollectionsPage() {
                   </div>
                 )}
                 {collection.featured && (
-                  <span className="absolute top-3 left-3 px-2 py-1 bg-gold text-black text-xs flex items-center gap-1">
+                  <span className="absolute top-3 left-3 px-2 py-1 bg-gold text-white text-xs flex items-center gap-1">
                     <Star className="w-3 h-3" />
                     Featured
                   </span>

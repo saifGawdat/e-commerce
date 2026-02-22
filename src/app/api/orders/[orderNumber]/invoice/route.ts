@@ -42,8 +42,8 @@ export async function GET(request: NextRequest, { params }: Params) {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
 
-    // Colors
-    const goldColor: [number, number, number] = [189, 158, 93]; // #BD9E5D
+    // Colors (green & white theme)
+    const primaryColor: [number, number, number] = [22, 163, 74]; // #16a34a
     const darkColor: [number, number, number] = [31, 31, 31];
     const grayColor: [number, number, number] = [107, 114, 128];
 
@@ -60,7 +60,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 
     // Invoice Title
     doc.setFontSize(24);
-    doc.setTextColor(...goldColor);
+    doc.setTextColor(...primaryColor);
     doc.setFont("helvetica", "bold");
     doc.text("INVOICE", pageWidth - 20, 25, { align: "right" });
 
@@ -81,14 +81,14 @@ export async function GET(request: NextRequest, { params }: Params) {
     );
 
     // Divider Line
-    doc.setDrawColor(...goldColor);
+    doc.setDrawColor(...primaryColor);
     doc.setLineWidth(0.5);
     doc.line(20, 50, pageWidth - 20, 50);
 
     // Bill To Section
     let yPos = 62;
     doc.setFontSize(11);
-    doc.setTextColor(...goldColor);
+    doc.setTextColor(...primaryColor);
     doc.setFont("helvetica", "bold");
     doc.text("BILL TO", 20, yPos);
 
@@ -112,7 +112,7 @@ export async function GET(request: NextRequest, { params }: Params) {
     // Ship To Section
     yPos = 62;
     doc.setFontSize(11);
-    doc.setTextColor(...goldColor);
+    doc.setTextColor(...primaryColor);
     doc.setFont("helvetica", "bold");
     doc.text("SHIP TO", pageWidth / 2, yPos);
 
@@ -222,13 +222,13 @@ export async function GET(request: NextRequest, { params }: Params) {
 
     // Total
     summaryY += 12;
-    doc.setDrawColor(...goldColor);
+    doc.setDrawColor(...primaryColor);
     doc.setLineWidth(0.3);
     doc.line(summaryX - 5, summaryY - 5, pageWidth - 15, summaryY - 5);
 
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(...goldColor);
+    doc.setTextColor(...primaryColor);
     doc.text("Total:", summaryX, summaryY);
     doc.text(
       `E£${Number(order.total).toLocaleString("en-US", { minimumFractionDigits: 2 })}`,
@@ -270,7 +270,7 @@ export async function GET(request: NextRequest, { params }: Params) {
     // Footer
     const footerY = doc.internal.pageSize.getHeight() - 20;
 
-    doc.setDrawColor(...goldColor);
+    doc.setDrawColor(...primaryColor);
     doc.setLineWidth(0.3);
     doc.line(20, footerY - 10, pageWidth - 20, footerY - 10);
 

@@ -168,7 +168,7 @@ export const PostForm: React.FC<PostFormProps> = ({
             onClick={() => setShowArabic(!showArabic)}
             className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
               showArabic
-                ? "bg-gold text-black"
+                ? "bg-gold text-white"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
@@ -179,7 +179,7 @@ export const PostForm: React.FC<PostFormProps> = ({
             onClick={() => setShowSeo(!showSeo)}
             className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
               showSeo
-                ? "bg-gold text-black"
+                ? "bg-gold text-white"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >

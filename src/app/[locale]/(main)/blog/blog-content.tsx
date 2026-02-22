@@ -110,7 +110,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, index, featured }) => {
             </span>
           )}
           {post.featured && (
-            <span className="absolute top-4 right-4 px-3 py-1 bg-gold text-black text-xs uppercase tracking-wider">
+            <span className="absolute top-4 right-4 px-3 py-1 bg-gold text-white text-xs uppercase tracking-wider">
               {t("featured")}
             </span>
           )}
@@ -334,7 +334,7 @@ export const BlogContent: React.FC<BlogContentProps> = ({
               </p>
               <Link
                 href="/#newsletter"
-                className="block w-full py-2 text-center bg-gold text-black text-sm font-medium rounded hover:bg-gold/90 transition-colors"
+                className="block w-full py-2 text-center bg-gold text-white text-sm font-medium rounded hover:bg-gold/90 transition-colors"
               >
                 {t("subscribe")}
               </Link>

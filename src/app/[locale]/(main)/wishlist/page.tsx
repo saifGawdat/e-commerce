@@ -103,7 +103,7 @@ export default function WishlistPage() {
                       <div className="absolute bottom-0 left-0 right-0 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={() => handleMoveToCart(item)}
-                          className="w-full bg-black text-white py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gold hover:text-black transition-colors"
+                          className="w-full bg-black text-white py-3 text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gold hover:text-white transition-colors"
                         >
                           <ShoppingBag className="w-4 h-4" />
                           {t("moveToBag")}

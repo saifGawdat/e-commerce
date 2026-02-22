@@ -520,7 +520,10 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         });
 
         if (!response.ok) {
-          throw new Error("Failed to create order");
+          const errData = await response.json().catch(() => ({}));
+          const message = errData?.error || t("toast.error");
+          toast.error(message);
+          return;
         }
 
         // Open WhatsApp
@@ -566,7 +569,10 @@ ${data.notes ? `*Notes:* ${data.notes}` : ""}`;
         });
 
         if (!response.ok) {
-          throw new Error("Failed to create order");
+          const errData = await response.json().catch(() => ({}));
+          const message = errData?.error || t("toast.error");
+          toast.error(message);
+          return;
         }
 
         sessionStorage.removeItem("recoveryCoupon");

@@ -43,3 +43,9 @@ next-env.d.ts
 # User uploads
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+#agent 
+.agent/
+
+#tests 
+/tests/

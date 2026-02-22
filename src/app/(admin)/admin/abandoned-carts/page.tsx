@@ -404,6 +404,9 @@ export default function AbandonedCartsPage() {
                   >
                     View recovery page <ExternalLink className="w-3 h-3" />
                   </a>
+                  <span className="text-xs text-gray-400">
+                    (Link is for the customer only; opening it while logged in as admin will not restore the cart.)
+                  </span>
                 </div>
               )}
 

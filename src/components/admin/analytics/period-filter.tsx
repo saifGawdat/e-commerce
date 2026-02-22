@@ -70,7 +70,7 @@ export const PeriodFilter: React.FC<PeriodFilterProps> = ({ value, onChange }) =
           <button
             onClick={handleCustomApply}
             disabled={!startDate || !endDate}
-            className="px-3 py-1.5 text-sm bg-gold text-black rounded-lg disabled:opacity-50"
+            className="px-3 py-1.5 text-sm bg-gold text-white rounded-lg disabled:opacity-50"
           >
             Apply
           </button>

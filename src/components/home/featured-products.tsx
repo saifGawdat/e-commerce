@@ -165,7 +165,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
           >
             <button
               onClick={handleAddToCart}
-              className="w-full bg-black text-white py-3 text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gold hover:text-black transition-colors"
+              className="w-full bg-black text-white py-3 text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-gold hover:text-white transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
               {t("addToBag")}

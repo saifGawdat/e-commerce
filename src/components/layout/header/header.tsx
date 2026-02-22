@@ -164,7 +164,7 @@ export const Header: React.FC = () => {
                 >
                   <Heart className="w-5 h-5" />
                   {mounted && wishlistCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-white text-[10px] flex items-center justify-center">
                       {wishlistCount}
                     </span>
                   )}
@@ -178,7 +178,7 @@ export const Header: React.FC = () => {
                 >
                   <ShoppingBag className="w-5 h-5" />
                   {mounted && cartItemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-black text-[10px] flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-white text-[10px] flex items-center justify-center">
                       {cartItemCount}
                     </span>
                   )}

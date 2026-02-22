@@ -124,7 +124,7 @@ export default function AdminLayout({
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 text-sm transition-colors rounded-lg",
                   isActive
-                    ? "bg-gold text-black"
+                    ? "bg-gold text-white"
                     : "text-white/70 hover:text-white hover:bg-white/5"
                 )}
               >
