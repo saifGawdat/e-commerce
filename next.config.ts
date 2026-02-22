@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "plus.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.chefaa.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**",
+      },
     ],
     unoptimized: process.env.NODE_ENV === "production",
   },

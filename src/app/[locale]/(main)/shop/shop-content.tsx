@@ -54,7 +54,13 @@ interface ShopContentProps {
   };
 }
 
-const materialKeys = ["gold", "silver", "diamond", "pearl", "platinum"] as const;
+const materialKeys = [
+  "gold",
+  "silver",
+  "diamond",
+  "pearl",
+  "platinum",
+] as const;
 
 export const ShopContent: React.FC<ShopContentProps> = ({
   initialProducts,
@@ -90,20 +96,68 @@ export const ShopContent: React.FC<ShopContentProps> = ({
     sort: initialFilters.sort || "newest",
   });
 
+  // Local draft values for min/max price (strings) so user can type freely
+  const [minPriceDraft, setMinPriceDraft] = React.useState(
+    initialFilters.minPrice && initialFilters.minPrice > 0
+      ? String(initialFilters.minPrice)
+      : ""
+  );
+  const [maxPriceDraft, setMaxPriceDraft] = React.useState(
+    initialFilters.maxPrice && initialFilters.maxPrice < 100000
+      ? String(initialFilters.maxPrice)
+      : ""
+  );
+
+  // Sync state when server props change (e.g. after navigation with new URL params)
+  React.useEffect(() => {
+    setProducts(initialProducts);
+    setPagination(initialPagination);
+    setFilters({
+      category: initialFilters.category || "",
+      minPrice: initialFilters.minPrice || 0,
+      maxPrice: initialFilters.maxPrice ?? 100000,
+      material: initialFilters.material || "",
+      inStock: initialFilters.inStock || false,
+      sort: initialFilters.sort || "newest",
+    });
+    setMinPriceDraft(
+      initialFilters.minPrice && initialFilters.minPrice > 0
+        ? String(initialFilters.minPrice)
+        : ""
+    );
+    setMaxPriceDraft(
+      initialFilters.maxPrice != null && initialFilters.maxPrice < 100000
+        ? String(initialFilters.maxPrice)
+        : ""
+    );
+  }, [
+    initialProducts,
+    initialPagination,
+    initialFilters.category,
+    initialFilters.minPrice,
+    initialFilters.maxPrice,
+    initialFilters.material,
+    initialFilters.inStock,
+    initialFilters.sort,
+  ]);
+
   const updateURL = (newFilters: typeof filters) => {
     const params = new URLSearchParams();
 
     if (newFilters.category) params.set("category", newFilters.category);
-    if (newFilters.minPrice > 0) params.set("minPrice", newFilters.minPrice.toString());
-    if (newFilters.maxPrice < 100000) params.set("maxPrice", newFilters.maxPrice.toString());
+    if (newFilters.minPrice > 0)
+      params.set("minPrice", newFilters.minPrice.toString());
+    if (newFilters.maxPrice < 100000)
+      params.set("maxPrice", newFilters.maxPrice.toString());
     if (newFilters.material) params.set("material", newFilters.material);
     if (newFilters.inStock) params.set("inStock", "true");
-    if (newFilters.sort && newFilters.sort !== "newest") params.set("sort", newFilters.sort);
+    if (newFilters.sort && newFilters.sort !== "newest")
+      params.set("sort", newFilters.sort);
 
     router.push(`/shop?${params.toString()}`, { scroll: false });
   };
 
-  const handleFilterChange = (key: keyof typeof filters, value: any) => {
+  const handleFilterChange = (key: keyof typeof filters, value: string | number | boolean) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
     updateURL(newFilters);
@@ -130,7 +184,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
     filters.inStock,
   ].filter(Boolean).length;
 
-  const FilterContent = () => (
+  const renderFilterContent = () => (
     <div className="space-y-6">
       {/* Category */}
       <div className="border-b border-gray-100 pb-6">
@@ -144,7 +198,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
               "block text-sm transition-colors",
               !filters.category
                 ? "text-gold font-medium"
-                : "text-gray-600 hover:text-black"
+                : "text-gray-600 hover:text-black",
             )}
           >
             {t("filters.allCategories")}
@@ -157,7 +211,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
                 "block text-sm transition-colors",
                 filters.category === category.slug
                   ? "text-gold font-medium"
-                  : "text-gray-600 hover:text-black"
+                  : "text-gray-600 hover:text-black",
               )}
             >
               {category.name}
@@ -171,26 +225,59 @@ export const ShopContent: React.FC<ShopContentProps> = ({
         <h4 className="text-sm font-medium uppercase tracking-wider mb-4">
           {t("filters.priceRange")}
         </h4>
-        <div className="flex items-center gap-3">
-          <input
-            type="number"
-            placeholder={t("filters.min")}
-            value={filters.minPrice || ""}
-            onChange={(e) =>
-              handleFilterChange("minPrice", parseInt(e.target.value) || 0)
-            }
-            className="w-full border border-gray-200 px-3 py-2 text-sm focus:border-gold focus:outline-none"
-          />
-          <span className="text-gray-400">—</span>
-          <input
-            type="number"
-            placeholder={t("filters.max")}
-            value={filters.maxPrice === 100000 ? "" : filters.maxPrice}
-            onChange={(e) =>
-              handleFilterChange("maxPrice", parseInt(e.target.value) || 100000)
-            }
-            className="w-full border border-gray-200 px-3 py-2 text-sm focus:border-gold focus:outline-none"
-          />
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              placeholder={t("filters.min")}
+              value={minPriceDraft}
+              onChange={(e) => {
+                const v = e.target.value.replace(/[^0-9]/g, "");
+                setMinPriceDraft(v);
+              }}
+              className="w-full border border-gray-200 px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
+            />
+            <span className="text-gray-400">—</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              placeholder={t("filters.max")}
+              value={maxPriceDraft}
+              onChange={(e) => {
+                const v = e.target.value.replace(/[^0-9]/g, "");
+                setMaxPriceDraft(v);
+              }}
+              className="w-full border border-gray-200 px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
+            />
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            className="w-full"
+            onClick={() => {
+              const min = minPriceDraft === "" ? 0 : parseInt(minPriceDraft, 10) || 0;
+              const max =
+                maxPriceDraft === ""
+                  ? 100000
+                  : parseInt(maxPriceDraft, 10) || 100000;
+              const safeMin = Math.max(0, min);
+              const safeMax = max < safeMin ? safeMin : Math.min(100000, max);
+              const newFilters = {
+                ...filters,
+                minPrice: safeMin,
+                maxPrice: safeMax,
+              };
+              setFilters(newFilters);
+              setMinPriceDraft(safeMin > 0 ? String(safeMin) : "");
+              setMaxPriceDraft(safeMax < 100000 ? String(safeMax) : "");
+              updateURL(newFilters);
+            }}
+          >
+            {t("filters.apply")}
+          </Button>
         </div>
       </div>
 
@@ -206,7 +293,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
               "block text-sm transition-colors",
               !filters.material
                 ? "text-gold font-medium"
-                : "text-gray-600 hover:text-black"
+                : "text-gray-600 hover:text-black",
             )}
           >
             {t("filters.allMaterials")}
@@ -219,7 +306,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
                 "block text-sm transition-colors",
                 filters.material === material.key
                   ? "text-gold font-medium"
-                  : "text-gray-600 hover:text-black"
+                  : "text-gray-600 hover:text-black",
               )}
             >
               {material.label}
@@ -263,7 +350,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
               </span>
             )}
           </div>
-          <FilterContent />
+          {renderFilterContent()}
         </div>
       </aside>
 
@@ -287,7 +374,10 @@ export const ShopContent: React.FC<ShopContentProps> = ({
           </Button>
 
           <p className="text-sm text-gray-500 hidden lg:block">
-            {t("filters.showing", { count: products.length, total: pagination.total })}
+            {t("filters.showing", {
+              count: products.length,
+              total: pagination.total,
+            })}
           </p>
 
           {/* Sort */}
@@ -313,7 +403,11 @@ export const ShopContent: React.FC<ShopContentProps> = ({
           <div className="flex flex-wrap gap-2 mb-6">
             {filters.category && (
               <FilterTag
-                label={t("filters.filterTags.category", { name: initialCategories.find((c) => c.slug === filters.category)?.name ?? "" })}
+                label={t("filters.filterTags.category", {
+                  name:
+                    initialCategories.find((c) => c.slug === filters.category)
+                      ?.name ?? "",
+                })}
                 onRemove={() => handleFilterChange("category", "")}
               />
             )}
@@ -331,7 +425,9 @@ export const ShopContent: React.FC<ShopContentProps> = ({
             )}
             {filters.material && (
               <FilterTag
-                label={t("filters.filterTags.material", { name: t(`filters.materials.${filters.material}`) })}
+                label={t("filters.filterTags.material", {
+                  name: t(`filters.materials.${filters.material}`),
+                })}
                 onRemove={() => handleFilterChange("material", "")}
               />
             )}
@@ -363,12 +459,12 @@ export const ShopContent: React.FC<ShopContentProps> = ({
                     "w-10 h-10 flex items-center justify-center text-sm transition-colors",
                     page === pagination.page
                       ? "bg-black text-white"
-                      : "border border-gray-200 hover:border-black"
+                      : "border border-gray-200 hover:border-black",
                   )}
                 >
                   {page}
                 </button>
-              )
+              ),
             )}
           </div>
         )}
@@ -382,7 +478,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
         title={t("filters.title")}
       >
         <div className="px-6 py-4">
-          <FilterContent />
+          {renderFilterContent()}
         </div>
       </Drawer>
     </div>
