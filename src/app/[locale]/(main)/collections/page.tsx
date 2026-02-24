@@ -6,8 +6,13 @@ import Image from "next/image";
 import prisma from "@/lib/prisma";
 import { ArrowRight } from "lucide-react";
 import { getPageSeo } from "@/lib/get-page-seo";
+import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
   const seo = await getPageSeo("collections", locale);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://femlura.com";
@@ -60,7 +65,13 @@ async function getCollections() {
   }
 }
 
-export default async function CollectionsPage() {
+export default async function CollectionsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations("collections");
   const collections = await getCollections();
 
   return (
@@ -69,13 +80,11 @@ export default async function CollectionsPage() {
       <section className="bg-champagne-light py-16 md:py-24 text-center">
         <div className="container-luxury">
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
-            Curated for You
+            {t("hero.tagline")}
           </p>
-          <h1 className="font-heading text-h1 mb-4">Our Collections</h1>
+          <h1 className="font-heading text-h1 mb-4">{t("hero.title")}</h1>
           <p className="text-gray-600 max-w-xl mx-auto">
-            Each collection is thoughtfully curated to bring you pieces that
-            celebrate the artistry of fine jewelry and the elegance it brings to
-            every moment.
+            {t("hero.description")}
           </p>
         </div>
       </section>
@@ -99,14 +108,22 @@ export default async function CollectionsPage() {
                     {collection.image ? (
                       <Image
                         src={collection.image}
-                        alt={collection.name}
+                        alt={
+                          locale === "ar"
+                            ? collection.nameAr || collection.name
+                            : collection.name
+                        }
                         fill
                         className="object-cover"
                       />
                     ) : collection.products[0]?.product.images[0]?.url ? (
                       <Image
                         src={collection.products[0].product.images[0].url}
-                        alt={collection.name}
+                        alt={
+                          locale === "ar"
+                            ? collection.nameAr || collection.name
+                            : collection.name
+                        }
                         fill
                         className="object-cover"
                       />
@@ -125,11 +142,19 @@ export default async function CollectionsPage() {
                   className={`${index % 2 === 1 ? "lg:col-start-1 lg:row-start-1" : ""}`}
                 >
                   <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
-                    Collection
+                    {t("collection.tagline")}
                   </p>
-                  <h2 className="font-heading text-h2 mb-4">{collection.name}</h2>
+                  <h2 className="font-heading text-h2 mb-4">
+                    {locale === "ar"
+                      ? collection.nameAr || collection.name
+                      : collection.name}
+                  </h2>
                   {collection.description && (
-                    <p className="text-gray-600 mb-8">{collection.description}</p>
+                    <p className="text-gray-600 mb-8">
+                      {locale === "ar"
+                        ? collection.descriptionAr || collection.description
+                        : collection.description}
+                    </p>
                   )}
 
                   {/* Preview Products */}
@@ -143,7 +168,11 @@ export default async function CollectionsPage() {
                           {item.product.images[0]?.url && (
                             <Image
                               src={item.product.images[0].url}
-                              alt={item.product.name}
+                              alt={
+                                locale === "ar"
+                                  ? item.product.nameAr || item.product.name
+                                  : item.product.name
+                              }
                               fill
                               className="object-cover"
                             />
@@ -157,7 +186,7 @@ export default async function CollectionsPage() {
                     href={`/collections/${collection.slug}`}
                     className="inline-flex items-center gap-2 text-sm uppercase tracking-wider font-medium hover:text-gold transition-colors group"
                   >
-                    Explore Collection
+                    {t("collection.explore")}
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </div>
@@ -167,7 +196,7 @@ export default async function CollectionsPage() {
 
           {collections.length === 0 && (
             <div className="text-center py-16">
-              <p className="text-gray-500">No collections available yet.</p>
+              <p className="text-gray-500">{t("empty")}</p>
             </div>
           )}
         </div>

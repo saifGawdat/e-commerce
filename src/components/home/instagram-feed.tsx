@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Instagram, Loader2 } from "lucide-react";
 import { useFeatureSettings } from "@/providers/settings-provider";
+import { useTranslations } from "next-intl";
 
 // Fallback images if no images are configured
 const fallbackImages = [
@@ -25,6 +26,7 @@ interface InstagramData {
 
 export const InstagramFeed: React.FC = () => {
   const { settings } = useFeatureSettings();
+  const t = useTranslations("instagram");
   const [data, setData] = React.useState<InstagramData | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
 
@@ -74,12 +76,8 @@ export const InstagramFeed: React.FC = () => {
           <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
             {handle}
           </p>
-          <h2 className="font-heading text-h2 mb-4">
-            Follow Our Journey
-          </h2>
-          <p className="text-gray-500">
-            Join our community and discover the art of elegance.
-          </p>
+          <h2 className="font-heading text-h2 mb-4">{t("title")}</h2>
+          <p className="text-gray-500">{t("description")}</p>
         </motion.div>
 
         {/* Instagram Grid */}
@@ -98,7 +96,7 @@ export const InstagramFeed: React.FC = () => {
             >
               <Image
                 src={image}
-                alt={`Instagram post ${index + 1}`}
+                alt={t("postAlt", { number: index + 1 })}
                 fill
                 className="object-cover transition-transform duration-500 group-hover:scale-110"
               />
@@ -124,7 +122,7 @@ export const InstagramFeed: React.FC = () => {
             className="inline-flex items-center gap-2 text-sm uppercase tracking-wider hover:text-gold transition-colors"
           >
             <Instagram className="w-5 h-5" />
-            Follow {handle}
+            {t("follow", { handle })}
           </a>
         </motion.div>
       </div>

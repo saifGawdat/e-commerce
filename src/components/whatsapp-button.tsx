@@ -18,7 +18,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   return (
     <div
       className={`fixed bottom-6 z-50 flex items-center gap-3 ${
-        isRTL ? "right-6 flex-row-reverse" : "left-6"
+        isRTL ? "left-6 flex-row-reverse" : "left-6"
       }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

@@ -37,6 +37,7 @@ import { useRecentlyViewedStore } from "@/store/recently-viewed-store";
 import { toast } from "sonner";
 
 interface ProductDetailProps {
+  locale: string;
   product: {
     id: string;
     name: string;
@@ -54,28 +55,34 @@ interface ProductDetailProps {
     stockQuantity: number;
     isNew: boolean;
     images: { id: string; url: string; alt?: string | null }[];
-    category: { id: string; name: string; slug: string };
+    category: { id: string; name: string; nameAr?: string | null; slug: string };
     collections: { collection: { id: string; name: string; slug: string } }[];
   };
   relatedProducts: {
     id: string;
     name: string;
+    nameAr?: string | null;
     slug: string;
     price: number;
     comparePrice?: number | null;
     images: { url: string; alt?: string | null }[];
-    category: { name: string };
+    category: { name: string; nameAr?: string | null };
     isNew?: boolean;
     inStock?: boolean;
   }[];
 }
 
 export const ProductDetail: React.FC<ProductDetailProps> = ({
+  locale,
   product,
   relatedProducts,
 }) => {
   const t = useTranslations("product");
   const tCommon = useTranslations("common");
+
+  const displayName = locale === "ar" && product.nameAr ? product.nameAr : product.name;
+  const displayCategoryName =
+    locale === "ar" && product.category?.nameAr ? product.category.nameAr : product.category?.name ?? "";
 
   const [selectedImage, setSelectedImage] = React.useState(0);
   const [quantity, setQuantity] = React.useState(1);
@@ -93,12 +100,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
   React.useEffect(() => {
     addToRecentlyViewed({
       productId: product.id,
-      name: product.name,
+      name: displayName,
       slug: product.slug,
       price: product.price,
       image: product.images[0]?.url || "/placeholder.jpg",
     });
-  }, [product.id, product.name, product.slug, product.price, product.images, addToRecentlyViewed]);
+  }, [product.id, displayName, product.slug, product.price, product.images, addToRecentlyViewed]);
 
   const inWishlist = isInWishlist(product.id);
   const isOnSale = product.comparePrice && product.comparePrice > product.price;
@@ -111,7 +118,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
 
     addToCart({
       productId: product.id,
-      name: product.name,
+      name: displayName,
       price: product.price,
       image: product.images[0]?.url || "/placeholder.jpg",
       quantity,
@@ -131,7 +138,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
     } else {
       addToWishlist({
         productId: product.id,
-        name: product.name,
+        name: displayName,
         price: product.price,
         image: product.images[0]?.url || "/placeholder.jpg",
         slug: product.slug,
@@ -171,10 +178,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             href={`/shop?category=${product.category.slug}`}
             className="hover:text-black transition-colors"
           >
-            {product.category.name}
+            {displayCategoryName}
           </Link>
           <span>/</span>
-          <span className="text-black">{product.name}</span>
+          <span className="text-black">{displayName}</span>
         </nav>
       </div>
 
@@ -199,7 +206,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                 >
                   <Image
                     src={product.images[selectedImage]?.url || "/placeholder.jpg"}
-                    alt={product.images[selectedImage]?.alt || product.name}
+                    alt={product.images[selectedImage]?.alt || displayName}
                     fill
                     className="object-cover"
                     priority
@@ -257,7 +264,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
                   >
                     <Image
                       src={image.url}
-                      alt={image.alt || `${product.name} thumbnail ${index + 1}`}
+                      alt={image.alt || `${displayName} thumbnail ${index + 1}`}
                       fill
                       className="object-cover"
                     />
@@ -274,11 +281,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
               href={`/shop?category=${product.category.slug}`}
               className="text-xs uppercase tracking-widest text-gold hover:underline"
             >
-              {product.category.name}
+              {displayCategoryName}
             </Link>
 
             {/* Name */}
-            <h1 className="font-heading text-h2 mt-2 mb-4">{product.name}</h1>
+            <h1 className="font-heading text-h2 mt-2 mb-4">{displayName}</h1>
 
             {/* Price */}
             <div className="flex items-center gap-3 mb-4">
@@ -502,7 +509,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             >
               <Image
                 src={product.images[selectedImage]?.url || "/placeholder.jpg"}
-                alt={product.images[selectedImage]?.alt || product.name}
+                alt={product.images[selectedImage]?.alt || displayName}
                 fill
                 className="object-contain"
               />

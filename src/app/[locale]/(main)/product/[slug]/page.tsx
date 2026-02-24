@@ -10,7 +10,7 @@ import {
 } from "@/lib/seo.config";
 
 interface ProductPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 async function getProduct(slug: string) {
@@ -21,7 +21,7 @@ async function getProduct(slug: string) {
         orderBy: { position: "asc" },
       },
       category: {
-        select: { id: true, name: true, slug: true },
+        select: { id: true, name: true, nameAr: true, slug: true },
       },
       collections: {
         include: {
@@ -50,7 +50,7 @@ async function getRelatedProducts(categoryId: string, currentProductId: string) 
         take: 2,
       },
       category: {
-        select: { id: true, name: true, slug: true },
+        select: { id: true, name: true, nameAr: true, slug: true },
       },
     },
   });
@@ -123,7 +123,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const product = await getProduct(slug);
 
   if (!product) {
@@ -158,6 +158,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <JsonLd data={productSchema} />
       <JsonLd data={breadcrumbSchema} />
       <ProductDetail
+        locale={locale}
         product={{
           ...product,
           price: Number(product.price),

@@ -8,22 +8,25 @@ import { ProductCardSkeleton } from "@/components/ui/skeleton";
 interface Product {
   id: string;
   name: string;
+  nameAr?: string | null;
   slug: string;
   price: number;
   comparePrice?: number | null;
   images: { url: string; alt?: string | null }[];
-  category: { name: string };
+  category: { name: string; nameAr?: string | null };
   isNew?: boolean;
   inStock?: boolean;
 }
 
 interface ProductGridProps {
+  locale: string;
   products: Product[];
   isLoading?: boolean;
   onQuickView?: (product: Product) => void;
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
+  locale,
   products,
   isLoading = false,
   onQuickView,
@@ -56,6 +59,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       {products.map((product) => (
         <ProductCard
           key={product.id}
+          locale={locale}
           product={product}
           onQuickView={onQuickView ? () => onQuickView(product) : undefined}
         />

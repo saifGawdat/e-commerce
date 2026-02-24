@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, ShoppingBag, Eye } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { cn, formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -19,14 +19,16 @@ interface FlashSaleInfo {
 }
 
 interface ProductCardProps {
+  locale?: string;
   product: {
     id: string;
     name: string;
+    nameAr?: string | null;
     slug: string;
     price: number;
     comparePrice?: number | null;
     images: { url: string; alt?: string | null }[];
-    category: { name: string };
+    category: { name: string; nameAr?: string | null };
     isNew?: boolean;
     inStock?: boolean;
   };
@@ -35,10 +37,16 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
+  locale: localeProp,
   product,
   onQuickView,
   flashSale,
 }) => {
+  const defaultLocale = useLocale();
+  const locale = localeProp ?? defaultLocale;
+  const displayName = locale === "ar" && product.nameAr ? product.nameAr : product.name;
+  const displayCategoryName =
+    locale === "ar" && product.category?.nameAr ? product.category.nameAr : product.category?.name ?? "";
   const t = useTranslations("product");
   const [isHovered, setIsHovered] = React.useState(false);
   const addToCart = useCartStore((state) => state.addItem);
@@ -71,7 +79,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
     addToCart({
       productId: product.id,
-      name: product.name,
+      name: displayName,
       price: finalPrice,
       image: mainImage,
       quantity: 1,
@@ -90,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     } else {
       addToWishlist({
         productId: product.id,
-        name: product.name,
+        name: displayName,
         price: finalPrice,
         image: mainImage,
         slug: product.slug,
@@ -120,7 +128,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Main Image */}
           <Image
             src={mainImage}
-            alt={product.images[0]?.alt || product.name}
+            alt={product.images[0]?.alt || displayName}
             fill
             className={cn(
               "object-cover transition-opacity duration-500",
@@ -131,7 +139,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Hover Image */}
           <Image
             src={hoverImage}
-            alt={product.name}
+            alt={displayName}
             fill
             className={cn(
               "object-cover transition-opacity duration-500",
@@ -211,10 +219,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Product Info */}
         <div className="text-center">
           <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">
-            {product.category.name}
+            {displayCategoryName}
           </p>
           <h3 className="font-medium text-black group-hover:text-gold transition-colors mb-2 line-clamp-1">
-            {product.name}
+            {displayName}
           </h3>
           <div className="flex items-center justify-center gap-2">
             <span className={cn((isOnSale || hasFlashSale) && "text-red-600 font-semibold")}>

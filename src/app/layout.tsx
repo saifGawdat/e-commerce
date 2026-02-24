@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, DM_Sans, Cormorant_Garamond, Cairo } from "next/font/google";
+import { Alexandria } from "next/font/google";
 import { Toaster } from "sonner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SessionProvider } from "@/components/providers/session-provider";
@@ -13,28 +13,9 @@ import {
 import { getAnalyticsSettings } from "@/lib/get-analytics-settings";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-accent",
-  display: "swap",
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  variable: "--font-arabic",
+const alexandria = Alexandria({
+  subsets: ["latin", "arabic"],
+  variable: "--font-alexandria",
   display: "swap",
 });
 
@@ -158,7 +139,7 @@ export default async function RootLayout({
   const localBusinessSchema = generateLocalBusinessSchema(seo);
 
   return (
-    <html className={`${playfair.variable} ${dmSans.variable} ${cormorant.variable} ${cairo.variable}`}>
+    <html className={alexandria.variable}>
       <head>
         <JsonLd data={organizationSchema} />
         <JsonLd data={websiteSchema} />

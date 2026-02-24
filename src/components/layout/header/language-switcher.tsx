@@ -77,7 +77,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-40 bg-white border border-gray-100 shadow-lg z-50">
+        <div className="absolute right-0 top-full mt-2 w-40 bg-white border border-gray-100 shadow-lg z-50 text-accent-foreground">
           {locales.map((loc) => (
             <button
               key={loc}

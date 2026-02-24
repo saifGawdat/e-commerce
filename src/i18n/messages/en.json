@@ -128,6 +128,7 @@
     "featuredCollections": {
       "tagline": "Collections",
       "title": "Curated for You",
+      "description": "Each collection tells a unique story, crafted with passion and designed to become a treasured part of your journey.",
       "shopNow": "Shop Now"
     },
     "flashSales": {
@@ -144,6 +145,30 @@
       "outOfStock": "This item is out of stock",
       "endsIn": "Ends in"
     }
+  },
+  "collections": {
+    "hero": {
+      "tagline": "Curated for You",
+      "title": "Our Collections",
+      "description": "Each collection is thoughtfully curated to bring you pieces that celebrate the artistry of fine jewelry and the elegance it brings to every moment."
+    },
+    "collection": {
+      "tagline": "Collection",
+      "explore": "Explore Collection"
+    },
+    "empty": "No collections available yet.",
+    "individual": {
+      "tagline": "Collection",
+      "pieces": "{count} {count, plural, one {piece} other {pieces}} in this collection",
+      "noProducts": "No products in this collection yet."
+    }
+  },
+  "instagram": {
+    "tagline": "Follow Our Journey",
+    "title": "Follow Our Journey",
+    "description": "Join our community and discover the art of elegance.",
+    "follow": "Follow {handle}",
+    "postAlt": "Instagram post {number}"
   },
   "search": {
     "title": "Search Results",

@@ -146,7 +146,7 @@ async function getProducts(searchParams: Awaited<ShopPageProps["searchParams"]>)
           orderBy: { position: "asc" },
         },
         category: {
-          select: { id: true, name: true, slug: true },
+          select: { id: true, name: true, nameAr: true, slug: true },
         },
       },
     }),
@@ -198,6 +198,7 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
       <div className="container-luxury section-padding-sm">
         <Suspense fallback={<ProductGridSkeleton count={12} />}>
           <ShopContent
+            locale={locale}
             initialProducts={products.map((product) => ({
               ...product,
               price: Number(product.price),

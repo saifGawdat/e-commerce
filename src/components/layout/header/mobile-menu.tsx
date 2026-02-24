@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -14,8 +14,11 @@ export const MobileMenu: React.FC = () => {
   const t = useTranslations("common");
   const tMenu = useTranslations("mobileMenu");
   const tFooter = useTranslations("footer");
+  const locale = useLocale();
   const pathname = usePathname();
   const { isMobileMenuOpen, setMobileMenuOpen } = useUIStore();
+
+  const isRTL = locale === "ar";
 
   const navigation = [
     { name: t("home"), href: "/" },
@@ -58,7 +61,7 @@ export const MobileMenu: React.FC = () => {
   };
 
   const linkVariants = {
-    closed: { opacity: 0, x: -20 },
+    closed: { opacity: 0, x: isRTL ? 20 : -20 },
     open: (i: number) => ({
       opacity: 1,
       x: 0,
@@ -82,10 +85,7 @@ export const MobileMenu: React.FC = () => {
         >
           {/* Header */}
           <div className="flex items-center justify-between h-20 px-6 border-b border-gray-100">
-            <Link
-              href="/"
-              onClick={() => setMobileMenuOpen(false)}
-            >
+            <Link href="/" onClick={() => setMobileMenuOpen(false)}>
               <Image
                 src="/logo.png"
                 alt="Femlura"
@@ -108,17 +108,13 @@ export const MobileMenu: React.FC = () => {
             {/* Main Navigation */}
             <nav className="mb-10">
               {navigation.map((item, i) => (
-                <motion.div
-                  key={item.name}
-                  custom={i}
-                  variants={linkVariants}
-                >
+                <motion.div key={item.name} custom={i} variants={linkVariants}>
                   <Link
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={cn(
                       "block py-3 font-heading text-3xl transition-colors hover:text-gold",
-                      pathname === item.href && "text-gold"
+                      pathname === item.href && "text-gold",
                     )}
                   >
                     {item.name}
@@ -151,10 +147,7 @@ export const MobileMenu: React.FC = () => {
             </motion.div>
 
             {/* Language Switcher */}
-            <motion.div
-              custom={navigation.length + 1}
-              variants={linkVariants}
-            >
+            <motion.div custom={navigation.length + 1} variants={linkVariants}>
               <LanguageSwitcher variant="mobile" />
             </motion.div>
 

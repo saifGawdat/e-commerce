@@ -20,11 +20,12 @@ import {
 interface Product {
   id: string;
   name: string;
+  nameAr?: string | null;
   slug: string;
   price: number;
   comparePrice?: number | null;
   images: { url: string; alt?: string | null }[];
-  category: { id: string; name: string; slug: string };
+  category: { id: string; name: string; nameAr?: string | null; slug: string };
   isNew?: boolean;
   inStock?: boolean;
 }
@@ -32,10 +33,12 @@ interface Product {
 interface Category {
   id: string;
   name: string;
+  nameAr?: string | null;
   slug: string;
 }
 
 interface ShopContentProps {
+  locale: string;
   initialProducts: Product[];
   initialCategories: Category[];
   initialPagination: {
@@ -63,6 +66,7 @@ const materialKeys = [
 ] as const;
 
 export const ShopContent: React.FC<ShopContentProps> = ({
+  locale,
   initialProducts,
   initialCategories,
   initialPagination,
@@ -214,7 +218,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
                   : "text-gray-600 hover:text-black",
               )}
             >
-              {category.name}
+              {locale === "ar" && category.nameAr ? category.nameAr : category.name}
             </button>
           ))}
         </div>
@@ -401,16 +405,16 @@ export const ShopContent: React.FC<ShopContentProps> = ({
         {/* Active Filters */}
         {activeFiltersCount > 0 && (
           <div className="flex flex-wrap gap-2 mb-6">
-            {filters.category && (
-              <FilterTag
-                label={t("filters.filterTags.category", {
-                  name:
-                    initialCategories.find((c) => c.slug === filters.category)
-                      ?.name ?? "",
-                })}
-                onRemove={() => handleFilterChange("category", "")}
-              />
-            )}
+            {filters.category && (() => {
+              const cat = initialCategories.find((c) => c.slug === filters.category);
+              const catName = cat ? (locale === "ar" && cat.nameAr ? cat.nameAr : cat.name) : "";
+              return (
+                <FilterTag
+                  label={t("filters.filterTags.category", { name: catName })}
+                  onRemove={() => handleFilterChange("category", "")}
+                />
+              );
+            })()}
             {filters.minPrice > 0 && (
               <FilterTag
                 label={t("filters.filterTags.min", { value: filters.minPrice })}
@@ -441,7 +445,7 @@ export const ShopContent: React.FC<ShopContentProps> = ({
         )}
 
         {/* Products Grid */}
-        <ProductGrid products={products} isLoading={isLoading} />
+        <ProductGrid locale={locale} products={products} isLoading={isLoading} />
 
         {/* Pagination */}
         {pagination.totalPages > 1 && (

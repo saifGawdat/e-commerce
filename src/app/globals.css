@@ -114,11 +114,11 @@
   --color-input: var(--color-gray-200);
   --color-ring: var(--color-gold);
 
-  /* Fonts */
-  --font-heading: "Playfair Display", serif;
-  --font-body: "DM Sans", sans-serif;
-  --font-accent: "Cormorant Garamond", serif;
-  --font-arabic: "Cairo", sans-serif;
+  /* Fonts - Alexandria (humanist sans-serif) */
+  --font-heading: var(--font-alexandria), "Alexandria", sans-serif;
+  --font-body: var(--font-alexandria), "Alexandria", sans-serif;
+  --font-accent: var(--font-alexandria), "Alexandria", sans-serif;
+  --font-arabic: var(--font-alexandria), "Alexandria", sans-serif;
 
   /* Font Sizes - Luxury Scale */
   --text-display: clamp(3rem, 8vw, 7rem);

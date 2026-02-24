@@ -66,9 +66,10 @@ export const Header: React.FC = () => {
   }, []);
 
   // Determine header style based on page and scroll position
-  const headerStyle = isHomePage && !isScrolled
-    ? "bg-transparent text-white"
-    : "bg-white text-black border-b border-gray-100";
+  const headerStyle =
+    isHomePage && !isScrolled
+      ? "bg-transparent text-white"
+      : "bg-white text-black border-b border-gray-100";
 
   return (
     <>
@@ -78,7 +79,7 @@ export const Header: React.FC = () => {
         transition={{ duration: 0.3 }}
         className={cn(
           "fixed top-0 left-0 right-0 z-[var(--z-fixed)] transition-all duration-500",
-          headerStyle
+          headerStyle,
         )}
       >
         <div className="container-luxury">
@@ -102,7 +103,7 @@ export const Header: React.FC = () => {
                     href={item.href}
                     className={cn(
                       "text-sm uppercase tracking-widest luxury-underline",
-                      pathname === item.href && "font-medium"
+                      pathname === item.href && "font-medium",
                     )}
                   >
                     {item.name}
@@ -164,7 +165,7 @@ export const Header: React.FC = () => {
                 >
                   <Heart className="w-5 h-5" />
                   {mounted && wishlistCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-white text-[10px] flex items-center justify-center">
+                    <span className="absolute -top-0.5 ltr:-right-0.5 rtl:-left-0.5 w-4 h-4 bg-gold text-white text-[10px] flex items-center justify-center">
                       {wishlistCount}
                     </span>
                   )}
@@ -178,7 +179,7 @@ export const Header: React.FC = () => {
                 >
                   <ShoppingBag className="w-5 h-5" />
                   {mounted && cartItemCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-white text-[10px] flex items-center justify-center">
+                    <span className="absolute -top-0.5 ltr:-right-0.5 rtl:-left-0.5 w-4 h-4 bg-gold text-white text-[10px] flex items-center justify-center">
                       {cartItemCount}
                     </span>
                   )}

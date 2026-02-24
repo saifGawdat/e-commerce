@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -14,17 +14,19 @@ import { Drawer } from "@/components/ui/drawer";
 
 export const CartDrawer: React.FC = () => {
   const t = useTranslations("cart");
+  const locale = useLocale();
   const { isCartOpen, setCartOpen } = useUIStore();
   const { items, removeItem, updateQuantity, getTotal } = useCartStore();
 
   const total = getTotal();
+  const drawerSide = locale === "ar" ? "left" : "right";
 
   return (
     <Drawer
       isOpen={isCartOpen}
       onClose={() => setCartOpen(false)}
       title={t("title", { count: items.length })}
-      side="right"
+      side={drawerSide}
     >
       <div className="flex flex-col h-full">
         {items.length === 0 ? (
@@ -93,15 +95,21 @@ export const CartDrawer: React.FC = () => {
                       {/* Quantity */}
                       <div className="flex items-center gap-3 mt-3">
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity - 1)
+                          }
                           className="w-7 h-7 border border-gray-200 flex items-center justify-center hover:border-black transition-colors"
                           aria-label={t("decreaseQuantity")}
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="text-sm w-6 text-center">{item.quantity}</span>
+                        <span className="text-sm w-6 text-center">
+                          {item.quantity}
+                        </span>
                         <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity + 1)
+                          }
                           className="w-7 h-7 border border-gray-200 flex items-center justify-center hover:border-black transition-colors"
                           aria-label={t("increaseQuantity")}
                         >
@@ -127,9 +135,7 @@ export const CartDrawer: React.FC = () => {
                 <span>{t("subtotal")}</span>
                 <span className="font-medium">{formatPrice(total)}</span>
               </div>
-              <p className="text-xs text-gray-500">
-                {t("shippingNote")}
-              </p>
+              <p className="text-xs text-gray-500">{t("shippingNote")}</p>
               <div className="space-y-3">
                 <Button fullWidth asChild>
                   <Link href="/checkout" onClick={() => setCartOpen(false)}>

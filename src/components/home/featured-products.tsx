@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -12,74 +12,69 @@ import { useWishlistStore } from "@/store/wishlist-store";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
-// Sample products data - will be fetched from API later
-const sampleProducts = [
-  {
-    id: "1",
-    name: "Golden Elegance Necklace",
-    slug: "golden-elegance-necklace",
-    price: 12500,
-    image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=600",
-    hoverImage: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=600",
-    category: "Necklaces",
-    isNew: true,
-    isFeatured: true,
-  },
-  {
-    id: "2",
-    name: "Diamond Solitaire Ring",
-    slug: "diamond-solitaire-ring",
-    price: 28000,
-    image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600",
-    hoverImage: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?q=80&w=600",
-    category: "Rings",
-    isNew: false,
-    isFeatured: true,
-  },
-  {
-    id: "3",
-    name: "Pearl Drop Earrings",
-    slug: "pearl-drop-earrings",
-    price: 8500,
-    image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=600",
-    hoverImage: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=600",
-    category: "Earrings",
-    isNew: true,
-    isFeatured: true,
-  },
-  {
-    id: "4",
-    name: "Gold Chain Bracelet",
-    slug: "gold-chain-bracelet",
-    price: 9800,
-    image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600",
-    hoverImage: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=600",
-    category: "Bracelets",
-    isNew: false,
-    isFeatured: true,
-  },
-];
+interface Product {
+  id: string;
+  name: string;
+  nameAr?: string;
+  slug: string;
+  price: number;
+  images: Array<{
+    id: string;
+    url: string;
+    position: number;
+  }>;
+  category: {
+    id: string;
+    name: string;
+    nameAr?: string;
+    slug: string;
+  };
+  isNew: boolean;
+  featured: boolean;
+}
 
 interface ProductCardProps {
-  product: typeof sampleProducts[0];
+  product: Product;
   index: number;
+  locale: string;
   t: ReturnType<typeof useTranslations<"home.featuredProducts">>;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
+const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  index,
+  locale,
+  t,
+}) => {
   const [isHovered, setIsHovered] = React.useState(false);
   const addToCart = useCartStore((state) => state.addItem);
-  const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore();
+  const {
+    addItem: addToWishlist,
+    removeItem: removeFromWishlist,
+    isInWishlist,
+  } = useWishlistStore();
 
   const inWishlist = isInWishlist(product.id);
+
+  // Get product name based on locale
+  const productName =
+    locale === "ar" ? product.nameAr || product.name : product.name;
+  const categoryName =
+    locale === "ar"
+      ? product.category.nameAr || product.category.name
+      : product.category.name;
+
+  // Get images
+  const mainImage = product.images[0]?.url || "/placeholder-product.jpg";
+  const hoverImage = product.images[1]?.url || mainImage;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     addToCart({
       productId: product.id,
-      name: product.name,
+      name: productName,
       price: product.price,
-      image: product.image,
+      image: mainImage,
       quantity: 1,
       slug: product.slug,
     });
@@ -94,9 +89,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
     } else {
       addToWishlist({
         productId: product.id,
-        name: product.name,
+        name: productName,
         price: product.price,
-        image: product.image,
+        image: mainImage,
         slug: product.slug,
       });
       toast.success(t("addedToWishlist"));
@@ -118,8 +113,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
         <div className="relative aspect-product overflow-hidden bg-gray-100 mb-4">
           {/* Main Image */}
           <Image
-            src={product.image}
-            alt={product.name}
+            src={mainImage}
+            alt={productName}
             fill
             className={`object-cover transition-opacity duration-500 ${
               isHovered ? "opacity-0" : "opacity-100"
@@ -127,8 +122,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
           />
           {/* Hover Image */}
           <Image
-            src={product.hoverImage}
-            alt={product.name}
+            src={hoverImage}
+            alt={productName}
             fill
             className={`object-cover transition-opacity duration-500 ${
               isHovered ? "opacity-100" : "opacity-0"
@@ -147,9 +142,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
             <button
               onClick={handleWishlistToggle}
               className={`w-10 h-10 bg-white flex items-center justify-center shadow-md transition-all duration-300 ${
-                isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4 rtl:-translate-x-4"
+                isHovered
+                  ? "opacity-100 translate-x-0"
+                  : "opacity-0 translate-x-4 rtl:-translate-x-4"
               } hover:bg-black hover:text-white`}
-              aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
+              aria-label={
+                inWishlist ? "Remove from wishlist" : "Add to wishlist"
+              }
             >
               <Heart
                 className={`w-5 h-5 ${inWishlist ? "fill-red-500 text-red-500" : ""}`}
@@ -160,7 +159,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
           {/* Quick Add */}
           <div
             className={`absolute bottom-0 left-0 right-0 p-4 transition-all duration-300 ${
-              isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              isHovered
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-4"
             }`}
           >
             <button
@@ -176,10 +177,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
         {/* Content */}
         <div className="text-center">
           <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">
-            {product.category}
+            {categoryName}
           </p>
           <h3 className="font-medium text-black group-hover:text-gold transition-colors mb-2">
-            {product.name}
+            {productName}
           </h3>
           <p className="text-gray-800">{formatPrice(product.price)}</p>
         </div>
@@ -189,8 +190,74 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index, t }) => {
 };
 
 export const FeaturedProducts: React.FC = () => {
+  const locale = useLocale();
   const t = useTranslations("home.featuredProducts");
   const tCommon = useTranslations("common");
+  const [products, setProducts] = React.useState<Product[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        // Try bestsellers first, fallback to random
+        const response = await fetch(
+          "/api/featured-products?type=bestsellers&limit=4",
+        );
+        const data = await response.json();
+
+        if (data.data && data.data.length > 0) {
+          setProducts(data.data);
+        } else {
+          // Fallback to random products
+          const randomResponse = await fetch(
+            "/api/featured-products?type=random&limit=4",
+          );
+          const randomData = await randomResponse.json();
+          setProducts(randomData.data || []);
+        }
+      } catch (error) {
+        console.error("Error fetching featured products:", error);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="section-padding bg-white">
+        <div className="container-luxury">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
+            <div>
+              <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
+                {t("tagline")}
+              </p>
+              <h2 className="font-heading text-h2">{t("title")}</h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            {[...Array(4)].map((_, index) => (
+              <div key={index} className="animate-pulse">
+                <div className="aspect-product bg-gray-200 mb-4"></div>
+                <div className="text-center">
+                  <div className="h-3 bg-gray-200 mb-1"></div>
+                  <div className="h-4 bg-gray-200 mb-2"></div>
+                  <div className="h-4 bg-gray-200"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (products.length === 0) {
+    return null;
+  }
 
   return (
     <section className="section-padding bg-white">
@@ -207,9 +274,7 @@ export const FeaturedProducts: React.FC = () => {
             <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
               {t("tagline")}
             </p>
-            <h2 className="font-heading text-h2">
-              {t("title")}
-            </h2>
+            <h2 className="font-heading text-h2">{t("title")}</h2>
           </div>
           <Link
             href="/shop"
@@ -222,8 +287,14 @@ export const FeaturedProducts: React.FC = () => {
 
         {/* Products Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {sampleProducts.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} t={t} />
+          {products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              index={index}
+              locale={locale}
+              t={t}
+            />
           ))}
         </div>
       </div>
